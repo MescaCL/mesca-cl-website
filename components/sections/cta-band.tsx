@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CalendarClock } from 'lucide-react';
 import { getCtaBandConfig } from '@/lib/data';
@@ -8,21 +7,8 @@ interface CtaBandProps {
   profile: Profile | null;
 }
 
-export function CtaBand({ profile }: CtaBandProps) {
-  const [ctaBand, setCtaBand] = useState({
-    heading: 'Have an idea worth building?',
-    description: 'I&apos;m always up for collaborating on meaningful products, mentoring early builders, or simply talking about what it takes to ship.',
-  });
-
-  useEffect(() => {
-    (async () => {
-      const config = await getCtaBandConfig();
-      setCtaBand({
-        heading: config.heading ?? 'Have an idea worth building?',
-        description: config.description ?? 'I&apos;m always up for collaborating on meaningful products, mentoring early builders, or simply talking about what it takes to ship.',
-      });
-    })();
-  }, []);
+export async function CtaBand({ profile }: CtaBandProps) {
+  const ctaBand = await getCtaBandConfig();
 
   return (
     <section className="container pb-20 pt-4 md:pb-28">

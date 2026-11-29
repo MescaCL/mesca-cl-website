@@ -1,4 +1,6 @@
-﻿import { getDatabase, generateId } from '../db/index';
+﻿import 'server-only';
+
+import { getDatabase, generateId } from '../db/index';
 import type { Profile, SocialLink, Category, SiteSetting, Comment, NewsletterSubscriber } from '@/types';
 
 export * from './content';

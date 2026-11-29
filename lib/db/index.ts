@@ -1,7 +1,11 @@
-﻿import path from 'path';
+import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import { createClient, type Client } from '@libsql/client';
+
+export const config = {
+  runtime: 'node',
+};
 
 const LOCAL_DATABASE_URL = `file:${path.join(process.cwd(), 'database', 'mesca.db')}`;
 
@@ -27,13 +31,14 @@ export function isProductionEnvironment(): boolean {
 export function resolveDatabaseUrl(): string {
   const configuredUrl = normalizeEnv(process.env.TURSO_DATABASE_URL);
   const production = isProductionEnvironment();
+  const isVercel = normalizeEnv(process.env.VERCEL) === '1';
 
   if (configuredUrl) {
     const isRemoteTursoUrl =
       /^libsql:\/\//i.test(configuredUrl) || /^https:\/\//i.test(configuredUrl);
     const isLocalFile = /^file:/i.test(configuredUrl);
 
-    if (production) {
+    if (production && isVercel) {
       if (!isRemoteTursoUrl || isLocalFile) {
         throw new Error(
           'TURSO_DATABASE_URL must be a remote Turso URL (libsql:// or https://) in production; refusing to use a local SQLite database.'
@@ -49,7 +54,7 @@ export function resolveDatabaseUrl(): string {
     return configuredUrl;
   }
 
-  if (production) {
+  if (production && isVercel) {
     throw new Error(
       'TURSO_DATABASE_URL is required in production. Refusing to fall back to a local SQLite database.'
     );
@@ -238,6 +243,3 @@ export async function initDatabase(): Promise<void> {
     db.close();
   }
 }
-
-
-

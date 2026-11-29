@@ -5,34 +5,26 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Menu, X, Moon, Sun } from 'lucide-react';
 import { classNames } from '@/components/ui/utils';
-import { getNavItems } from '@/lib/data';
 import type { Profile, SocialLink } from '@/types';
 
 interface SiteHeaderProps {
   profile: Profile | null;
   socialLinks: SocialLink[];
+  navItems: Array<{ href: string; label: string }>;
 }
 
-export function SiteHeader({ profile, socialLinks }: SiteHeaderProps) {
+export function SiteHeader({ profile, socialLinks, navItems }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
-  const [navItems, setNavItems] = useState<Array<{ href: string; label: string }>>([]);
 
-  useEffect(() => {
-    (async () => {
-      const items = await getNavItems();
-      setNavItems(items.filter((item) => item.is_visible).map((item) => ({ href: item.url ?? item.label.toLowerCase().replace(/\\s+/g, '-'), label: item.label })));
-    })();
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+useEffect(() => {
+  const onScroll = () => setScrolled(window.scrollY > 12);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return () => window.removeEventListener('scroll', onScroll);
+}, []);
 
   useEffect(() => {
     const stored = window.localStorage.getItem('mesca-theme') as 'light' | 'dark' | null;

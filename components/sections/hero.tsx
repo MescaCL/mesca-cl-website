@@ -5,28 +5,17 @@ import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
 import { classNames } from '@/components/ui/utils';
-import { getHomepageMetadata } from '@/lib/data';
+
 import type { Profile, SocialLink } from '@/types';
 
 interface HeroProps {
   profile: Profile | null;
   socialLinks: SocialLink[];
+  metadata: { eyebrow: string; title: string; description: string };
 }
 
-export function Hero({ profile, socialLinks }: HeroProps) {
-  const [metadata, setMetadata] = useState<{ eyebrow: string; title: string; description: string } | null>(
-    null
-  );
-  const [loading, setLoading] = useState(true);
+export function Hero({ profile, socialLinks, metadata }: HeroProps) {
   const [imageError, setImageError] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const meta = await getHomepageMetadata();
-      setMetadata(meta);
-      setLoading(false);
-    })();
-  }, []);
 
   const headline = metadata?.title ?? profile?.headline ?? 'Building the future, one project at a time.';
   const supporting =
