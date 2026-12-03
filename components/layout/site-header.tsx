@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Menu, X, Moon, Sun } from 'lucide-react';
 import { classNames } from '@/components/ui/utils';
 import type { Profile, SocialLink } from '@/types';
@@ -24,10 +24,10 @@ useEffect(() => {
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
   return () => window.removeEventListener('scroll', onScroll);
-}, []);
+});
 
-  useEffect(() => {
-    const stored = window.localStorage.getItem('mesca-theme') as 'light' | 'dark' | null;
+useEffect(() => {
+  const stored = window.localStorage.getItem('mesca-theme') as 'light' | 'dark' | null;
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const next = stored ?? (prefersDark ? 'dark' : 'light');
     setTheme(next);
