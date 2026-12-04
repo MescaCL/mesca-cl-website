@@ -523,6 +523,23 @@ export async function unsubscribeNewsletter(email: string): Promise<boolean> {
 /* Navigation items                                                   */
 /* ------------------------------------------------------------------ */
 
+async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promise<void> {
+  // Safe, idempotent production migration: older Turso databases may predate CMS navigation.
+  await conn.exec(`
+    CREATE TABLE IF NOT EXISTS nav_items (
+      id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+      label TEXT NOT NULL,
+      url TEXT NOT NULL,
+      sort_order INTEGER DEFAULT 0,
+      is_visible INTEGER DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_nav_items_visible
+      ON nav_items (is_visible, sort_order);
+  `);
+}
+
 export interface NavItem {
   id: string;
   label: string;
@@ -536,6 +553,7 @@ export interface NavItem {
 export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
   const conn = await getDatabase();
   try {
+    await ensureNavItemsTable(conn);
     const sql = visibleOnly
       ? 'SELECT * FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, label ASC'
       : 'SELECT * FROM nav_items ORDER BY sort_order ASC, label ASC';
@@ -548,6 +566,7 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
 export async function getNavItem(id: string): Promise<NavItem | null> {
   const conn = await getDatabase();
   try {
+    await ensureNavItemsTable(conn);
     const row = await conn.prepare('SELECT * FROM nav_items WHERE id = ?').get(id) as
       | NavItem
       | undefined;
@@ -565,6 +584,7 @@ export async function createNavItem(data: {
 }): Promise<NavItem> {
   const conn = await getDatabase();
   try {
+    await ensureNavItemsTable(conn);
     const id = generateId();
     await conn
       .prepare(
@@ -592,6 +612,7 @@ export async function updateNavItem(
 ): Promise<NavItem | null> {
   const conn = await getDatabase();
   try {
+    await ensureNavItemsTable(conn);
     const setFields: string[] = [];
     const setValues: unknown[] = [];
 
@@ -628,6 +649,7 @@ export async function updateNavItem(
 export async function deleteNavItem(id: string): Promise<boolean> {
   const conn = await getDatabase();
   try {
+    await ensureNavItemsTable(conn);
     const result = await conn.prepare('DELETE FROM nav_items WHERE id = ?').run(id);
     return result.changes > 0;
   } finally {
