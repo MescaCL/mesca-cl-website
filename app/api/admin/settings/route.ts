@@ -15,6 +15,8 @@ const ALLOWED_KEYS = new Set([
   'social_x_url', 'social_github_url', 'social_linkedin_url', 'social_email_url',
   // Media
   'default_cover_image', 'default_cover_alt',
+  // Editable legal-page copy
+  'privacy_policy_content', 'terms_of_service_content',
 ]);
 
 function normalize(value: unknown): unknown {
