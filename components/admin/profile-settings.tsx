@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ImagePicker } from '@/components/admin/image-picker';
 
 interface ProfileForm {
   brand_name: string;
@@ -103,18 +104,6 @@ export function ProfileSettings() {
   const [photoError, setPhotoError] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!pendingPhoto) {
-      setPhotoPreview(null);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(pendingPhoto);
-    setPhotoPreview(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [pendingPhoto]);
 
   useEffect(() => {
     const load = async () => {
@@ -210,33 +199,24 @@ export function ProfileSettings() {
     setPhotoNotice('');
     setPhotoError('');
     try {
-      let result;
-      if (pendingPhoto) {
-        const formData = new FormData();
-        formData.append('image', pendingPhoto);
-        formData.append('alt', form.profile_image_alt ?? '');
-        result = await fetchJsonSafe('/api/admin/profile', { method: 'POST', body: formData });
-      } else {
-        result = await fetchJsonSafe('/api/admin/profile', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            profile_image_url: form.profile_image_url,
-            profile_image_alt: form.profile_image_alt ?? '',
-          }),
-        });
-      }
+      const result = await fetchJsonSafe('/api/admin/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profile_image_url: form.profile_image_url,
+          profile_image_alt: form.profile_image_alt ?? '',
+        }),
+      });
       if (!result.ok) {
         setPhotoError(result.data?.message ?? result.error ?? 'Could not save the homepage photo.');
         return;
       }
-      const payload = result.data as { message?: string; data?: Partial<ProfileForm>; url?: string };
+      const payload = result.data as { message?: string; data?: Partial<ProfileForm> };
       setForm((prev) => ({
         ...prev,
-        profile_image_url: payload.data?.profile_image_url ?? payload.url ?? prev.profile_image_url,
+        profile_image_url: payload.data?.profile_image_url ?? prev.profile_image_url,
         profile_image_alt: payload.data?.profile_image_alt ?? prev.profile_image_alt ?? '',
       }));
-      setPendingPhoto(null);
       setPhotoNotice('Homepage photo and alternative text saved successfully.');
     } catch {
       setPhotoError('Network error while saving the homepage photo.');
@@ -370,49 +350,18 @@ export function ProfileSettings() {
         <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-start">
           <div className="space-y-2">
             <Label htmlFor="homepage_photo">Homepage photo</Label>
-            {(photoPreview || form.profile_image_url) ? (
-              <img
-                src={photoPreview ?? form.profile_image_url ?? ''}
-                alt={form.profile_image_alt ?? 'Homepage photo preview'}
-                className="h-48 w-auto max-w-full rounded-lg border border-border object-cover"
-              />
-            ) : (
-              <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 text-sm text-muted-foreground">
-                No homepage photo selected
-              </div>
-            )}
-            <Input
-              id="homepage_photo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-              onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                event.target.value = '';
-                if (!file) return;
-                if (file.size > 2 * 1024 * 1024) {
-                  setError('Choose an image that is 2 MB or smaller.');
-                  return;
-                }
-                setError('');
-                setNotice('');
-                setPendingPhoto(file);
+            <ImagePicker
+              value={form.profile_image_url ?? ''}
+              onChange={(url) => {
+                set('profile_image_url', url || null);
+                setPhotoNotice('');
+                setPhotoError('');
               }}
+              label="Choose homepage photo"
             />
-            {pendingPhoto && (
-              <p className="text-xs text-muted-foreground">
-                Ready to save: {pendingPhoto.name}. It is still private to this form.
-              </p>
-            )}
-            {form.profile_image_url && !pendingPhoto && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => set('profile_image_url', null)}
-              >
-                Remove current photo
-              </Button>
-            )}
+            <p className="text-xs text-muted-foreground">
+              You can select the photo you already uploaded to the Media Library. Uploading or selecting it here does not publish it to the homepage until you press the save button below.
+            </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="profile_image_alt">Alternative text</Label>
