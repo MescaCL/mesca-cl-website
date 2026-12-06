@@ -55,6 +55,21 @@ async function main() {
     await ensureColumn(client, 'support_campaigns', 'account_number', 'TEXT');
     await ensureColumn(client, 'support_campaigns', 'payment_instructions', 'TEXT');
 
+    // Update only the known previous default. Preserve any custom headline.
+    await client.execute({
+      sql: `UPDATE site_settings
+            SET value = ?
+            WHERE key = 'homepage_title'
+              AND value = ?`,
+      args: ["I'm here to build the future.", 'Building a life of purpose, one chapter at a time.'],
+    });
+    await client.execute({
+      sql: `INSERT INTO site_settings (key, value, category)
+            VALUES ('homepage_title', ?, 'general')
+            ON CONFLICT(key) DO NOTHING`,
+      args: ["I'm here to build the future."],
+    });
+
     // Verify the CMS and admin queries that previously failed in production.
     const nav = await client.execute(
       'SELECT id, label, url, sort_order, is_visible FROM nav_items ORDER BY sort_order ASC LIMIT 1'
