@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MapPin, Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
+import { NewsletterForm } from '@/components/newsletter/newsletter-form';
 import { getFooterExploreLinks, getSetting } from '@/lib/data';
 import type { Profile, SocialLink } from '@/types';
 
@@ -104,6 +105,18 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
             </ul>
           </div>
         </div>
+
+        <section className="mt-12 grid gap-5 border-t border-border/70 pt-10 md:grid-cols-[0.9fr_1.1fr] md:items-center">
+          <div>
+            <h2 className="font-display text-lg font-semibold tracking-tight">Follow the journey</h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+              Occasional notes on what I am building, learning and discovering. No noise — just meaningful updates.
+            </p>
+          </div>
+          <div>
+            <NewsletterForm source="site-footer" />
+          </div>
+        </section>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
