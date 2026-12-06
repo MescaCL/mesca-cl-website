@@ -27,7 +27,7 @@ const postPayloadSchema = z.object({
 });
 
 const routes = createCrudRoutes({
-  list: () => getPosts({}),
+  list: async () => (await getPosts({})).filter((post) => post.post_type !== 'book'),
   create: (data) => createPost(data as never),
   update: (id, data) => updatePost(id, data as never),
   remove: (id) => deletePost(id),
