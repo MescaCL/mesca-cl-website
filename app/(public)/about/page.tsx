@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await getPageMetadata('about');
-  return { title: meta.title || 'About', description: meta.description || 'About Mesca CL — documenting the work, ideas and lessons behind the journey.' };
+  return { title: meta.title, description: meta.description };
 }
 
 export default async function AboutPage() {
