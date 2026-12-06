@@ -6,18 +6,19 @@ import type { NowItem } from '@/types';
 
 interface NowBuildingProps {
   items: NowItem[];
+  copy?: { eyebrow: string; title: string; description: string };
 }
 
-export function NowBuilding({ items }: NowBuildingProps) {
+export function NowBuilding({ items, copy }: NowBuildingProps) {
   if (items.length === 0) return null;
 
   return (
     <section className="border-y border-border/70 bg-muted/25">
       <div className="container py-20 md:py-24">
         <SectionHeading
-          eyebrow="Now"
-          title="What I'm building right now"
-          description="A live snapshot of my current focus, updated as things progress."
+          eyebrow={copy?.eyebrow ?? 'Now'}
+          title={copy?.title ?? "What I'm building right now"}
+          description={copy?.description ?? 'A live snapshot of my current focus, updated as things progress.'}
         />
 
         <div className="mt-12 grid gap-5 md:grid-cols-2">
