@@ -831,9 +831,14 @@ const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
     description:
       'Not a highlight reel — the actual sequence of things built, learned, and occasionally broken along the way.',
   },
+  books: {
+    eyebrow: 'Books',
+    title: 'Books & longer works',
+    description: 'Books, longer-form projects and ideas worth spending more time with.',
+  },
 };
 
-export async function getPageMetadata(page: 'blog' | 'projects' | 'contact' | 'journey'): Promise<PageMetadata> {
+export async function getPageMetadata(page: 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
   const conn = await getDatabase();
   try {
     const defaults = PAGE_META_DEFAULTS[page];
@@ -858,7 +863,7 @@ export async function getPageMetadata(page: 'blog' | 'projects' | 'contact' | 'j
 }
 
 export async function setPageMetadata(
-  page: 'blog' | 'projects' | 'contact' | 'journey',
+  page: 'blog' | 'projects' | 'contact' | 'journey' | 'books',
   metadata: Partial<PageMetadata>
 ): Promise<void> {
   const statements: Array<{ sql: string; params: unknown[] }> = [];
