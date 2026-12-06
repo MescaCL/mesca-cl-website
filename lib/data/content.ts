@@ -394,7 +394,9 @@ export interface SupportCampaignForm {
   payment_instructions?: string | null;
 }
 
-export async function createSupportCampaign(data: SupportCampaignForm): Promise<SupportCampaignForm> {
+export type SupportCampaign = SupportCampaignForm & { id: string };
+
+export async function createSupportCampaign(data: SupportCampaignForm): Promise<SupportCampaign> {
   const row = await insertRow('support_campaigns', {
     ...data,
     purpose: data.purpose ?? null,
@@ -412,10 +414,10 @@ export async function createSupportCampaign(data: SupportCampaignForm): Promise<
     account_number: data.account_number ?? null,
     payment_instructions: data.payment_instructions ?? null,
   } as Record<string, unknown>);
-  return row as unknown as SupportCampaignForm;
+  return row as unknown as SupportCampaign;
 }
 
-export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportCampaignForm[]> {
+export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportCampaign[]> {
   const conn = await getDatabase();
   try {
     const sql = onlyEnabled ? 'SELECT * FROM support_campaigns WHERE is_enabled = 1 ORDER BY sort_order ASC, created_at DESC' : 'SELECT * FROM support_campaigns ORDER BY sort_order ASC, created_at DESC';
@@ -425,19 +427,19 @@ export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportC
   }
 }
 
-export async function getSupportCampaign(id: string): Promise<SupportCampaignForm | null> {
+export async function getSupportCampaign(id: string): Promise<SupportCampaign | null> {
   const conn = await getDatabase();
   try {
-    const row = await conn.prepare('SELECT * FROM support_campaigns WHERE id = ?').get(id) as SupportCampaignForm | undefined;
+    const row = await conn.prepare('SELECT * FROM support_campaigns WHERE id = ?').get(id) as SupportCampaign | undefined;
     return row ?? null;
   } finally {
     conn.close();
   }
 }
 
-export async function updateSupportCampaign(id: string, data: Partial<SupportCampaignForm>): Promise<SupportCampaignForm | null> {
+export async function updateSupportCampaign(id: string, data: Partial<SupportCampaignForm>): Promise<SupportCampaign | null> {
   const row = await updateRow('support_campaigns', id, data as Record<string, unknown>);
-  return row as unknown as SupportCampaignForm | null;
+  return row as unknown as SupportCampaign | null;
 }
 
 export async function deleteSupportCampaign(id: string): Promise<boolean> {
