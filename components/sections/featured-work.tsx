@@ -6,9 +6,10 @@ import type { Project } from '@/types';
 
 interface FeaturedWorkProps {
   projects: Project[];
+  copy?: { eyebrow: string; title: string; description: string };
 }
 
-export function FeaturedWork({ projects }: FeaturedWorkProps) {
+export function FeaturedWork({ projects, copy }: FeaturedWorkProps) {
   if (projects.length === 0) {
     return (
       <section className="container py-20">
@@ -26,9 +27,9 @@ export function FeaturedWork({ projects }: FeaturedWorkProps) {
   return (
     <section className="container py-20 md:py-24">
       <SectionHeading
-        eyebrow="Featured work"
-        title="Projects I'm proud of"
-        description="A selection of things I've designed, built, and shipped — from idea to production."
+        eyebrow={copy?.eyebrow ?? 'Featured work'}
+        title={copy?.title ?? "Projects I'm proud of"}
+        description={copy?.description ?? "A selection of things I've designed, built, and shipped — from idea to production."}
       />
 
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
