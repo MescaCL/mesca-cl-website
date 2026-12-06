@@ -5,6 +5,7 @@ import { getSession } from '@/lib/session';
 import {
   getCommentsByPost,
   getPendingComments,
+  getApprovedComments,
   updateCommentStatus,
   deleteComment,
 } from '@/lib/data';
@@ -22,7 +23,9 @@ export async function GET(request: NextRequest) {
   try {
     let comments;
     if (status === 'pending') {
-      comments = await getPendingComments();
+      comments = postId ? (await getCommentsByPost(postId, false)).filter((comment) => comment.status === 'pending') : await getPendingComments();
+    } else if (status === 'approved') {
+      comments = await getApprovedComments(postId ?? undefined);
     } else if (postId) {
       comments = await getCommentsByPost(postId, false);
     } else {
