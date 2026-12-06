@@ -870,6 +870,76 @@ export async function getContactResponseTime(): Promise<string> {
   }
 }
 
+export type HomepageSectionKey = 'featured_work' | 'now_building' | 'journey_preview' | 'latest_writing';
+
+export interface HomepageSectionCopy {
+  eyebrow: string;
+  title: string;
+  description: string;
+}
+
+export type HomepageSectionCopyMap = Record<HomepageSectionKey, HomepageSectionCopy>;
+
+const HOMEPAGE_SECTION_DEFAULTS: HomepageSectionCopyMap = {
+  featured_work: {
+    eyebrow: 'Featured work',
+    title: "Projects I'm proud of",
+    description: "A selection of things I've designed, built, and shipped — from idea to production.",
+  },
+  now_building: {
+    eyebrow: 'Now',
+    title: "What I'm building right now",
+    description: 'A live snapshot of my current focus, updated as things progress.',
+  },
+  journey_preview: {
+    eyebrow: 'Journey',
+    title: 'The path so far',
+    description: 'Every project, every setback, every leap forward — documented in public.',
+  },
+  latest_writing: {
+    eyebrow: 'Writing',
+    title: 'Latest from the blog',
+    description: 'Notes on building, learning, and the lessons nobody tells you about starting out.',
+  },
+};
+
+const HOMEPAGE_SECTION_SETTING_KEYS: Record<HomepageSectionKey, string> = {
+  featured_work: 'homepage_featured_work',
+  now_building: 'homepage_now_building',
+  journey_preview: 'homepage_journey_preview',
+  latest_writing: 'homepage_latest_writing',
+};
+
+export async function getHomepageSectionCopy(): Promise<HomepageSectionCopyMap> {
+  const rows = await getAllSettings();
+  const values = new Map(rows.map((row) => [row.key, row.value]));
+  const result = {} as HomepageSectionCopyMap;
+  for (const key of Object.keys(HOMEPAGE_SECTION_DEFAULTS) as HomepageSectionKey[]) {
+    const prefix = HOMEPAGE_SECTION_SETTING_KEYS[key];
+    const defaults = HOMEPAGE_SECTION_DEFAULTS[key];
+    result[key] = {
+      eyebrow: values.get(`${prefix}_eyebrow`) ?? defaults.eyebrow,
+      title: values.get(`${prefix}_title`) ?? defaults.title,
+      description: values.get(`${prefix}_description`) ?? defaults.description,
+    };
+  }
+  return result;
+}
+
+export async function setHomepageSectionCopy(
+  key: HomepageSectionKey,
+  copy: Partial<HomepageSectionCopy>
+): Promise<void> {
+  const prefix = HOMEPAGE_SECTION_SETTING_KEYS[key];
+  const upsert = `INSERT INTO site_settings (key, value) VALUES (?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`;
+  const statements: Array<{ sql: string; params: unknown[] }> = [];
+  if (copy.eyebrow !== undefined) statements.push({ sql: upsert, params: [`${prefix}_eyebrow`, copy.eyebrow] });
+  if (copy.title !== undefined) statements.push({ sql: upsert, params: [`${prefix}_title`, copy.title] });
+  if (copy.description !== undefined) statements.push({ sql: upsert, params: [`${prefix}_description`, copy.description] });
+  if (statements.length) await executeTransaction(statements);
+}
+
 export interface HomepageMetadata {
   eyebrow: string;
   title: string;
