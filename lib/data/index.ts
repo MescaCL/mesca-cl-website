@@ -558,54 +558,7 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
     ON nav_items (is_visible, sort_order)
   `).run();
 
-  // A newly-created CMS navigation table must contain the same safe defaults
-  // used by the public header fallback. Never overwrite a user's saved menu.
-  const countRows = await executePrimary('SELECT COUNT(*) AS count FROM nav_items');
-  const countRow = countRows[0] as { count?: number } | undefined;
-  if (Number(countRow?.count ?? 0) === 0) {
-    const defaults = [
-      ['default-home', 'Home', '/', 0],
-      ['default-journey', 'Journey', '/journey', 1],
-      ['default-projects', 'Projects', '/projects', 2],
-      ['default-blog', 'Journal', '/blog', 3],
-      ['default-contact', 'Contact', '/contact', 4],
-    ] as const;
-    for (const [id, label, url, sortOrder] of defaults) {
-      await conn.prepare(
-        `INSERT INTO nav_items (id, label, url, sort_order, is_visible)
-         VALUES (?, ?, ?, ?, 1)
-         ON CONFLICT(id) DO NOTHING`
-      ).run(id, label, url, sortOrder);
-    }
-  }
 
-  // One-time Books navigation migration. Respect future visibility edits in the admin menu.
-  const booksNavMigration = await conn
-    .prepare("SELECT value FROM site_settings WHERE key = 'books_nav_migration_v2' LIMIT 1")
-    .get();
-  if (!booksNavMigration) {
-    const existingBooksLink = await conn
-      .prepare("SELECT id FROM nav_items WHERE url = '/books' LIMIT 1")
-      .get() as { id: string } | undefined;
-    if (existingBooksLink) {
-      await conn.prepare(
-        'UPDATE nav_items SET is_visible = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
-      ).run(existingBooksLink.id);
-    } else {
-      const maxRows = await executePrimary('SELECT COALESCE(MAX(sort_order), 0) AS max_order FROM nav_items');
-      const maxOrder = Number((maxRows[0] as { max_order?: number } | undefined)?.max_order ?? 0);
-      await conn.prepare(
-        `INSERT INTO nav_items (id, label, url, sort_order, is_visible)
-         VALUES ('default-books', 'Books', '/books', ?, 1)
-         ON CONFLICT(id) DO NOTHING`
-      ).run(maxOrder + 1);
-    }
-    await conn.prepare(
-      `INSERT INTO site_settings (key, value, category)
-       VALUES ('books_nav_migration_v2', '1', 'general')
-       ON CONFLICT(key) DO NOTHING`
-    ).run();
-  }
 }
 
 export interface NavItem {
@@ -619,14 +572,6 @@ export interface NavItem {
 }
 
 export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
-  const fallbackItems: NavItem[] = [
-    { id: 'default-home', label: 'Home', url: '/', sort_order: 0, is_visible: 1, created_at: '', updated_at: '' },
-    { id: 'default-journey', label: 'Journey', url: '/journey', sort_order: 1, is_visible: 1, created_at: '', updated_at: '' },
-    { id: 'default-projects', label: 'Projects', url: '/projects', sort_order: 2, is_visible: 1, created_at: '', updated_at: '' },
-    { id: 'default-blog', label: 'Journal', url: '/blog', sort_order: 3, is_visible: 1, created_at: '', updated_at: '' },
-    { id: 'default-books', label: 'Books', url: '/books', sort_order: 4, is_visible: 1, created_at: '', updated_at: '' },
-    { id: 'default-contact', label: 'Contact', url: '/contact', sort_order: 5, is_visible: 1, created_at: '', updated_at: '' },
-  ];
   const conn = await getDatabase();
   try {
     await ensureNavItemsTable(conn);
@@ -637,7 +582,7 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
   } catch (error) {
     // A missing CMS navigation table must never take the entire public site offline.
     console.error('[navigation] Falling back to built-in navigation because the CMS table is unavailable.', error);
-    return visibleOnly ? fallbackItems : fallbackItems;
+    return [];
   } finally {
     conn.close();
   }
@@ -774,10 +719,8 @@ export async function getCtaBandConfig(): Promise<CtaBandConfig> {
       .get() as { value: string | null } | undefined;
 
     return {
-      heading: heading?.value ?? 'Have an idea worth building?',
-      description:
-        description?.value ??
-        "I'm always up for collaborating on meaningful products, mentoring early builders, or simply talking about what it takes to ship.",
+      heading: heading?.value ?? '',
+      description: description?.value ?? '',
     };
   } finally {
     conn.close();
@@ -804,26 +747,12 @@ export async function getFooterExploreLinks(): Promise<FooterExploreLink[]> {
       .prepare("SELECT value FROM site_settings WHERE key = 'footer_explore_links'")
       .get() as { value: string | null } | undefined;
 
-    if (!row?.value) {
-      return [
-        { href: '/projects', label: 'Projects' },
-        { href: '/journey', label: 'Journey' },
-        { href: '/blog', label: 'Journal' },
-        { href: '/books', label: 'Books' },
-        { href: '/contact', label: 'Contact' },
-      ];
-    }
+    if (!row?.value) return [];
 
     try {
       return JSON.parse(row.value) as FooterExploreLink[];
     } catch {
-      return [
-        { href: '/projects', label: 'Projects' },
-        { href: '/journey', label: 'Journey' },
-        { href: '/blog', label: 'Journal' },
-        { href: '/books', label: 'Books' },
-        { href: '/contact', label: 'Contact' },
-      ];
+      return [];
     }
   } finally {
     conn.close();
@@ -851,45 +780,13 @@ interface PageMetadata {
 }
 
 const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
-  about: {
-    eyebrow: 'About',
-    title: '',
-    description: '',
-  },
-  support: {
-    eyebrow: 'Support',
-    title: 'Support Mesca CL',
-    description: 'If my work has been useful to you, consider supporting the build. Contributions help fund hardware, hosting, and time spent writing and sharing openly.',
-  },
-  blog: {
-    eyebrow: 'Writing',
-    title: 'Blog & field notes',
-    description:
-      'Long-form articles, quick gists, and honest notes from the build. New posts when there is something worth saying.',
-  },
-  projects: {
-    eyebrow: 'Portfolio',
-    title: 'Projects & builds',
-    description:
-      "Everything I've designed, built, and shipped — plus the things still taking shape.",
-  },
-  contact: {
-    eyebrow: 'Contact',
-    title: 'Reach Out to ME',
-    description:
-      "If it's for Collaborations, mentorship, freelance work, or just a conversation about what we can or will do. Be it ANYTHING — my inbox is open.",
-  },
-  journey: {
-    eyebrow: 'Journey',
-    title: 'The road so far',
-    description:
-      'Not a highlight reel — the actual sequence of things built, learned, and occasionally broken along the way.',
-  },
-  books: {
-    eyebrow: 'Books',
-    title: 'Books & longer works',
-    description: 'Books, longer-form projects and ideas worth spending more time with.',
-  },
+  about: { eyebrow: '', title: '', description: '' },
+  support: { eyebrow: '', title: '', description: '' },
+  blog: { eyebrow: '', title: '', description: '' },
+  projects: { eyebrow: '', title: '', description: '' },
+  contact: { eyebrow: '', title: '', description: '' },
+  journey: { eyebrow: '', title: '', description: '' },
+  books: { eyebrow: '', title: '', description: '' },
 };
 
 export async function getPageMetadata(page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
@@ -931,7 +828,7 @@ export async function getContactResponseTime(): Promise<string> {
     const row = await conn
       .prepare("SELECT value FROM site_settings WHERE key = 'contact_response_time'")
       .get() as { value: string | null } | undefined;
-    return row?.value ?? 'Usually within 2–3 days';
+    return row?.value ?? '';
   } finally {
     conn.close();
   }
@@ -948,26 +845,10 @@ export interface HomepageSectionCopy {
 export type HomepageSectionCopyMap = Record<HomepageSectionKey, HomepageSectionCopy>;
 
 const HOMEPAGE_SECTION_DEFAULTS: HomepageSectionCopyMap = {
-  featured_work: {
-    eyebrow: 'Featured work',
-    title: "Projects I'm proud of",
-    description: "A selection of things I've designed, built, and shipped — from idea to production.",
-  },
-  now_building: {
-    eyebrow: 'Now',
-    title: "What I'm building right now",
-    description: 'A live snapshot of my current focus, updated as things progress.',
-  },
-  journey_preview: {
-    eyebrow: 'Journey',
-    title: 'The path so far',
-    description: 'Every project, every setback, every leap forward — documented in public.',
-  },
-  latest_writing: {
-    eyebrow: 'Writing',
-    title: 'Latest from the blog',
-    description: 'Notes on building, learning, and the lessons nobody tells you about starting out.',
-  },
+  featured_work: { eyebrow: '', title: '', description: '' },
+  now_building: { eyebrow: '', title: '', description: '' },
+  journey_preview: { eyebrow: '', title: '', description: '' },
+  latest_writing: { eyebrow: '', title: '', description: '' },
 };
 
 const HOMEPAGE_SECTION_SETTING_KEYS: Record<HomepageSectionKey, string> = {
@@ -1010,9 +891,9 @@ export interface HomepageMetadata {
 }
 
 const HOMEPAGE_META_DEFAULTS: HomepageMetadata = {
-  eyebrow: 'Builder · Engineer · Founder',
-  title: "I'm here to build the future.",
-  description: 'A personal space documenting what I am learning, building, creating, and discovering as I grow into adulthood.'
+  eyebrow: '',
+  title: '',
+  description: '',
 };
 
 export async function getHomepageMetadata(): Promise<HomepageMetadata> {
