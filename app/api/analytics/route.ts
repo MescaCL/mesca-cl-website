@@ -1,16 +1,19 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getDatabase } from '@/lib/db';
+import { requireAdmin, requireCsrf } from '@/lib/api-guard';
 
 export async function GET(request: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
   const db = await getDatabase();
   try {
     const { searchParams } = new URL(request.url);
     const path = searchParams.get('path');
-    if (path) {
-      const row = await db
-        .prepare('SELECT COUNT(*) as count FROM page_views WHERE path = ?')
-        .get(path) as { count: number };
-      return NextResponse.json({ count: row.count, path });
+    if (searchParams.has('path')) {
+      const row = path
+        ? await db.prepare('SELECT COUNT(*) as count FROM page_views WHERE path = ?').get(path) as { count: number }
+        : await db.prepare('SELECT COUNT(*) as count FROM page_views').get() as { count: number };
+      return NextResponse.json({ count: row.count, path: path ?? '' });
     }
     const rows = await db
       .prepare('SELECT path, COUNT(*) as count FROM page_views GROUP BY path ORDER BY count DESC')
@@ -29,20 +32,20 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const csrfError = requireCsrf(request);
+  if (csrfError) return csrfError;
   const db = await getDatabase();
   try {
     const body = await request.json();
-    const path = body.path || request.nextUrl.pathname;
-    const ipAddress =
-      body.ipAddress ||
-      (request.headers.get('x-forwarded-for')?.split(',')[0] ||
-        request.headers.get('x-real-ip') ||
-        'unknown');
-    const userAgent = body.userAgent || request.headers.get('user-agent') || 'unknown';
+    const requestedPath = typeof body.path === 'string' ? body.path : request.nextUrl.pathname;
+    const path = requestedPath.startsWith('/') && !requestedPath.startsWith('//')
+      ? requestedPath.slice(0, 300)
+      : '/';
 
+    // Store aggregate page views only. Do not retain IP addresses or user-agent strings.
     await db.prepare(
       'INSERT INTO page_views (path, user_agent, ip_address) VALUES (?, ?, ?)'
-    ).run(path, userAgent, ipAddress);
+    ).run(path, 'anonymous', 'anonymous');
 
     return NextResponse.json({ success: true });
   } catch (error) {
