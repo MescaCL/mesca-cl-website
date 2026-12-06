@@ -209,8 +209,18 @@ export function ProfileSettings() {
       const payload = result.data as {
         message?: string;
         errors?: Record<string, string>;
+        data?: Partial<ProfileForm>;
+        url?: string;
       };
 
+      if (pendingPhoto) {
+        const savedUrl = payload.data?.profile_image_url ?? payload.url ?? null;
+        setForm((prev) => ({
+          ...prev,
+          profile_image_url: savedUrl,
+          profile_image_alt: payload.data?.profile_image_alt ?? prev.profile_image_alt,
+        }));
+      }
       setPendingPhoto(null);
       setNotice(payload.message ?? 'Profile saved successfully.');
     } catch {
