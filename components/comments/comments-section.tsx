@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import type { Comment } from '@/types';
+type CommentDisplay = Pick<Comment, 'id' | 'author_name' | 'content' | 'status' | 'created_at'>;
 import { CommentsForm } from '@/components/comments/comments-form';
 import { CommentsList } from '@/components/comments/comments-list';
 
 interface Props {
   postId: string;
-  initialComments: Comment[];
+  initialComments: CommentDisplay[];
 }
 
 export function CommentsSection({ postId, initialComments }: Props) {
