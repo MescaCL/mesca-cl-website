@@ -5,16 +5,16 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Menu, X, Moon, Sun } from 'lucide-react';
 import { classNames } from '@/components/ui/utils';
-import type { Profile, SocialLink } from '@/types';
+import type { Profile } from '@/types';
 
 interface SiteHeaderProps {
   profile: Profile | null;
-  socialLinks: SocialLink[];
   navItems: Array<{ href: string; label: string }>;
   tagline?: string;
+  contactCtaLabel?: string;
 }
 
-export function SiteHeader({ profile, socialLinks, navItems, tagline }: SiteHeaderProps) {
+export function SiteHeader({ profile, navItems, tagline, contactCtaLabel }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -61,14 +61,14 @@ useEffect(() => {
       <div className="container flex h-16 items-center justify-between gap-4 md:h-20">
         <Link href="/" className="group flex items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
-            MC
+            {(profile?.brand_name ?? '').split(/\s+/).filter(Boolean).map((word) => word[0]).join('').slice(0, 2).toUpperCase()}
           </span>
           <span className="flex flex-col leading-none">
             <span className="font-display text-base font-semibold tracking-tight">
-              {profile?.brand_name ?? 'Mesca CL'}
+              {profile?.brand_name ?? ''}
             </span>
             <span className="mt-0.5 hidden text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:block">
-              {tagline || 'Builder · Engineer · Founder'}
+              {tagline || ''}
             </span>
           </span>
         </Link>
@@ -103,12 +103,12 @@ useEffect(() => {
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
-          {socialLinks.length > 0 && (
+          {contactCtaLabel && (
             <Link
               href="/contact"
               className="hidden h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:inline-flex"
             >
-              Get in touch
+              {contactCtaLabel}
             </Link>
           )}
 

@@ -3,15 +3,18 @@ interface StatsProps {
   posts: number;
   milestones: number;
   yearsActive: number;
+  labels: { projects: string; posts: string; milestones: string; yearsActive: string };
 }
 
-export function Stats({ projects, posts, milestones, yearsActive }: StatsProps) {
+export function Stats({ projects, posts, milestones, yearsActive, labels }: StatsProps) {
   const stats = [
-    { value: projects, label: 'Projects shipped', suffix: '' },
-    { value: posts, label: 'Articles written', suffix: '' },
-    { value: milestones, label: 'Milestones reached', suffix: '' },
-    { value: yearsActive, label: 'Years building', suffix: '+' },
-  ];
+    { value: projects, label: labels.projects, suffix: '' },
+    { value: posts, label: labels.posts, suffix: '' },
+    { value: milestones, label: labels.milestones, suffix: '' },
+    { value: yearsActive, label: labels.yearsActive, suffix: '+' },
+  ].filter((stat) => Boolean(stat.label));
+
+  if (stats.length === 0) return null;
 
   return (
     <section className="container py-16 md:py-20">

@@ -15,6 +15,7 @@ export function SectionHeading({
   align = 'left',
   className,
 }: SectionHeadingProps) {
+  if (!eyebrow && !title && !description) return null;
   return (
     <div
       className={classNames(

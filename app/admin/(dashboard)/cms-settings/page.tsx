@@ -49,6 +49,31 @@ interface CtaBandConfig { heading: string; description: string; }
 interface FooterLink { href: string; label: string; }
 interface PageMetadata { eyebrow: string; title: string; description: string; }
 type HomepageSectionKey = 'featured_work' | 'now_building' | 'journey_preview' | 'latest_writing';
+const PUBLIC_COPY_FIELDS: Array<{ key: string; label: string; multiline?: boolean }> = [
+  { key: 'footer_newsletter_heading', label: 'Footer newsletter heading' },
+  { key: 'footer_newsletter_description', label: 'Footer newsletter description', multiline: true },
+  { key: 'footer_explore_heading', label: 'Footer explore heading' },
+  { key: 'footer_contact_heading', label: 'Footer contact heading' },
+  { key: 'footer_copyright_suffix', label: 'Footer copyright text' },
+  { key: 'about_story_heading', label: 'About story heading' },
+  { key: 'about_details_heading', label: 'About details heading' },
+  { key: 'about_social_heading', label: 'About social links heading' },
+  { key: 'contact_form_heading', label: 'Contact form heading' },
+  { key: 'contact_form_description', label: 'Contact form description', multiline: true },
+  { key: 'contact_direct_heading', label: 'Contact details heading' },
+  { key: 'contact_email_label', label: 'Contact email label' },
+  { key: 'contact_phone_label', label: 'Contact phone label' },
+  { key: 'contact_whatsapp_label', label: 'Contact WhatsApp label' },
+  { key: 'contact_location_label', label: 'Contact location label' },
+  { key: 'contact_response_time_label', label: 'Contact response-time label' },
+  { key: 'cta_band_button_label', label: 'Homepage CTA button label' },
+  { key: 'header_contact_button_label', label: 'Header contact button label' },
+  { key: 'homepage_stats_projects_label', label: 'Homepage projects statistic label' },
+  { key: 'homepage_stats_posts_label', label: 'Homepage posts statistic label' },
+  { key: 'homepage_stats_milestones_label', label: 'Homepage milestones statistic label' },
+  { key: 'homepage_stats_years_label', label: 'Homepage years statistic label' },
+];
+
 const HOMEPAGE_SECTION_LABELS: { key: HomepageSectionKey; label: string }[] = [
   { key: 'featured_work', label: 'Featured work' },
   { key: 'now_building', label: 'Now building' },
@@ -62,6 +87,9 @@ export default function AdminCmsSettingsPage() {
   const [pageMeta, setPageMeta] = useState<Record<string, PageMetadata>>({});
   const [homepageCopy, setHomepageCopy] = useState<Record<HomepageSectionKey, PageMetadata>>({} as Record<HomepageSectionKey, PageMetadata>);
   const [contactResponseTime, setContactResponseTime] = useState('');
+  const [privacyPolicy, setPrivacyPolicy] = useState('');
+  const [termsOfService, setTermsOfService] = useState('');
+  const [publicCopy, setPublicCopy] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -71,7 +99,7 @@ export default function AdminCmsSettingsPage() {
     setLoading(true);
     setError('');
     try {
-      const [ctaRes, footerRes, aboutRes, supportRes, blogRes, projectsRes, contactRes, journeyRes, booksRes, crtRes, homepageCopyRes] = await Promise.all([
+      const [ctaRes, footerRes, aboutRes, supportRes, blogRes, projectsRes, contactRes, journeyRes, booksRes, crtRes, homepageCopyRes, settingsRes] = await Promise.all([
         fetchJsonSafe('/api/admin/cms-content?section=cta-band'),
         fetchJsonSafe('/api/admin/cms-content?section=footer-links'),
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=about'),
@@ -83,6 +111,7 @@ export default function AdminCmsSettingsPage() {
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=books'),
         fetchJsonSafe('/api/admin/cms-content?section=contact-response-time'),
         fetchJsonSafe('/api/admin/cms-content?section=homepage-section-copy'),
+        fetchJsonSafe('/api/admin/settings'),
       ]);
 
       if (ctaRes.ok) setCtaBand(ctaRes.data.data ?? { heading: '', description: '' });
@@ -96,6 +125,16 @@ export default function AdminCmsSettingsPage() {
       if (booksRes.ok) setPageMeta((prev) => ({ ...prev, books: booksRes.data.data ?? {} as PageMetadata }));
       if (crtRes.ok) setContactResponseTime(crtRes.data.data?.time ?? '');
       if (homepageCopyRes.ok) setHomepageCopy(homepageCopyRes.data.data ?? {});
+      if (settingsRes.ok) {
+        const settings = settingsRes.data.data ?? [];
+        setPrivacyPolicy(settings.find((item: { key: string }) => item.key === 'privacy_policy_content')?.value ?? '');
+        setTermsOfService(settings.find((item: { key: string }) => item.key === 'terms_of_service_content')?.value ?? '');
+        const copy: Record<string, string> = {};
+        PUBLIC_COPY_FIELDS.forEach(({ key }) => {
+          copy[key] = settings.find((item: { key: string }) => item.key === key)?.value ?? '';
+        });
+        setPublicCopy(copy);
+      }
     } catch {
       setError('Failed to load CMS settings.');
     } finally {
@@ -194,6 +233,49 @@ export default function AdminCmsSettingsPage() {
       setSaving(null);
     }
   }, [contactResponseTime]);
+
+  const saveLegalPages = useCallback(async () => {
+    setSaving('legal-pages');
+    setNotice('');
+    setError('');
+    try {
+      for (const [key, value] of [
+        ['privacy_policy_content', privacyPolicy],
+        ['terms_of_service_content', termsOfService],
+      ]) {
+        const result = await fetchJsonSafe('/api/admin/settings', {
+          method: 'POST',
+          body: JSON.stringify({ key, value, category: 'general' }),
+        });
+        if (!result.ok) throw new Error(result.error ?? 'Could not save legal pages.');
+      }
+      setNotice('Legal pages saved.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save legal pages.');
+    } finally {
+      setSaving(null);
+    }
+  }, [privacyPolicy, termsOfService]);
+
+  const savePublicCopy = useCallback(async () => {
+    setSaving('public-copy');
+    setNotice('');
+    setError('');
+    try {
+      for (const { key } of PUBLIC_COPY_FIELDS) {
+        const result = await fetchJsonSafe('/api/admin/settings', {
+          method: 'POST',
+          body: JSON.stringify({ key, value: publicCopy[key] ?? '', category: 'general' }),
+        });
+        if (!result.ok) throw new Error(result.error ?? `Could not save ${key}.`);
+      }
+      setNotice('Public section copy saved.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save public section copy.');
+    } finally {
+      setSaving(null);
+    }
+  }, [publicCopy]);
 
   const addFooterLink = () => {
     setFooterLinks([...footerLinks, { href: '', label: '' }]);
@@ -364,6 +446,67 @@ export default function AdminCmsSettingsPage() {
               </div>
             );
           })}
+        </CardContent>
+      </Card>
+
+      <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Legal Pages</CardTitle>
+          <p className="text-sm text-muted-foreground">Only the text saved here is shown on the public Privacy and Terms pages. Empty content stays unpublished.</p>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="privacy-policy-content">Privacy Policy</Label>
+            <Textarea id="privacy-policy-content" rows={12} value={privacyPolicy} onChange={(e) => setPrivacyPolicy(e.target.value)} placeholder="Write the privacy policy you want visitors to see." />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="terms-of-service-content">Terms of Service</Label>
+            <Textarea id="terms-of-service-content" rows={12} value={termsOfService} onChange={(e) => setTermsOfService(e.target.value)} placeholder="Write the terms you want visitors to see." />
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={saveLegalPages} disabled={saving === 'legal-pages'}>
+              {saving === 'legal-pages' ? 'Saving…' : 'Save legal pages'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Additional Public Copy</CardTitle>
+          <p className="text-sm text-muted-foreground">Edit supporting headings, labels and short descriptions used across the footer, About, Contact and homepage. Blank fields are not shown publicly.</p>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid gap-4 md:grid-cols-2">
+            {PUBLIC_COPY_FIELDS.map((field) => (
+              <div key={field.key} className="space-y-2">
+                <Label htmlFor={field.key}>{field.label}</Label>
+                {field.multiline ? (
+                  <Textarea
+                    id={field.key}
+                    rows={3}
+                    value={publicCopy[field.key] ?? ''}
+                    onChange={(e) => setPublicCopy((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                  />
+                ) : (
+                  <Input
+                    id={field.key}
+                    value={publicCopy[field.key] ?? ''}
+                    onChange={(e) => setPublicCopy((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={savePublicCopy} disabled={saving === 'public-copy'}>
+              {saving === 'public-copy' ? 'Saving…' : 'Save public copy'}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 

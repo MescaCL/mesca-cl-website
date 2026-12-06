@@ -112,16 +112,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
         <div className="mt-14 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            {project.description ? (
+            {project.description && (
               <div className="space-y-5 text-[15px] leading-relaxed text-muted-foreground">
                 {project.description.split('\n').filter(Boolean).map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Detailed notes for this project are still being written.
-              </p>
             )}
 
             {project.gallery_urls && (

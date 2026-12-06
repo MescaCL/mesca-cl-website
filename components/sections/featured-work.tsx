@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, FolderGit2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/sections/section-heading';
 import { StatusBadge } from '@/components/shared/status-badge';
 import type { Project } from '@/types';
@@ -10,26 +10,14 @@ interface FeaturedWorkProps {
 }
 
 export function FeaturedWork({ projects, copy }: FeaturedWorkProps) {
-  if (projects.length === 0) {
-    return (
-      <section className="container py-20">
-        <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-16 text-center">
-          <FolderGit2 className="mx-auto h-10 w-10 text-muted-foreground/50" />
-          <h2 className="mt-4 font-display text-xl font-semibold">Projects coming soon</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            New work is being published. Check back shortly or get in touch to hear about it first.
-          </p>
-        </div>
-      </section>
-    );
-  }
+  if (projects.length === 0) return null;
 
   return (
     <section className="container py-20 md:py-24">
       <SectionHeading
-        eyebrow={copy?.eyebrow ?? 'Featured work'}
-        title={copy?.title ?? "Projects I'm proud of"}
-        description={copy?.description ?? "A selection of things I've designed, built, and shipped — from idea to production."}
+        eyebrow={copy?.eyebrow ?? ''}
+        title={copy?.title ?? ''}
+        description={copy?.description ?? ''}
       />
 
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

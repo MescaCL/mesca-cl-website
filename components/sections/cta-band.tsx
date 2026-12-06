@@ -8,8 +8,13 @@ interface CtaBandProps {
 }
 
 export async function CtaBand({ profile }: CtaBandProps) {
-  const [ctaBand, configuredContactEmail] = await Promise.all([getCtaBandConfig(), getSetting('contact_email')]);
+  const [ctaBand, configuredContactEmail, ctaLabel] = await Promise.all([
+    getCtaBandConfig(),
+    getSetting('contact_email'),
+    getSetting('cta_band_button_label'),
+  ]);
   const contactEmail = configuredContactEmail || profile?.email;
+  if (!ctaBand.heading && !ctaBand.description) return null;
 
   return (
     <section className="container pb-20 pt-4 md:pb-28">
@@ -37,13 +42,15 @@ export async function CtaBand({ profile }: CtaBandProps) {
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              href="/contact"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl"
-            >
-              Let&apos;s talk
-              <ArrowRight size={16} />
-            </Link>
+            {ctaLabel && (
+              <Link
+                href="/contact"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                {ctaLabel}
+                <ArrowRight size={16} />
+              </Link>
+            )}
             {contactEmail && (
               <a
                 href={`mailto:${contactEmail}`}

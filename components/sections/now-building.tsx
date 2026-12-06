@@ -16,9 +16,9 @@ export function NowBuilding({ items, copy }: NowBuildingProps) {
     <section className="border-y border-border/70 bg-muted/25">
       <div className="container py-20 md:py-24">
         <SectionHeading
-          eyebrow={copy?.eyebrow ?? 'Now'}
-          title={copy?.title ?? "What I'm building right now"}
-          description={copy?.description ?? 'A live snapshot of my current focus, updated as things progress.'}
+          eyebrow={copy?.eyebrow ?? ''}
+          title={copy?.title ?? ''}
+          description={copy?.description ?? ''}
         />
 
         <div className="mt-12 grid gap-5 md:grid-cols-2">
