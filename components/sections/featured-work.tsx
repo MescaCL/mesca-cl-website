@@ -10,19 +10,7 @@ interface FeaturedWorkProps {
 }
 
 export function FeaturedWork({ projects, copy }: FeaturedWorkProps) {
-  if (projects.length === 0) {
-    return (
-      <section className="container py-20">
-        <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-16 text-center">
-          <FolderGit2 className="mx-auto h-10 w-10 text-muted-foreground/50" />
-          <h2 className="mt-4 font-display text-xl font-semibold">Projects coming soon</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            New work is being published. Check back shortly or get in touch to hear about it first.
-          </p>
-        </div>
-      </section>
-    );
-  }
+  if (projects.length === 0) return null;
 
   return (
     <section className="container py-20 md:py-24">
