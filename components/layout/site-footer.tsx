@@ -12,12 +12,7 @@ interface SiteFooterProps {
 export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
   const year = new Date().getFullYear();
   const brand = profile?.brand_name ?? 'Mesca CL';
-  const navItems = (await getNavItems())
-    .filter((item) => item.is_visible)
-    .map((item) => ({
-      href: item.url ?? item.label.toLowerCase().replace(/\s+/g, '-'),
-      label: item.label,
-    }));
+  const exploreLinks = await getFooterExploreLinks();
 
   return (
     <footer className="border-t border-border/70 bg-muted/30">
