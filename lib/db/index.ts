@@ -178,12 +178,18 @@ class LibsqlDatabase implements SqliteDatabase {
       get: async (...params: unknown[]): Promise<unknown> => {
         try {
           const db = getClient();
-          const result = await db.execute({ sql, args: params as any });
+          const [result] = await db.batch(
+            [{ sql, args: params as any }],
+            'write'
+          );
           return toPlainObject(result.rows[0]);
         } catch (error: any) {
           if (error?.message?.includes('closed') || error?.code === 'UNKNOWN') {
             const db = getClient();
-            const result = await db.execute({ sql, args: params as any });
+            const [result] = await db.batch(
+            [{ sql, args: params as any }],
+            'write'
+          );
             return toPlainObject(result.rows[0]);
           }
           throw error;
@@ -192,12 +198,18 @@ class LibsqlDatabase implements SqliteDatabase {
       all: async (...params: unknown[]): Promise<unknown[]> => {
         try {
           const db = getClient();
-          const result = await db.execute({ sql, args: params as any });
+          const [result] = await db.batch(
+            [{ sql, args: params as any }],
+            'write'
+          );
           return result.rows.map((row) => toPlainObject(row));
         } catch (error: any) {
           if (error?.message?.includes('closed') || error?.code === 'UNKNOWN') {
             const db = getClient();
-            const result = await db.execute({ sql, args: params as any });
+            const [result] = await db.batch(
+            [{ sql, args: params as any }],
+            'write'
+          );
             return result.rows.map((row) => toPlainObject(row));
           }
           throw error;
