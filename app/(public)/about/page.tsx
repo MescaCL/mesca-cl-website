@@ -2,18 +2,17 @@ import type { Metadata } from 'next';
 import { Mail, MapPin, Phone, Sparkles, Target, Zap } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { SocialIcon } from '@/components/shared/social-icon';
-import { getProfile, getSocialLinks, getSetting } from '@/lib/data';
+import { getProfile, getSocialLinks, getSetting, getPageMetadata } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'About',
-  description:
-    'About Mesca CL (Chineke Olisadubem Louis) — builder, AI tinkerer and entrepreneur documenting the journey in public.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = await getPageMetadata('about');
+  return { title: meta.title || 'About', description: meta.description || 'About Mesca CL — documenting the work, ideas and lessons behind the journey.' };
+}
 
 export default async function AboutPage() {
-  const profile = await getProfile();
+  const [profile, meta] = await Promise.all([getProfile(), getPageMetadata('about')]);
   const socialLinks = await getSocialLinks(true);
   const configuredContactEmail = await getSetting('contact_email');
   const contactEmail = configuredContactEmail || profile?.email;
@@ -40,12 +39,9 @@ export default async function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="About"
-        title={profile?.full_name ?? 'Chineke Olisadubem Louis'}
-        description={
-          profile?.headline ??
-          'Builder, AI tinkerer and entrepreneur — turning ideas into working software, in public.'
-        }
+        eyebrow={meta.eyebrow || 'About'}
+        title={meta.title || profile?.full_name || 'Chineke Olisadubem Louis'}
+        description={meta.description || profile?.headline || 'Builder, AI tinkerer and entrepreneur — turning ideas into working software, in public.'}
       />
 
       <section className="container py-16 md:py-24">
