@@ -555,6 +555,13 @@ export interface NavItem {
 }
 
 export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
+  const fallbackItems: NavItem[] = [
+    { id: 'default-home', label: 'Home', url: '/', sort_order: 0, is_visible: 1, created_at: '', updated_at: '' },
+    { id: 'default-journey', label: 'Journey', url: '/journey', sort_order: 1, is_visible: 1, created_at: '', updated_at: '' },
+    { id: 'default-projects', label: 'Projects', url: '/projects', sort_order: 2, is_visible: 1, created_at: '', updated_at: '' },
+    { id: 'default-blog', label: 'Journal', url: '/blog', sort_order: 3, is_visible: 1, created_at: '', updated_at: '' },
+    { id: 'default-contact', label: 'Contact', url: '/contact', sort_order: 4, is_visible: 1, created_at: '', updated_at: '' },
+  ];
   const conn = await getDatabase();
   try {
     await ensureNavItemsTable(conn);
@@ -562,6 +569,10 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
       ? 'SELECT * FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, label ASC'
       : 'SELECT * FROM nav_items ORDER BY sort_order ASC, label ASC';
     return await conn.prepare(sql).all() as NavItem[];
+  } catch (error) {
+    // A missing CMS navigation table must never take the entire public site offline.
+    console.error('[navigation] Falling back to built-in navigation because the CMS table is unavailable.', error);
+    return visibleOnly ? fallbackItems : fallbackItems;
   } finally {
     conn.close();
   }
