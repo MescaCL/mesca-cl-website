@@ -7,6 +7,7 @@ interface Props {
   postId: string;
   initialComments: Comment[];
   approvedOnly: boolean;
+  publicMode?: boolean;
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -30,7 +31,7 @@ async function fetchJsonSafe(url: string, init?: RequestInit): Promise<{ ok: boo
   }
 }
 
-export function CommentsList({ postId, initialComments, approvedOnly }: Props) {
+export function CommentsList({ postId, initialComments, approvedOnly, publicMode = false }: Props) {
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,12 +41,10 @@ export function CommentsList({ postId, initialComments, approvedOnly }: Props) {
     setError(null);
     try {
       const params = new URLSearchParams();
-      if (approvedOnly) params.set('status', 'approved');
+      if (!publicMode) params.set('status', approvedOnly ? 'approved' : 'pending');
       params.set('post_id', postId);
-      const result = await fetchJsonSafe(`/api/admin/comments?${params.toString()}`, {
-        cache: 'no-store',
-        headers: { 'x-csrf-token': (window as unknown as { csrfToken: string }).csrfToken },
-      });
+      const endpoint = publicMode ? '/api/comments' : '/api/admin/comments';
+      const result = await fetchJsonSafe(`${endpoint}?${params.toString()}`, { cache: 'no-store' });
       if (!result.ok) {
         throw new Error(result.error ?? 'Failed to load comments.');
       }
@@ -56,7 +55,7 @@ export function CommentsList({ postId, initialComments, approvedOnly }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [postId, approvedOnly]);
+  }, [postId, approvedOnly, publicMode]);
 
   useEffect(() => {
     fetchComments();
@@ -67,7 +66,7 @@ export function CommentsList({ postId, initialComments, approvedOnly }: Props) {
     try {
       const result = await fetchJsonSafe(`/api/admin/comments`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': (window as unknown as { csrfToken: string }).csrfToken },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status: 'approved' }),
       });
       if (!result.ok) {
@@ -106,7 +105,7 @@ export function CommentsList({ postId, initialComments, approvedOnly }: Props) {
     try {
       const result = await fetchJsonSafe(`/api/admin/comments?id=${id}`, {
         method: 'DELETE',
-        headers: { 'x-csrf-token': (window as unknown as { csrfToken: string }).csrfToken },
+        headers: {},
       });
       if (!result.ok) {
         throw new Error(result.error ?? 'Failed to delete.');
@@ -136,7 +135,7 @@ export function CommentsList({ postId, initialComments, approvedOnly }: Props) {
               <span className="text-xs text-gray-400">{STATUS_LABEL[c.status]}</span>
             </div>
             <p className="mt-1 text-sm">{c.content}</p>
-            {approvedOnly && c.status === 'pending' && (
+            {!publicMode && !approvedOnly && c.status === 'pending' && (
               <div className="mt-2 flex gap-2">
                 <button
                   onClick={() => approve(c.id)}
