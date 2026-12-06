@@ -67,6 +67,7 @@ const PUBLIC_COPY_FIELDS: Array<{ key: string; label: string; multiline?: boolea
   { key: 'contact_location_label', label: 'Contact location label' },
   { key: 'contact_response_time_label', label: 'Contact response-time label' },
   { key: 'cta_band_button_label', label: 'Homepage CTA button label' },
+  { key: 'header_contact_button_label', label: 'Header contact button label' },
   { key: 'homepage_stats_projects_label', label: 'Homepage projects statistic label' },
   { key: 'homepage_stats_posts_label', label: 'Homepage posts statistic label' },
   { key: 'homepage_stats_milestones_label', label: 'Homepage milestones statistic label' },
