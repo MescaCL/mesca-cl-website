@@ -377,7 +377,7 @@ export async function deleteButtonConfig(id: string): Promise<boolean> {
 export interface SupportCampaignForm {
   id?: string;
   title: string;
-  slug: string;
+  slug?: string;
   purpose?: string | null;
   description?: string | null;
   cover_image_url?: string | null;
@@ -399,6 +399,7 @@ export type SupportCampaign = SupportCampaignForm & { id: string };
 export async function createSupportCampaign(data: SupportCampaignForm): Promise<SupportCampaign> {
   const row = await insertRow('support_campaigns', {
     ...data,
+    slug: data.slug ?? data.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     purpose: data.purpose ?? null,
     description: data.description ?? null,
     cover_image_url: data.cover_image_url ?? null,
