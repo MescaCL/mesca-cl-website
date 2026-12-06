@@ -65,7 +65,18 @@ async function main() {
     const tables = await client.execute(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
     );
+    const contentCounts = {};
+    for (const table of [
+      'users', 'profiles', 'categories', 'projects', 'posts', 'journey_milestones',
+      'now_items', 'social_links', 'site_settings', 'nav_items', 'media_files',
+      'contact_submissions', 'newsletter_subscribers', 'comments', 'support_campaigns',
+    ]) {
+      const count = await client.execute(`SELECT COUNT(*) AS count FROM ${table}`);
+      contentCounts[table] = Number(count.rows[0]?.count ?? 0);
+    }
+
     console.log('[db:migrate] Production schema verified.', {
+      databaseTarget,
       tableCount: tables.rows.length,
       navQuery: 'ok',
       settingsQuery: 'ok',
@@ -73,6 +84,7 @@ async function main() {
       navRowsChecked: nav.rows.length,
       settingsRowsChecked: settings.rows.length,
       campaignRowsChecked: campaigns.rows.length,
+      contentCounts,
     });
   } finally {
     await client.close();
