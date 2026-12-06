@@ -1,26 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
 import { classNames } from '@/components/ui/utils';
-
 import type { Profile, SocialLink } from '@/types';
 
 interface HeroProps {
   profile: Profile | null;
   socialLinks: SocialLink[];
-  metadata: { eyebrow: string; title: string; description: string };
 }
 
-export function Hero({ profile, socialLinks, metadata }: HeroProps) {
+export function Hero({ profile, socialLinks }: HeroProps) {
   const [imageError, setImageError] = useState(false);
 
-  const headline = metadata?.title ?? profile?.headline ?? 'Building the future, one project at a time.';
+  const headline = profile?.headline ?? 'Building the future, one project at a time.';
   const supporting =
-    metadata?.description ?? profile?.supporting_statement ?? 'Documenting my journey in technology, AI, and entrepreneurship — one build at a time.';
-  const eyebrow = metadata?.eyebrow ?? profile?.hero_eyebrow ?? 'Builder · Engineer · Founder';
+    profile?.supporting_statement ??
+    'Documenting my journey in technology, AI, and entrepreneurship — one build at a time.';
+  const eyebrow = profile?.hero_eyebrow ?? 'Builder · Engineer · Founder';
   const primaryLabel = profile?.hero_primary_cta_label ?? 'View my work';
   const primaryUrl = profile?.hero_primary_cta_url ?? '/projects';
   const secondaryLabel = profile?.hero_secondary_cta_label ?? 'Start a conversation';
