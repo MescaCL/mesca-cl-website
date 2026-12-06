@@ -13,7 +13,7 @@ export default async function ProtectedAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (!isAuthenticated()) {
+  if (!(await isAuthenticated())) {
     redirect('/admin/login');
   }
 
