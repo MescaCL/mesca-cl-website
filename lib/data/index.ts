@@ -899,8 +899,8 @@ export interface HomepageMetadata {
 
 const HOMEPAGE_META_DEFAULTS: HomepageMetadata = {
   eyebrow: 'Builder · Engineer · Founder',
-  title: 'Mesca CL - Portfolio & Projects',
-  description: 'Building the future, one project at a time. Showcasing designed, built, and shipped work.',
+  title: 'Building a life of purpose, one chapter at a time.',
+  description: 'A personal space documenting what I am learning, building, creating, and discovering as I grow into adulthood.'
 };
 
 export async function getHomepageMetadata(): Promise<HomepageMetadata> {
@@ -918,8 +918,8 @@ export async function getHomepageMetadata(): Promise<HomepageMetadata> {
 
     return {
       eyebrow: eyebrow?.value ?? HOMEPAGE_META_DEFAULTS.eyebrow,
-      title: title?.value ?? HOMEPAGE_META_DEFAULTS.title,
-      description: description?.value ?? HOMEPAGE_META_DEFAULTS.description,
+      title: !title?.value || title.value === 'Mesca CL - Portfolio & Projects' ? HOMEPAGE_META_DEFAULTS.title : title.value,
+      description: !description?.value || description.value === 'Building the future, one project at a time. Showcasing designed, built, and shipped work.' ? HOMEPAGE_META_DEFAULTS.description : description.value,
     };
   } finally {
     conn.close();
