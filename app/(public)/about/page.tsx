@@ -23,7 +23,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow={meta.eyebrow || 'About'}
+        eyebrow={meta.eyebrow}
         title={meta.title || ''}
         description={meta.description || ''}
       />
