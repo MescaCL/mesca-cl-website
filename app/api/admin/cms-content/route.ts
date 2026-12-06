@@ -17,6 +17,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 const homepageSectionKeySchema = z.enum(['featured_work', 'now_building', 'journey_preview', 'latest_writing']);
+const pageMetadataKeySchema = z.enum(['blog', 'projects', 'contact', 'journey', 'books']);
 
 const ctaBandSchema = z.object({
   heading: z.string().min(1, 'Heading is required').max(200),
@@ -62,7 +63,9 @@ export async function GET(request: NextRequest) {
     }
 
     if (section === 'page-metadata' && page) {
-      const metadata = await getPageMetadata(page as 'blog' | 'projects' | 'contact' | 'journey' | 'books');
+      const pageKey = pageMetadataKeySchema.safeParse(page);
+      if (!pageKey.success) return NextResponse.json({ message: 'Invalid page.' }, { status: 400 });
+      const metadata = await getPageMetadata(pageKey.data);
       return NextResponse.json({ data: metadata });
     }
 
@@ -112,12 +115,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (section === 'page-metadata' && payload.page) {
+      const pageKey = pageMetadataKeySchema.safeParse(payload.page);
       const parsed = pageMetadataSchema.safeParse(payload);
-      if (!parsed.success) {
+      if (!pageKey.success || !parsed.success) {
         return NextResponse.json({ message: 'Invalid page metadata.' }, { status: 422 });
       }
       await setPageMetadata(
-        payload.page as 'blog' | 'projects' | 'contact' | 'journey' | 'books',
+        pageKey.data,
         { eyebrow: parsed.data.eyebrow, title: parsed.data.title, description: parsed.data.description }
       );
       return NextResponse.json({ message: 'Page metadata updated.' });
