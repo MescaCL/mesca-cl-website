@@ -29,6 +29,18 @@ async function main() {
 
   const schemaPath = path.join(process.cwd(), 'lib', 'db', 'schema.sql');
   const schema = fs.readFileSync(schemaPath, 'utf8');
+  const databaseTarget = (() => {
+    try {
+      return new URL(url).host;
+    } catch {
+      return 'unparseable';
+    }
+  })();
+  console.log('[db:migrate] Connecting to production database target.', {
+    databaseTarget,
+    authTokenPresent: Boolean(authToken),
+  });
+
   const client = createClient({ url, authToken });
 
   try {
