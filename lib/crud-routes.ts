@@ -84,10 +84,8 @@ export function createCrudRoutes<T extends { id: string }>(handlers: CrudHandler
 
       try {
         const payload = transform ? transform(parsed.data) : parsed.data;
-        // DEBUG: log payload keys and types
-        console.log('[DEBUG] create payload:', JSON.stringify(payload));
         const created = await create(payload);
-        await await auditLog(
+        await auditLog(
           await currentUserId(),
           'create',
           resourceType,
