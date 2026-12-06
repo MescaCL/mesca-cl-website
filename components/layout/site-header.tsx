@@ -127,7 +127,7 @@ useEffect(() => {
       <div
         id="mobile-nav"
         className={classNames(
-          'overflow-hidden border-t border-border/60 bg-background/95 backdrop-blur-xl transition-[max-height,opacity] duration-300 sm:hidden',
+          'overflow-hidden border-t border-border/60 bg-background/95 backdrop-blur-xl transition-[max-height,opacity] duration-300 md:hidden',
           open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
         )}
       >
