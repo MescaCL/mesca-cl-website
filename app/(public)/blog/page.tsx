@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  const posts = await getPosts({ publishedOnly: true });
+  const posts = (await getPosts({ publishedOnly: true })).filter((post) => post.post_type !== 'book');
   const meta = await getPageMetadata('blog');
 
   return (
