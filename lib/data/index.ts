@@ -562,6 +562,18 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
       ).run(id, label, url, sortOrder);
     }
   }
+
+  // Add the Books destination to existing menus without overwriting custom links or order.
+  const existingBooksLink = await conn.prepare("SELECT id FROM nav_items WHERE url = '/books' LIMIT 1").get();
+  if (!existingBooksLink) {
+    const maxRows = await executePrimary('SELECT COALESCE(MAX(sort_order), 0) AS max_order FROM nav_items');
+    const maxOrder = Number((maxRows[0] as { max_order?: number } | undefined)?.max_order ?? 0);
+    await conn.prepare(
+      `INSERT INTO nav_items (id, label, url, sort_order, is_visible)
+       VALUES ('default-books', 'Books', '/books', ?, 1)
+       ON CONFLICT(id) DO NOTHING`
+    ).run(maxOrder + 1);
+  }
 }
 
 export interface NavItem {
