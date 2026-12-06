@@ -29,7 +29,11 @@ async function fetchJsonSafe(url: string, init?: RequestInit): Promise<{ ok: boo
       return { ok: false, error: `Server returned non-JSON response (${res.status}): ${text.slice(0, 200)}` };
     }
     const data = await res.json();
-    return { ok: res.ok, data };
+    return {
+      ok: res.ok,
+      data,
+      error: !res.ok && typeof data?.message === 'string' ? data.message : undefined,
+    };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Request failed.' };
   }
