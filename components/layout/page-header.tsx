@@ -6,6 +6,7 @@ interface PageHeaderProps {
 }
 
 export function PageHeader({ eyebrow, title, description, children }: PageHeaderProps) {
+  if (!eyebrow && !title && !description && !children) return null;
   return (
     <section className="relative overflow-hidden border-b border-border/70">
       <div
