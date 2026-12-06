@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
-import { getProfile } from '@/lib/data';
+import { getProfile, getSetting } from '@/lib/data';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -28,17 +28,31 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
-  const brand = profile?.brand_name ?? 'Mesca CL';
+  const [profile, siteName, siteDescription, seoTitle, seoDescription, ogImage, publicUrl] = await Promise.all([
+    getProfile(),
+    getSetting('site_name'),
+    getSetting('site_description'),
+    getSetting('seo_title'),
+    getSetting('seo_description'),
+    getSetting('opengraph_image'),
+    getSetting('public_url'),
+  ]);
+  const brand = siteName || profile?.brand_name || 'Mesca CL';
   const name = profile?.full_name ?? 'Chineke Olisadubem Louis';
-  const description =
-    profile?.short_bio ??
+  const description = seoDescription || siteDescription || profile?.short_bio ||
     'Personal brand website of Mesca CL — technology, AI and entrepreneurship journey.';
+  const defaultTitle = seoTitle || `${brand} — ${name}`;
+  let metadataBase: URL;
+  try {
+    metadataBase = new URL(publicUrl || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000');
+  } catch {
+    metadataBase = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000');
+  }
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+    metadataBase,
     title: {
-      default: `${brand} — ${name}`,
+      default: defaultTitle,
       template: `%s | ${brand}`,
     },
     description,
@@ -59,14 +73,16 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       locale: 'en_NG',
       siteName: brand,
-      title: `${brand} — ${name}`,
+      title: defaultTitle,
       description,
+      ...(ogImage ? { images: [ogImage] } : {}),
       url: '/',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${brand} — ${name}`,
+      title: defaultTitle,
       description,
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
     robots: {
       index: true,
