@@ -12,7 +12,6 @@ export async function GET() {
 
   try {
     const profile = await getProfile();
-    console.log('[admin:profile] GET returned:', { profileImageUrl: profile?.profile_image_url ?? null, id: profile?.id ?? null });
     return NextResponse.json({ data: profile });
   } catch (error) {
     console.error('[admin:profile] load failed', error);
@@ -77,7 +76,6 @@ export async function PUT(request: Request) {
 
   try {
     const profile = await updateProfile(payload);
-    console.log('[admin:profile] PUT updateProfile returned:', { profileImageUrl: profile?.profile_image_url ?? null, id: profile?.id ?? null, keys: Object.keys(payload) });
     if (!profile) {
       return NextResponse.json({ message: 'Could not update profile.' }, { status: 500 });
     }
@@ -117,7 +115,6 @@ export async function POST(request: Request) {
 
       const stored = await storeUploadedFile(filename, buffer, file.type);
 
-      console.log('[admin:profile] uploaded to storage:', { url: stored.url, storageKey: stored.storageKey });
 
       const alt = (formData.get('alt') as string | null) ?? file.name ?? 'Profile photo';
 
@@ -126,7 +123,6 @@ export async function POST(request: Request) {
           profile_image_url: stored.url,
           profile_image_alt: alt,
         });
-        console.log('[admin:profile] updateProfile returned:', { profileImageUrl: profile?.profile_image_url ?? null, id: profile?.id ?? null });
         if (!profile) {
           console.error('[admin:profile] updateProfile returned null — no profile row updated');
           await deleteStoredFile(stored.storageKey);
