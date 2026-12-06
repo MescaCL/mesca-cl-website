@@ -24,7 +24,7 @@ const ALLOWED_KEYS = new Set([
   'contact_form_heading', 'contact_form_description', 'contact_direct_heading',
   'contact_email_label', 'contact_phone_label', 'contact_whatsapp_label',
   'contact_location_label', 'contact_response_time_label',
-  'cta_band_button_label',
+  'cta_band_button_label', 'header_contact_button_label',
   'homepage_stats_projects_label', 'homepage_stats_posts_label',
   'homepage_stats_milestones_label', 'homepage_stats_years_label',
 ]);
