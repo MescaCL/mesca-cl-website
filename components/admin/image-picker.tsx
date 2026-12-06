@@ -127,7 +127,7 @@ export function ImagePicker({ value, onChange, label = 'Image', allowUpload = tr
 
       <div className="flex gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-          {value ? 'Replace image' : 'Select / upload image'}
+          {value ? 'Replace image' : allowUpload ? 'Select / upload image' : 'Select from Media Library'}
         </Button>
         {value && (
           <span className="truncate text-xs text-muted-foreground self-center">{value}</span>
