@@ -525,7 +525,9 @@ export async function unsubscribeNewsletter(email: string): Promise<boolean> {
 
 async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promise<void> {
   // Safe, idempotent production migration: older Turso databases may predate CMS navigation.
-  await conn.exec(`
+  // Execute each DDL statement through prepare().run() so Turso receives it as a
+  // single statement before any navigation SELECT is attempted.
+  await conn.prepare(`
     CREATE TABLE IF NOT EXISTS nav_items (
       id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
       label TEXT NOT NULL,
@@ -534,10 +536,12 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
       is_visible INTEGER DEFAULT 1,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
+    )
+  `).run();
+  await conn.prepare(`
     CREATE INDEX IF NOT EXISTS idx_nav_items_visible
-      ON nav_items (is_visible, sort_order);
-  `);
+    ON nav_items (is_visible, sort_order)
+  `).run();
 }
 
 export interface NavItem {
