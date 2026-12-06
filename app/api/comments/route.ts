@@ -43,26 +43,31 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: 'Invalid request body.' }, { status: 400 });
   }
 
-  if (!body.post_id || !body.author_name || !body.author_email || !body.content) {
+  const authorName = body.author_name?.trim() ?? '';
+  const authorEmail = body.author_email?.trim().toLowerCase() ?? '';
+  const content = body.content?.trim() ?? '';
+  if (!body.post_id || !authorName || !authorEmail || !content) {
     return NextResponse.json(
       { message: 'post_id, author_name, author_email and content are required.' },
       { status: 400 }
     );
   }
-
-  if (body.author_name.length > 100) {
+  if (authorName.length > 100) {
     return NextResponse.json({ message: 'Name too long.' }, { status: 400 });
   }
-  if (body.content.length > 5000) {
+  if (authorEmail.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authorEmail)) {
+    return NextResponse.json({ message: 'A valid email address is required.' }, { status: 400 });
+  }
+  if (content.length > 5000) {
     return NextResponse.json({ message: 'Comment too long.' }, { status: 400 });
   }
 
   try {
     const comment = await createComment({
       post_id: body.post_id,
-      author_name: body.author_name.trim(),
-      author_email: body.author_email.trim(),
-      content: body.content.trim(),
+      author_name: authorName,
+      author_email: authorEmail,
+      content,
       ip_address: getClientIp(request),
       user_agent: request.headers.get('user-agent') ?? null,
     });
