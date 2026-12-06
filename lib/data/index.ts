@@ -1,6 +1,6 @@
 ﻿import 'server-only';
 
-import { getDatabase, generateId } from '../db/index';
+import { getDatabase, getDatabaseUrl, generateId } from '../db/index';
 import type { Profile, SocialLink, Category, SiteSetting, Comment, NewsletterSubscriber } from '@/types';
 
 export * from './content';
@@ -565,6 +565,20 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
   const conn = await getDatabase();
   try {
     await ensureNavItemsTable(conn);
+    const databaseTarget = (() => {
+      try {
+        return new URL(getDatabaseUrl()).host;
+      } catch {
+        return 'local-or-unparseable';
+      }
+    })();
+    const navTable = await conn
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'nav_items'")
+      .get() as { name?: string } | undefined;
+    console.info('[navigation] Runtime schema check.', {
+      databaseTarget,
+      navItemsTableExists: Boolean(navTable?.name),
+    });
     const sql = visibleOnly
       ? 'SELECT * FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, label ASC'
       : 'SELECT * FROM nav_items ORDER BY sort_order ASC, label ASC';
