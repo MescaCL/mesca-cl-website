@@ -388,6 +388,22 @@ export async function getCommentsByPost(postId: string, approvedOnly = true): Pr
   }
 }
 
+export async function getApprovedComments(postId?: string): Promise<Comment[]> {
+  const conn = await getDatabase();
+  try {
+    if (postId) {
+      return await conn
+        .prepare('SELECT * FROM comments WHERE post_id = ? AND status = ? ORDER BY created_at ASC')
+        .all(postId, 'approved') as Comment[];
+    }
+    return await conn
+      .prepare('SELECT * FROM comments WHERE status = ? ORDER BY created_at DESC')
+      .all('approved') as Comment[];
+  } finally {
+    conn.close();
+  }
+}
+
 export async function getPendingComments(): Promise<Comment[]> {
   const conn = await getDatabase();
   try {
