@@ -17,10 +17,16 @@ const supportCampaignSchema = z.object({
   description: z.string().max(5000).nullable().optional(),
   cover_image_url: z.string().max(2000).nullable().optional(),
   suggested_amounts: z.string().max(500).nullable().optional(),
-  target_amount: z.number().nonnegative().nullable().optional(),
+  target_amount: z.preprocess(
+    (value) => value === '' ? null : value,
+    z.number().nonnegative().nullable()
+  ).optional(),
   currency: z.string().min(3).max(8).optional(),
   is_enabled: z.boolean().optional(),
-  sort_order: z.number().int().optional(),
+  sort_order: z.preprocess(
+    (value) => value === '' ? 0 : value,
+    z.number().int()
+  ).optional(),
   bank_account_holder: z.string().max(160).nullable().optional(),
   bank_name: z.string().max(160).nullable().optional(),
   account_number: z.string().max(64).nullable().optional(),
