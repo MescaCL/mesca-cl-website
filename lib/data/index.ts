@@ -563,16 +563,32 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
     }
   }
 
-  // Add the Books destination to existing menus without overwriting custom links or order.
-  const existingBooksLink = await conn.prepare("SELECT id FROM nav_items WHERE url = '/books' LIMIT 1").get();
-  if (!existingBooksLink) {
-    const maxRows = await executePrimary('SELECT COALESCE(MAX(sort_order), 0) AS max_order FROM nav_items');
-    const maxOrder = Number((maxRows[0] as { max_order?: number } | undefined)?.max_order ?? 0);
+  // One-time Books navigation migration. Respect future visibility edits in the admin menu.
+  const booksNavMigration = await conn
+    .prepare("SELECT value FROM site_settings WHERE key = 'books_nav_migration_v1' LIMIT 1")
+    .get();
+  if (!booksNavMigration) {
+    const existingBooksLink = await conn
+      .prepare("SELECT id FROM nav_items WHERE url = '/books' LIMIT 1")
+      .get() as { id: string } | undefined;
+    if (existingBooksLink) {
+      await conn.prepare(
+        'UPDATE nav_items SET is_visible = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+      ).run(existingBooksLink.id);
+    } else {
+      const maxRows = await executePrimary('SELECT COALESCE(MAX(sort_order), 0) AS max_order FROM nav_items');
+      const maxOrder = Number((maxRows[0] as { max_order?: number } | undefined)?.max_order ?? 0);
+      await conn.prepare(
+        `INSERT INTO nav_items (id, label, url, sort_order, is_visible)
+         VALUES ('default-books', 'Books', '/books', ?, 1)
+         ON CONFLICT(id) DO NOTHING`
+      ).run(maxOrder + 1);
+    }
     await conn.prepare(
-      `INSERT INTO nav_items (id, label, url, sort_order, is_visible)
-       VALUES ('default-books', 'Books', '/books', ?, 1)
-       ON CONFLICT(id) DO NOTHING`
-    ).run(maxOrder + 1);
+      `INSERT INTO site_settings (key, value, category)
+       VALUES ('books_nav_migration_v1', '1', 'general')
+       ON CONFLICT(key) DO NOTHING`
+    ).run();
   }
 }
 
