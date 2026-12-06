@@ -18,9 +18,9 @@ export function LatestWriting({ posts, copy }: LatestWritingProps) {
       <div className="container py-20 md:py-24">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
-            eyebrow={copy?.eyebrow ?? 'Writing'}
-            title={copy?.title ?? 'Latest from the blog'}
-            description={copy?.description ?? 'Notes on building, learning, and the lessons nobody tells you about starting out.'}
+            eyebrow={copy?.eyebrow ?? ''}
+            title={copy?.title ?? ''}
+            description={copy?.description ?? ''}
           />
           <Link
             href="/blog"
@@ -59,7 +59,7 @@ export function LatestWriting({ posts, copy }: LatestWritingProps) {
               </h3>
 
               <p className="mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                {post.excerpt ?? 'Read the full article.'}
+                {post.excerpt ?? ''}
               </p>
 
               <Link
