@@ -4,9 +4,10 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ImagePicker } from '@/components/admin/image-picker';
+import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { classNames } from '@/components/ui/utils';
 
-export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'date' | 'image';
+export type FieldType = 'text' | 'textarea' | 'richtext' | 'number' | 'checkbox' | 'select' | 'date' | 'image';
 
 export interface FieldDef {
   name: string;
@@ -30,7 +31,7 @@ export function ResourceForm({ fields, form, onChange }: ResourceFormProps) {
       {fields.map((field) => (
         <div
           key={field.name}
-          className={classNames('space-y-2', field.type === 'textarea' && 'sm:col-span-2')}
+          className={classNames('space-y-2', (field.type === 'textarea' || field.type === 'richtext') && 'sm:col-span-2')}
         >
           <Label htmlFor={`field-${field.name}`}>
             {field.label}
@@ -44,6 +45,14 @@ export function ResourceForm({ fields, form, onChange }: ResourceFormProps) {
               placeholder={field.placeholder}
               value={String(form[field.name] ?? '')}
               onChange={(event) => onChange(field.name, event.target.value)}
+            />
+          )}
+
+          {field.type === 'richtext' && (
+            <RichTextEditor
+              value={String(form[field.name] ?? '')}
+              onChange={(value) => onChange(field.name, value)}
+              placeholder={field.placeholder ?? 'Write your article here. Format headings, lists, quotes, add images and embeds.'}
             />
           )}
 
