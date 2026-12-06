@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getDatabase } from '@/lib/db';
 import { requireAdmin, requireCsrf } from '@/lib/api-guard';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
