@@ -1,8 +1,22 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireCsrf, getClientIp } from '@/lib/api-guard';
-import { createComment } from '@/lib/data';
+import { createComment, getCommentsByPost } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
+  const postId = request.nextUrl.searchParams.get('post_id');
+  if (!postId) {
+    return NextResponse.json({ message: 'A post_id is required.' }, { status: 400 });
+  }
+  try {
+    const comments = await getCommentsByPost(postId, true);
+    return NextResponse.json({ data: comments });
+  } catch (error) {
+    console.error('[comments] public list failed', error);
+    return NextResponse.json({ message: 'Could not load comments.' }, { status: 500 });
+  }
+}
 
 export async function POST(request: NextRequest) {
   const csrfError = requireCsrf(request);
