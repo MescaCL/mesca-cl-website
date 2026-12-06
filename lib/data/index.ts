@@ -574,7 +574,7 @@ export interface NavItem {
 export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
   const conn = await getDatabase();
   try {
-    await ensureNavItemsTable(conn);
+    // Public reads must remain read-only. Schema creation belongs to admin writes/migrations.
     const sql = visibleOnly
       ? 'SELECT * FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, label ASC'
       : 'SELECT * FROM nav_items ORDER BY sort_order ASC, label ASC';
