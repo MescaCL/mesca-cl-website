@@ -13,9 +13,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const [profile, meta] = await Promise.all([getProfile(), getPageMetadata('about')]);
-  const socialLinks = await getSocialLinks(true);
-  const configuredContactEmail = await getSetting('contact_email');
+  const [
+    socialLinks,
+    configuredContactEmail,
+    storyHeading,
+    detailsHeading,
+    socialHeading,
+  ] = await Promise.all([
+    getSocialLinks(true),
+    getSetting('contact_email'),
+    getSetting('about_story_heading'),
+    getSetting('about_details_heading'),
+    getSetting('about_social_heading'),
+  ]);
   const contactEmail = configuredContactEmail || profile?.email;
+  const hasDetails = Boolean(profile?.location || contactEmail || profile?.phone_number);
 
   const fullBio = (profile?.full_bio ?? profile?.short_bio ?? '').split('\n').filter(Boolean);
 
@@ -33,7 +45,7 @@ export default async function AboutPage() {
           <div className="lg:col-span-7">
             {fullBio.length > 0 && (
               <>
-                <h2 className="font-display text-2xl font-bold tracking-tight">My story</h2>
+                {storyHeading && <h2 className="font-display text-2xl font-bold tracking-tight">{storyHeading}</h2>}
                 <div className="mt-6 space-y-5 text-[15px] leading-[1.75] text-muted-foreground">
                   {fullBio.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
                 </div>
@@ -43,11 +55,14 @@ export default async function AboutPage() {
 
           <aside className="lg:col-span-5">
             <div className="sticky top-24 space-y-5">
-              <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-                <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em]">
-                  Details
-                </h2>
-                <ul className="mt-5 space-y-4 text-sm">
+              {hasDetails && (
+                <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+                  {detailsHeading && (
+                    <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em]">
+                      {detailsHeading}
+                    </h2>
+                  )}
+                  <ul className="mt-5 space-y-4 text-sm">
                   {profile?.location && (
                     <li className="flex items-start gap-3">
                       <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
@@ -76,14 +91,17 @@ export default async function AboutPage() {
                       </a>
                     </li>
                   )}
-                </ul>
-              </div>
+                  </ul>
+                </div>
+              )}
 
               {socialLinks.length > 0 && (
                 <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-                  <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em]">
-                    Find me online
-                  </h2>
+                  {socialHeading && (
+                    <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em]">
+                      {socialHeading}
+                    </h2>
+                  )}
                   <div className="mt-5 flex flex-wrap gap-2">
                     {socialLinks.map((link) => (
                       <a
