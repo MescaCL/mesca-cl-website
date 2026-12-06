@@ -5,7 +5,7 @@ import { Stats } from '@/components/sections/stats';
 import { JourneyPreview } from '@/components/sections/journey-preview';
 import { LatestWriting } from '@/components/sections/latest-writing';
 import { CtaBand } from '@/components/sections/cta-band';
-import { getProfile, getSocialLinks, getHomepageMetadata } from '@/lib/data';
+import { getProfile, getSocialLinks, getHomepageMetadata, getHomepageSectionCopy } from '@/lib/data';
 import { getProjects, getPosts, getMilestones, getNowItems } from '@/lib/data/content';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +14,7 @@ export default async function HomePage() {
   const profile = await getProfile();
   const socialLinks = await getSocialLinks(true);
   const homepageMetadata = await getHomepageMetadata();
+  const homepageSectionCopy = await getHomepageSectionCopy();
   const projects = await getProjects({ publishedOnly: true });
   const featuredProjects = await getProjects({ publishedOnly: true, featuredOnly: true });
   const posts = await getPosts({ publishedOnly: true, limit: 3 });
@@ -36,10 +37,11 @@ export default async function HomePage() {
       />
       <FeaturedWork
         projects={featuredProjects.length > 0 ? featuredProjects : projects.slice(0, 6)}
+        copy={homepageSectionCopy.featured_work}
       />
-      <NowBuilding items={nowItems} />
-      <JourneyPreview milestones={milestones} />
-      <LatestWriting posts={posts} />
+      <NowBuilding items={nowItems} copy={homepageSectionCopy.now_building} />
+      <JourneyPreview milestones={milestones} copy={homepageSectionCopy.journey_preview} />
+      <LatestWriting posts={posts} copy={homepageSectionCopy.latest_writing} />
       <CtaBand profile={profile} />
     </>
   );
