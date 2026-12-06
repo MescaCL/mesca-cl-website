@@ -778,7 +778,8 @@ export async function getFooterExploreLinks(): Promise<FooterExploreLink[]> {
       return [
         { href: '/projects', label: 'Projects' },
         { href: '/journey', label: 'Journey' },
-        { href: '/blog', label: 'Blog' },
+        { href: '/blog', label: 'Journal' },
+        { href: '/books', label: 'Books' },
         { href: '/contact', label: 'Contact' },
       ];
     }
