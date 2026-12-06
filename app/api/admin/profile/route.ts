@@ -117,9 +117,38 @@ export async function POST(request: Request) {
 
 
       const alt = (formData.get('alt') as string | null) ?? file.name ?? 'Profile photo';
+      let profileFields: Record<string, unknown> = {};
+      const profileJson = formData.get('profile');
+      if (typeof profileJson === 'string' && profileJson.trim()) {
+        try {
+          const parsed = JSON.parse(profileJson) as Record<string, unknown>;
+          const allowed = [
+            'brand_name', 'full_name', 'short_bio', 'full_bio', 'headline',
+            'supporting_statement', 'email', 'phone_number', 'whatsapp_number',
+            'call_button_label', 'whatsapp_button_label', 'call_button_visible',
+            'whatsapp_button_visible', 'whatsapp_preset_message', 'hero_eyebrow',
+            'hero_primary_cta_label', 'hero_primary_cta_url',
+            'hero_secondary_cta_label', 'hero_secondary_cta_url', 'location',
+          ];
+          for (const key of allowed) {
+            if (key in parsed) profileFields[key] = parsed[key];
+          }
+        } catch {
+          await deleteStoredFile(stored.storageKey);
+          return NextResponse.json({ message: 'Invalid profile form data.' }, { status: 400 });
+        }
+      }
+
+      if (profileFields.email !== undefined && profileFields.email !== null) {
+        if (typeof profileFields.email !== 'string' || !profileFields.email.includes('@')) {
+          await deleteStoredFile(stored.storageKey);
+          return NextResponse.json({ message: 'Please provide a valid email address.' }, { status: 422 });
+        }
+      }
 
       try {
         const profile = await updateProfile({
+          ...profileFields,
           profile_image_url: stored.url,
           profile_image_alt: alt,
         });
