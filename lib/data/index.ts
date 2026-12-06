@@ -739,6 +739,25 @@ export async function deleteNavItem(id: string): Promise<boolean> {
 /* CMS page metadata and content blocks                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Persist one public-site setting with the same single-statement write path
+ * used by the content CRUD helpers. CMS settings are independent keys, so
+ * they do not need a multi-statement transaction.
+ */
+async function upsertSiteSetting(key: string, value: string): Promise<void> {
+  const conn = await getDatabase();
+  try {
+    await conn
+      .prepare(
+        `INSERT INTO site_settings (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
+      )
+      .run(key, value);
+  } finally {
+    conn.close();
+  }
+}
+
 interface CtaBandConfig {
   heading: string;
   description: string;
@@ -769,18 +788,8 @@ export async function setCtaBandConfig(config: {
   heading: string;
   description: string;
 }): Promise<void> {
-  await executeTransaction([
-    {
-      sql: `INSERT INTO site_settings (key, value) VALUES ('cta_band_heading', ?)
-            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
-      params: [config.heading],
-    },
-    {
-      sql: `INSERT INTO site_settings (key, value) VALUES ('cta_band_description', ?)
-            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
-      params: [config.description],
-    },
-  ]);
+  await upsertSiteSetting('cta_band_heading', config.heading);
+  await upsertSiteSetting('cta_band_description', config.description);
 }
 
 interface FooterExploreLink {
@@ -911,13 +920,9 @@ export async function setPageMetadata(
   page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books',
   metadata: Partial<PageMetadata>
 ): Promise<void> {
-  const statements: Array<{ sql: string; params: unknown[] }> = [];
-  const upsert = `INSERT INTO site_settings (key, value) VALUES (?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`;
-  if (metadata.eyebrow !== undefined) statements.push({ sql: upsert, params: [`${page}_eyebrow`, metadata.eyebrow] });
-  if (metadata.title !== undefined) statements.push({ sql: upsert, params: [`${page}_title`, metadata.title] });
-  if (metadata.description !== undefined) statements.push({ sql: upsert, params: [`${page}_description`, metadata.description] });
-  if (statements.length) await executeTransaction(statements);
+  if (metadata.eyebrow !== undefined) await upsertSiteSetting(`${page}_eyebrow`, metadata.eyebrow);
+  if (metadata.title !== undefined) await upsertSiteSetting(`${page}_title`, metadata.title);
+  if (metadata.description !== undefined) await upsertSiteSetting(`${page}_description`, metadata.description);
 }
 
 export async function getContactResponseTime(): Promise<string> {
@@ -993,13 +998,9 @@ export async function setHomepageSectionCopy(
   copy: Partial<HomepageSectionCopy>
 ): Promise<void> {
   const prefix = HOMEPAGE_SECTION_SETTING_KEYS[key];
-  const upsert = `INSERT INTO site_settings (key, value) VALUES (?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`;
-  const statements: Array<{ sql: string; params: unknown[] }> = [];
-  if (copy.eyebrow !== undefined) statements.push({ sql: upsert, params: [`${prefix}_eyebrow`, copy.eyebrow] });
-  if (copy.title !== undefined) statements.push({ sql: upsert, params: [`${prefix}_title`, copy.title] });
-  if (copy.description !== undefined) statements.push({ sql: upsert, params: [`${prefix}_description`, copy.description] });
-  if (statements.length) await executeTransaction(statements);
+  if (copy.eyebrow !== undefined) await upsertSiteSetting(`${prefix}_eyebrow`, copy.eyebrow);
+  if (copy.title !== undefined) await upsertSiteSetting(`${prefix}_title`, copy.title);
+  if (copy.description !== undefined) await upsertSiteSetting(`${prefix}_description`, copy.description);
 }
 
 export interface HomepageMetadata {
@@ -1038,13 +1039,9 @@ export async function getHomepageMetadata(): Promise<HomepageMetadata> {
 }
 
 export async function setHomepageMetadata(metadata: Partial<HomepageMetadata>): Promise<void> {
-  const statements: Array<{ sql: string; params: unknown[] }> = [];
-  const upsert = `INSERT INTO site_settings (key, value) VALUES (?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`;
-  if (metadata.eyebrow !== undefined) statements.push({ sql: upsert, params: ['homepage_eyebrow', metadata.eyebrow] });
-  if (metadata.title !== undefined) statements.push({ sql: upsert, params: ['homepage_title', metadata.title] });
-  if (metadata.description !== undefined) statements.push({ sql: upsert, params: ['homepage_description', metadata.description] });
-  if (statements.length) await executeTransaction(statements);
+  if (metadata.eyebrow !== undefined) await upsertSiteSetting('homepage_eyebrow', metadata.eyebrow);
+  if (metadata.title !== undefined) await upsertSiteSetting('homepage_title', metadata.title);
+  if (metadata.description !== undefined) await upsertSiteSetting('homepage_description', metadata.description);
 }
 
 export async function setContactResponseTime(time: string): Promise<void> {
