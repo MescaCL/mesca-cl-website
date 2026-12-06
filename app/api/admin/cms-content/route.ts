@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (section === 'page-metadata' && page) {
-      const metadata = await getPageMetadata(page as 'blog' | 'projects' | 'contact' | 'journey');
+      const metadata = await getPageMetadata(page as 'blog' | 'projects' | 'contact' | 'journey' | 'books');
       return NextResponse.json({ data: metadata });
     }
 
@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ message: 'Invalid page metadata.' }, { status: 422 });
       }
       await setPageMetadata(
-        payload.page as 'blog' | 'projects' | 'contact' | 'journey',
+        payload.page as 'blog' | 'projects' | 'contact' | 'journey' | 'books',
         { eyebrow: parsed.data.eyebrow, title: parsed.data.title, description: parsed.data.description }
       );
       return NextResponse.json({ message: 'Page metadata updated.' });
