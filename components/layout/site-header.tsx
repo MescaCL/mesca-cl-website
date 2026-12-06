@@ -11,9 +11,10 @@ interface SiteHeaderProps {
   profile: Profile | null;
   socialLinks: SocialLink[];
   navItems: Array<{ href: string; label: string }>;
+  tagline?: string;
 }
 
-export function SiteHeader({ profile, socialLinks, navItems }: SiteHeaderProps) {
+export function SiteHeader({ profile, socialLinks, navItems, tagline }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -67,7 +68,7 @@ useEffect(() => {
               {profile?.brand_name ?? 'Mesca CL'}
             </span>
             <span className="mt-0.5 hidden text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:block">
-              Builder &amp; Creator
+              {tagline || 'Builder · Engineer · Founder'}
             </span>
           </span>
         </Link>
