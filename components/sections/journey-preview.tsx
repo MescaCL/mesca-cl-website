@@ -17,9 +17,9 @@ export function JourneyPreview({ milestones, copy }: JourneyPreviewProps) {
     <section className="container py-20 md:py-24">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <SectionHeading
-          eyebrow={copy?.eyebrow ?? 'Journey'}
-          title={copy?.title ?? 'The path so far'}
-          description={copy?.description ?? 'Every project, every setback, every leap forward — documented in public.'}
+          eyebrow={copy?.eyebrow ?? ''}
+          title={copy?.title ?? ''}
+          description={copy?.description ?? ''}
         />
         <Link
           href="/journey"
