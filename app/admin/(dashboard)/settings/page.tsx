@@ -132,11 +132,13 @@ export default function AdminSettingsPage() {
   const [section, setSection] = useState<Section>('site');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [removing, setRemoving] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [imageNotice, setImageNotice] = useState('');
   const [imageError, setImageError] = useState('');
+  const [pendingImage, setPendingImage] = useState<File | null>(null);
+  const [pendingImagePreview, setPendingImagePreview] = useState<string | null>(null);
+  const [pendingImageRemoval, setPendingImageRemoval] = useState(false);
 
   const [siteValues, setSiteValues] = useState<Record<string, string | null>>({ ...EMPTY_SITE });
   const [profile, setProfile] = useState<ProfileForm>({ ...EMPTY_PROFILE });
@@ -310,102 +312,65 @@ export default function AdminSettingsPage() {
     }
   }, [profile]);
 
+  const handleImageUpload = (file: File) => {
+    setImageError('');
+    setImageNotice('');
+    setPendingImage(file);
+    setPendingImageRemoval(false);
+    setPendingImagePreview(URL.createObjectURL(file));
+  };
+
   const saveImage = useCallback(async () => {
     setSaving(true);
-    setError('');
-    setNotice('');
+    setImageError('');
+    setImageNotice('');
     try {
-      const result = await fetchJsonSafe('/api/admin/profile', {
-        method: 'PUT',
-        body: JSON.stringify({
-          profile_image_url: profile.profile_image_url,
-          profile_image_alt: profile.profile_image_alt,
-        }),
-      });
+      let result;
+      if (pendingImage) {
+        const formData = new FormData();
+        formData.append('image', pendingImage);
+        formData.append('alt', profile.profile_image_alt ?? '');
+        result = await fetchJsonSafe('/api/admin/profile', { method: 'POST', body: formData });
+      } else {
+        result = await fetchJsonSafe('/api/admin/profile', {
+          method: 'PUT',
+          body: JSON.stringify({
+            profile_image_url: pendingImageRemoval ? null : profile.profile_image_url,
+            profile_image_alt: pendingImageRemoval ? '' : profile.profile_image_alt ?? '',
+          }),
+        });
+      }
       if (!result.ok) {
         const payload = result.data as { message?: string } | undefined;
         throw new Error(payload?.message || 'Failed to save image settings.');
       }
-      setNotice('Image settings saved.');
+      const payload = result.data as { url?: string; data?: { profile_image_url?: string | null; profile_image_alt?: string | null } };
+      const savedUrl = pendingImageRemoval ? null : payload.data?.profile_image_url ?? payload.url ?? profile.profile_image_url;
+      setProfile((prev) => ({
+        ...prev,
+        profile_image_url: savedUrl,
+        profile_image_alt: pendingImageRemoval ? '' : prev.profile_image_alt,
+      }));
+      if (pendingImagePreview) URL.revokeObjectURL(pendingImagePreview);
+      setPendingImage(null);
+      setPendingImagePreview(null);
+      setPendingImageRemoval(false);
+      setImageNotice(pendingImageRemoval ? 'Profile photograph removed.' : 'Profile photograph and alternative text saved.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to save image settings.');
+      setImageError(e instanceof Error ? e.message : 'Failed to save image settings.');
     } finally {
       setSaving(false);
     }
-  }, [profile]);
+  }, [pendingImage, pendingImagePreview, pendingImageRemoval, profile.profile_image_alt, profile.profile_image_url]);
 
-  const handleImageUpload = async (file: File) => {
+  const removeImage = () => {
     setImageError('');
     setImageNotice('');
-    setRemoving(false);
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      formData.append('alt', profile.profile_image_alt ?? '');
-      const result = await fetchJsonSafe('/api/admin/profile', { method: 'POST', body: formData });
-      if (!result.ok) {
-        const payload = result.data as { message?: string };
-
-        // If the server returned an error, it may have partially saved the
-        // URL. Read back the profile to check whether the image was actually
-        // persisted, so the UI reflects the true state.
-        if (payload?.message?.includes('Could not update profile with image') || !result.ok) {
-          try {
-            const verify = await fetchJsonSafe('/api/admin/profile');
-            if (verify.ok) {
-              const vp = verify.data as { data?: { profile_image_url?: string | null } };
-              if (vp.data?.profile_image_url) {
-                setProfile((prev) => ({ ...prev, profile_image_url: vp.data?.profile_image_url ?? null }));
-                setImageNotice('Image saved by the server despite an error message.');
-                return;
-              }
-            }
-          } catch {
-            // ignore
-          }
-        }
-
-        throw new Error(payload?.message || 'Could not upload the image.');
-      }
-      const payload = result.data as { url?: string; message?: string };
-      if (payload.url) {
-        setProfile((prev) => ({ ...prev, profile_image_url: payload.url ?? null }));
-        setImageNotice('Image uploaded and saved successfully.');
-      } else {
-        throw new Error('Upload succeeded but no URL was returned.');
-      }
-    } catch (e) {
-      setImageError(e instanceof Error ? e.message : 'Network error while uploading the image.');
-    }
+    if (pendingImagePreview) URL.revokeObjectURL(pendingImagePreview);
+    setPendingImage(null);
+    setPendingImagePreview(null);
+    setPendingImageRemoval(true);
   };
-
-  const removeImage = useCallback(async () => {
-    if (!window.confirm('Remove your profile photograph? This cannot be undone.')) return;
-
-    setRemoving(true);
-    setImageError('');
-    setImageNotice('');
-    try {
-      const result = await fetchJsonSafe('/api/admin/profile', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          profile_image_url: null,
-          profile_image_alt: '',
-        }),
-      });
-      if (!result.ok) {
-        const payload = result.data as { message?: string };
-        throw new Error(payload?.message || 'Could not remove the image.');
-      }
-      setProfile((prev) => ({ ...prev, profile_image_url: null, profile_image_alt: '' }));
-      setImageNotice('Photograph removed successfully.');
-    } catch (e) {
-      setImageError(e instanceof Error ? e.message : 'Network error while removing the image.');
-    } finally {
-      setRemoving(false);
-    }
-  }, []);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -544,33 +509,19 @@ export default function AdminSettingsPage() {
 
                 <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
                   <div className="flex flex-col items-center gap-4">
-                    {profile.profile_image_url ? (
-                      <div className="relative">
-                        <img
-                          src={profile.profile_image_url}
-                          alt={profile.profile_image_alt ?? 'Profile photo'}
-                          className="w-36 h-36 rounded-full object-cover border border-border"
-                          loading="eager"
-                        />
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => setRemoving(true)}
-                          className="absolute -bottom-2 -right-2"
-                          disabled={removing}
-                        >
-                          <X size={14} />
-                        </Button>
-                      </div>
+                    {pendingImagePreview || (profile.profile_image_url && !pendingImageRemoval) ? (
+                      <img
+                        src={pendingImagePreview ?? profile.profile_image_url ?? ''}
+                        alt={profile.profile_image_alt ?? 'Profile photo preview'}
+                        className="w-36 h-36 rounded-full object-cover border border-border"
+                      />
                     ) : (
                       <div className="w-36 h-36 rounded-full border-2 border-dashed border-border flex items-center justify-center bg-muted/50">
                         <Upload size={32} className="text-muted-foreground" />
                       </div>
                     )}
-                    <p className={`text-xs ${profile.profile_image_url ? 'text-emerald-600' : 'text-muted-foreground'}`}>
-                      {profile.profile_image_url
-                        ? 'Uploaded successfully. No action needed.'
-                        : 'Uploading stores the image in persistent media storage.'}
+                    <p className="text-xs text-muted-foreground">
+                      {pendingImage ? 'New photo selected — not published yet.' : pendingImageRemoval ? 'Photo removal is staged — not published yet.' : 'Changes remain private until you press Save photo.'}
                     </p>
                   </div>
 
@@ -586,72 +537,29 @@ export default function AdminSettingsPage() {
                     </div>
 
 
-                    {!profile.profile_image_url ? (
+                    <div className="flex flex-wrap gap-3">
                       <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border/60 bg-muted/30 px-4 py-3 transition-colors hover:bg-muted/50">
                         <Upload size={16} />
                         <span className="text-sm text-foreground">
-                          {loading ? 'Uploading...' : 'Choose image file'}
+                          {profile.profile_image_url ? 'Choose replacement photograph' : 'Choose photograph'}
                         </span>
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                           className="hidden"
                           onChange={(e) => {
                             const file = e.target.files?.[0];
+                            e.target.value = '';
                             if (file) handleImageUpload(file);
                           }}
                         />
                       </label>
-                    ) : (
-                      <div className="flex gap-3">
-                        <label className="flex cursor-pointer flex-1 items-center gap-2 rounded-lg border border-dashed border-border/60 bg-muted/30 px-4 py-3 transition-colors hover:bg-muted/50">
-                          <Upload size={16} />
-                          <span className="text-sm text-foreground">
-                            {loading ? 'Uploading...' : 'Replace photograph'}
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) handleImageUpload(file);
-                            }}
-                          />
-                        </label>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={async () => {
-                            setRemoving(true);
-                            setImageNotice('');
-                            setImageError('');
-                            try {
-                              const result = await fetchJsonSafe('/api/admin/profile', {
-                                method: 'PUT',
-                                body: JSON.stringify({
-                                  profile_image_url: null,
-                                  profile_image_alt: '',
-                                }),
-                              });
-                              if (!result.ok) {
-                                const payload = result.data as { message?: string } | undefined;
-                                throw new Error(payload?.message || 'Could not remove image.');
-                              }
-                              setNotice('Profile image removed.');
-                              setRemoving(false);
-                            } catch (e) {
-                              setImageError(e instanceof Error ? e.message : 'Failed to remove image.');
-                              setRemoving(false);
-                            }
-                          }}
-                          disabled={removing}
-                        >
-                          <X size={16} />
-                          Remove
+                      {(profile.profile_image_url || pendingImagePreview) && !pendingImageRemoval && (
+                        <Button variant="outline" size="sm" type="button" onClick={removeImage}>
+                          <X size={16} /> Remove (save to confirm)
                         </Button>
-                      </div>
-                    )}
+                      )}
+                    </div>
 
                     {imageNotice && (
                       <p className="text-sm text-emerald-600">{imageNotice}</p>
@@ -659,6 +567,13 @@ export default function AdminSettingsPage() {
                     {imageError && (
                       <p className="text-sm text-destructive">{imageError}</p>
                     )}
+                    {pendingImageRemoval && (
+                      <p className="text-sm text-amber-600">Removal is only a draft until you save.</p>
+                    )}
+                    <Button type="button" onClick={saveImage} disabled={saving}>
+                      {saving ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} />}
+                      {saving ? 'Saving photo…' : 'Save photo & alternative text'}
+                    </Button>
                   </div>
                 </div>
               </section>
