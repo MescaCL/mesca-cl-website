@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, CalendarClock } from 'lucide-react';
-import { getCtaBandConfig } from '@/lib/data';
+import { getCtaBandConfig, getSetting } from '@/lib/data';
 import type { Profile } from '@/types';
 
 interface CtaBandProps {
@@ -8,7 +8,8 @@ interface CtaBandProps {
 }
 
 export async function CtaBand({ profile }: CtaBandProps) {
-  const ctaBand = await getCtaBandConfig();
+  const [ctaBand, configuredContactEmail] = await Promise.all([getCtaBandConfig(), getSetting('contact_email')]);
+  const contactEmail = configuredContactEmail || profile?.email;
 
   return (
     <section className="container pb-20 pt-4 md:pb-28">
@@ -43,12 +44,12 @@ export async function CtaBand({ profile }: CtaBandProps) {
               Let&apos;s talk
               <ArrowRight size={16} />
             </Link>
-            {profile?.email && (
+            {contactEmail && (
               <a
-                href={`mailto:${profile.email}`}
+                href={`mailto:${contactEmail}`}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border bg-background/70 px-7 text-sm font-semibold text-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent"
               >
-                {profile.email}
+                {contactEmail}
               </a>
             )}
           </div>
