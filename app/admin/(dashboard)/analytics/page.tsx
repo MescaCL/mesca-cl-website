@@ -107,7 +107,7 @@ export default function AnalyticsDashboard() {
       </div>
 
       <p className="text-sm text-muted-foreground mt-6">
-        Page view tracking is active. Data is stored in the SQLite database.
+        Anonymous page-view tracking is active. Only aggregate counts by page are stored.
         {totalViews === 0 && (
           <span>No page views recorded yet.</span>
         )}
