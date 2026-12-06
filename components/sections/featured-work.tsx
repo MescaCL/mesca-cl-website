@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, FolderGit2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/sections/section-heading';
 import { StatusBadge } from '@/components/shared/status-badge';
 import type { Project } from '@/types';
