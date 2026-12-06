@@ -592,7 +592,8 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
     { id: 'default-journey', label: 'Journey', url: '/journey', sort_order: 1, is_visible: 1, created_at: '', updated_at: '' },
     { id: 'default-projects', label: 'Projects', url: '/projects', sort_order: 2, is_visible: 1, created_at: '', updated_at: '' },
     { id: 'default-blog', label: 'Journal', url: '/blog', sort_order: 3, is_visible: 1, created_at: '', updated_at: '' },
-    { id: 'default-contact', label: 'Contact', url: '/contact', sort_order: 4, is_visible: 1, created_at: '', updated_at: '' },
+    { id: 'default-books', label: 'Books', url: '/books', sort_order: 4, is_visible: 1, created_at: '', updated_at: '' },
+    { id: 'default-contact', label: 'Contact', url: '/contact', sort_order: 5, is_visible: 1, created_at: '', updated_at: '' },
   ];
   const conn = await getDatabase();
   try {
