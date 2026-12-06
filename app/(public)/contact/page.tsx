@@ -39,9 +39,7 @@ export default async function ContactPage() {
           <div className="lg:col-span-7">
             <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
               <h2 className="font-display text-xl font-semibold tracking-tight">Send a message</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Fields marked with an asterisk are required. I usually reply within a few days.
-              </p>
+
               <div className="mt-7">
                 <ContactForm />
               </div>
@@ -127,7 +125,7 @@ export default async function ContactPage() {
                     </span>
                     <div>
                       <p className="text-xs text-muted-foreground">Response time</p>
-                      <p className="font-medium">{responseTime ?? 'Usually within 2–3 days'}</p>
+                      {responseTime && <p className="font-medium">{responseTime}</p>}
                     </div>
                   </li>
                 </ul>
