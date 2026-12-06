@@ -422,7 +422,7 @@ export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportC
   const conn = await getDatabase();
   try {
     const sql = onlyEnabled ? 'SELECT * FROM support_campaigns WHERE is_enabled = 1 ORDER BY sort_order ASC, created_at DESC' : 'SELECT * FROM support_campaigns ORDER BY sort_order ASC, created_at DESC';
-    return await conn.prepare(sql).all() as unknown as SupportCampaignForm[];
+    return await conn.prepare(sql).all() as unknown as SupportCampaign[];
   } finally {
     conn.close();
   }
