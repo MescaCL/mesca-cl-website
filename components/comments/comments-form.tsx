@@ -28,21 +28,24 @@ export function CommentsForm({ postId, onSubmitted }: Props) {
   const [content, setContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccess(null);
     setSubmitting(true);
     try {
       const result = await fetchJsonSafe('/api/comments', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': (window as unknown as { csrfToken: string }).csrfToken },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ post_id: postId, author_name: name, author_email: email, content }),
       });
       if (!result.ok) throw new Error(result.error ?? 'Failed to submit.');
       setName('');
       setEmail('');
       setContent('');
+      setSuccess('Thanks — your comment has been submitted and will appear after approval.');
       onSubmitted?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to submit comment.');
@@ -54,6 +57,7 @@ export function CommentsForm({ postId, onSubmitted }: Props) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       {error && <p className="text-red-600 text-sm">{error}</p>}
+      {success && <p className="text-sm text-green-700" role="status">{success}</p>}
       <input
         type="text"
         placeholder="Your name"
