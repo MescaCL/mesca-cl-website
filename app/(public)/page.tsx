@@ -17,7 +17,7 @@ export default async function HomePage() {
   const homepageSectionCopy = await getHomepageSectionCopy();
   const projects = await getProjects({ publishedOnly: true });
   const featuredProjects = await getProjects({ publishedOnly: true, featuredOnly: true });
-  const posts = await getPosts({ publishedOnly: true, limit: 3 });
+  const posts = (await getPosts({ publishedOnly: true })).filter((post) => post.post_type !== 'book').slice(0, 3);
   const milestones = await getMilestones();
   const nowItems = await getNowItems();
 
@@ -31,7 +31,7 @@ export default async function HomePage() {
       <Hero profile={profile} socialLinks={socialLinks} metadata={homepageMetadata} />
       <Stats
         projects={projects.length}
-        posts={(await getPosts({ publishedOnly: true })).length}
+        posts={(await getPosts({ publishedOnly: true })).filter((post) => post.post_type !== 'book').length}
         milestones={milestones.length}
         yearsActive={yearsActive}
       />
