@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function SearchPage({ searchParams }: { searchParams: { q?: string } }) {
   const query = searchParams.q ?? '';
-  const results = query.trim() ? await getPosts({ search: query, publishedOnly: true }) : [];
+  const results = query.trim() ? (await getPosts({ search: query, publishedOnly: true })).filter((post) => post.post_type !== 'book') : [];
 
   return (
     <>
