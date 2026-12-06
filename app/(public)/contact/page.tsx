@@ -17,12 +17,36 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const profile = await getProfile();
-  const socialLinks = await getSocialLinks(true);
-  const responseTime = await getContactResponseTime();
-  const configuredContactEmail = await getSetting('contact_email');
+  const [
+    profile,
+    socialLinks,
+    responseTime,
+    configuredContactEmail,
+    meta,
+    formHeading,
+    formDescription,
+    directHeading,
+    emailLabel,
+    phoneLabel,
+    whatsappLabel,
+    locationLabel,
+    responseTimeLabel,
+  ] = await Promise.all([
+    getProfile(),
+    getSocialLinks(true),
+    getContactResponseTime(),
+    getSetting('contact_email'),
+    getPageMetadata('contact'),
+    getSetting('contact_form_heading'),
+    getSetting('contact_form_description'),
+    getSetting('contact_direct_heading'),
+    getSetting('contact_email_label'),
+    getSetting('contact_phone_label'),
+    getSetting('contact_whatsapp_label'),
+    getSetting('contact_location_label'),
+    getSetting('contact_response_time_label'),
+  ]);
   const contactEmail = configuredContactEmail || profile?.email;
-  const meta = await getPageMetadata('contact');
 
   const whatsappNumber = (profile?.whatsapp_number ?? '').replace(/[^\d]/g, '');
 
@@ -38,8 +62,9 @@ export default async function ContactPage() {
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
-              <h2 className="font-display text-xl font-semibold tracking-tight">Send a message</h2>
+              {formHeading && <h2 className="font-display text-xl font-semibold tracking-tight">{formHeading}</h2>}
 
+              {formDescription && <p className="mt-2 text-sm text-muted-foreground">{formDescription}</p>}
               <div className="mt-7">
                 <ContactForm />
               </div>
@@ -49,9 +74,11 @@ export default async function ContactPage() {
           <aside className="lg:col-span-5">
             <div className="space-y-5">
               <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-                <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em]">
-                  Direct
-                </h2>
+                {directHeading && (
+                  <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em]">
+                    {directHeading}
+                  </h2>
+                )}
                 <ul className="mt-5 space-y-4 text-sm">
                   {contactEmail && (
                     <li className="flex items-start gap-3">
@@ -59,7 +86,7 @@ export default async function ContactPage() {
                         <Mail size={15} />
                       </span>
                       <div>
-                        <p className="text-xs text-muted-foreground">Email</p>
+                        {emailLabel && <p className="text-xs text-muted-foreground">{emailLabel}</p>}
                         <a
                           href={`mailto:${contactEmail}`}
                           className="font-medium transition-colors hover:text-primary"
@@ -77,7 +104,7 @@ export default async function ContactPage() {
                         <Phone size={15} />
                       </span>
                       <div>
-                        <p className="text-xs text-muted-foreground">Phone</p>
+                        {phoneLabel && <p className="text-xs text-muted-foreground">{phoneLabel}</p>}
                         <a
                           href={`tel:${profile.phone_number.replace(/\s+/g, '')}`}
                           className="font-medium transition-colors hover:text-primary"
@@ -94,7 +121,7 @@ export default async function ContactPage() {
                         <MessageCircle size={15} />
                       </span>
                       <div>
-                        <p className="text-xs text-muted-foreground">WhatsApp</p>
+                        {whatsappLabel && <p className="text-xs text-muted-foreground">{whatsappLabel}</p>}
                         <a
                           href={`https://wa.me/${whatsappNumber}`}
                           target="_blank"
@@ -113,7 +140,7 @@ export default async function ContactPage() {
                         <MapPin size={15} />
                       </span>
                       <div>
-                        <p className="text-xs text-muted-foreground">Based in</p>
+                        {locationLabel && <p className="text-xs text-muted-foreground">{locationLabel}</p>}
                         <p className="font-medium">{profile.location}</p>
                       </div>
                     </li>
@@ -122,7 +149,7 @@ export default async function ContactPage() {
                   {responseTime && (
                     <li className="flex items-start gap-3">
                       <div>
-                        <p className="text-xs text-muted-foreground">Response time</p>
+                        {responseTimeLabel && <p className="text-xs text-muted-foreground">{responseTimeLabel}</p>}
                         <p className="font-medium">{responseTime}</p>
                       </div>
                     </li>
