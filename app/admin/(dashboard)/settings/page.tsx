@@ -315,6 +315,11 @@ export default function AdminSettingsPage() {
   const handleImageUpload = (file: File) => {
     setImageError('');
     setImageNotice('');
+    if (file.size > 2 * 1024 * 1024) {
+      setImageError('Image must be 2 MB or smaller.');
+      return;
+    }
+    if (pendingImagePreview) URL.revokeObjectURL(pendingImagePreview);
     setPendingImage(file);
     setPendingImageRemoval(false);
     setPendingImagePreview(URL.createObjectURL(file));
@@ -502,10 +507,18 @@ export default function AdminSettingsPage() {
           {section === 'profile-image' && (
             <div className="space-y-6" id="profile-image">
               <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-                <h2 className="font-display text-lg font-bold tracking-tight">Profile Photograph</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Upload, replace, or remove your portrait photograph.
-                </p>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h2 className="font-display text-lg font-bold tracking-tight">Profile Photograph</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Upload, replace, or remove your portrait photograph.
+                    </p>
+                  </div>
+                  <Button type="button" onClick={saveImage} disabled={saving}>
+                    {saving ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} />}
+                    {saving ? 'Saving photo…' : 'Save photo & alternative text'}
+                  </Button>
+                </div>
 
                 <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
                   <div className="flex flex-col items-center gap-4">
@@ -570,10 +583,7 @@ export default function AdminSettingsPage() {
                     {pendingImageRemoval && (
                       <p className="text-sm text-amber-600">Removal is only a draft until you save.</p>
                     )}
-                    <Button type="button" onClick={saveImage} disabled={saving}>
-                      {saving ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} />}
-                      {saving ? 'Saving photo…' : 'Save photo & alternative text'}
-                    </Button>
+
                   </div>
                 </div>
               </section>
