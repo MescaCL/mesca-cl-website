@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ContactForm } from '@/components/contact/contact-form';
 import { SocialIcon } from '@/components/shared/social-icon';
@@ -119,15 +119,14 @@ export default async function ContactPage() {
                     </li>
                   )}
 
-                  <li className="flex items-start gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                      <Clock size={15} />
-                    </span>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Response time</p>
-                      {responseTime && <p className="font-medium">{responseTime}</p>}
-                    </div>
-                  </li>
+                  {responseTime && (
+                    <li className="flex items-start gap-3">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Response time</p>
+                        <p className="font-medium">{responseTime}</p>
+                      </div>
+                    </li>
+                  )}
                 </ul>
               </div>
 
