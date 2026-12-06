@@ -8,10 +8,13 @@ interface CtaBandProps {
 }
 
 export async function CtaBand({ profile }: CtaBandProps) {
-  const [ctaBand, configuredContactEmail] = await Promise.all([getCtaBandConfig(), getSetting('contact_email')]);
+  const [ctaBand, configuredContactEmail, ctaLabel] = await Promise.all([
+    getCtaBandConfig(),
+    getSetting('contact_email'),
+    getSetting('cta_band_button_label'),
+  ]);
   const contactEmail = configuredContactEmail || profile?.email;
   if (!ctaBand.heading && !ctaBand.description) return null;
-  const ctaLabel = profile?.hero_secondary_cta_label ?? '';
 
   return (
     <section className="container pb-20 pt-4 md:pb-28">
