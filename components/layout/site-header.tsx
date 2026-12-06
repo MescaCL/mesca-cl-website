@@ -78,7 +78,7 @@ useEffect(() => {
               key={item.href}
               href={item.href}
               className={classNames(
-                'relative rounded-md px-3.5 py-2 text-sm font-medium transition-colors',
+                'relative rounded-md px-2 py-2 text-xs font-medium transition-colors sm:px-2.5 sm:text-sm',
                 isActive(item.href)
                   ? 'text-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -127,7 +127,7 @@ useEffect(() => {
       <div
         id="mobile-nav"
         className={classNames(
-          'overflow-hidden border-t border-border/60 bg-background/95 backdrop-blur-xl transition-[max-height,opacity] duration-300 md:hidden',
+          'overflow-hidden border-t border-border/60 bg-background/95 backdrop-blur-xl transition-[max-height,opacity] duration-300 sm:hidden',
           open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
         )}
       >
