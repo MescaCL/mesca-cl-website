@@ -5,7 +5,7 @@ import { Stats } from '@/components/sections/stats';
 import { JourneyPreview } from '@/components/sections/journey-preview';
 import { LatestWriting } from '@/components/sections/latest-writing';
 import { CtaBand } from '@/components/sections/cta-band';
-import { getProfile, getSocialLinks, getHomepageMetadata, getHomepageSectionCopy } from '@/lib/data';
+import { getProfile, getSocialLinks, getHomepageMetadata, getHomepageSectionCopy, getSetting } from '@/lib/data';
 import { getProjects, getPosts, getMilestones, getNowItems } from '@/lib/data/content';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +20,12 @@ export default async function HomePage() {
   const posts = (await getPosts({ publishedOnly: true })).filter((post) => post.post_type !== 'book').slice(0, 3);
   const milestones = await getMilestones();
   const nowItems = await getNowItems();
+  const [projectsLabel, postsLabel, milestonesLabel, yearsLabel] = await Promise.all([
+    getSetting('homepage_stats_projects_label'),
+    getSetting('homepage_stats_posts_label'),
+    getSetting('homepage_stats_milestones_label'),
+    getSetting('homepage_stats_years_label'),
+  ]);
 
   const yearsActive = Math.max(
     1,
@@ -34,6 +40,12 @@ export default async function HomePage() {
         posts={(await getPosts({ publishedOnly: true })).filter((post) => post.post_type !== 'book').length}
         milestones={milestones.length}
         yearsActive={yearsActive}
+        labels={{
+          projects: projectsLabel ?? '',
+          posts: postsLabel ?? '',
+          milestones: milestonesLabel ?? '',
+          yearsActive: yearsLabel ?? '',
+        }}
       />
       <FeaturedWork
         projects={featuredProjects.length > 0 ? featuredProjects : projects.slice(0, 6)}
