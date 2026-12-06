@@ -21,7 +21,8 @@
     "db:migrate:turso": "node scripts/migrate-to-turso.js",
     "db:rollback:local": "node scripts/rollback-to-local.js",
     "media:migrate:r2": "node scripts/migrate-uploads-to-r2.js",
-    "admin:setup": "node scripts/setup-admin.js"
+    "admin:setup": "node scripts/setup-admin.js",
+    "prebuild": "node scripts/migrate-production-schema.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1156.0",
