@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Mail, MapPin, Phone, Sparkles, Target, Zap } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { SocialIcon } from '@/components/shared/social-icon';
 import { getProfile, getSocialLinks, getSetting, getPageMetadata } from '@/lib/data';
@@ -18,66 +18,27 @@ export default async function AboutPage() {
   const contactEmail = configuredContactEmail || profile?.email;
 
   const fullBio = (profile?.full_bio ?? profile?.short_bio ?? '').split('\n').filter(Boolean);
-  const principles = [
-    {
-      icon: Zap,
-      title: 'Ship, then polish',
-      body: 'A shipped rough draft beats a perfect plan. I build to learn, then refine what people actually use.',
-    },
-    {
-      icon: Target,
-      title: 'Build in public',
-      body: 'Documenting progress keeps me honest and turns my journey into something genuinely useful to others.',
-    },
-    {
-      icon: Sparkles,
-      title: 'Make it feel premium',
-      body: 'Details are the difference between a tool people tolerate and one they recommend to a friend.',
-    },
-  ];
+
 
   return (
     <>
       <PageHeader
         eyebrow={meta.eyebrow || 'About'}
-        title={meta.title || profile?.full_name || 'Chineke Olisadubem Louis'}
-        description={meta.description || profile?.headline || 'Builder, AI tinkerer and entrepreneur — turning ideas into working software, in public.'}
+        title={meta.title || ''}
+        description={meta.description || ''}
       />
 
       <section className="container py-16 md:py-24">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="font-display text-2xl font-bold tracking-tight">My story</h2>
-            <div className="mt-6 space-y-5 text-[15px] leading-[1.75] text-muted-foreground">
-              {fullBio.length > 0 ? (
-                fullBio.map((paragraph, index) => <p key={index}>{paragraph}</p>)
-              ) : (
-                <p>
-                  I&apos;m Chineke Olisadubem Louis, the founder behind Mesca CL. I build software,
-                  explore what AI can genuinely do, and write about the process along the way.
-                </p>
-              )}
-            </div>
-
-            <h2 className="mt-14 font-display text-2xl font-bold tracking-tight">How I work</h2>
-            <div className="mt-6 grid gap-5 sm:grid-cols-3">
-              {principles.map((principle) => (
-                <div
-                  key={principle.title}
-                  className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm"
-                >
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary">
-                    <principle.icon size={17} />
-                  </span>
-                  <h3 className="mt-4 font-display text-base font-semibold tracking-tight">
-                    {principle.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {principle.body}
-                  </p>
+            {fullBio.length > 0 && (
+              <>
+                <h2 className="font-display text-2xl font-bold tracking-tight">My story</h2>
+                <div className="mt-6 space-y-5 text-[15px] leading-[1.75] text-muted-foreground">
+                  {fullBio.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
                 </div>
-              ))}
-            </div>
+              </>
+            )}
           </div>
 
           <aside className="lg:col-span-5">
