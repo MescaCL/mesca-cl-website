@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getDatabase, generateId } from '@/lib/db/index';
-import { requireCsrf } from '@/lib/api-guard';
+import { requireAdmin, requireCsrf } from '@/lib/api-guard';
 import { getSession } from '@/lib/session';
 import { auditLog } from '@/lib/auth';
 import { storeUploadedFile, deleteStoredFile, sanitizeFilename } from '@/lib/media-storage';
@@ -14,12 +14,13 @@ const ALLOWED_TYPES = [
 ];
 
 export async function POST(request: NextRequest) {
-  const session = getSession();
-  if (!session || session.role !== 'admin') {
-    return NextResponse.json({ message: 'Authentication required.' }, { status: 401 });
-  }
   const csrfError = requireCsrf(request);
   if (csrfError) return csrfError;
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+  const session = getSession();
+  if (!session) return NextResponse.json({ message: 'Authentication required.' }, { status: 401 });
+
 
   try {
     const formData = await request.formData();
@@ -81,10 +82,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const session = getSession();
-  if (!session || session.role !== 'admin') {
-    return NextResponse.json({ message: 'Authentication required.' }, { status: 401 });
-  }
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
 
   const db = await getDatabase();
   try {
@@ -103,12 +102,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const session = getSession();
-  if (!session || session.role !== 'admin') {
-    return NextResponse.json({ message: 'Authentication required.' }, { status: 401 });
-  }
   const csrfError = requireCsrf(request);
   if (csrfError) return csrfError;
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
