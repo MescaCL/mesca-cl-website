@@ -842,6 +842,16 @@ interface PageMetadata {
 }
 
 const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
+  about: {
+    eyebrow: 'About',
+    title: '',
+    description: '',
+  },
+  support: {
+    eyebrow: 'Support',
+    title: 'Support Mesca CL',
+    description: 'If my work has been useful to you, consider supporting the build. Contributions help fund hardware, hosting, and time spent writing and sharing openly.',
+  },
   blog: {
     eyebrow: 'Writing',
     title: 'Blog & field notes',
@@ -873,7 +883,7 @@ const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
   },
 };
 
-export async function getPageMetadata(page: 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
+export async function getPageMetadata(page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
   const conn = await getDatabase();
   try {
     const defaults = PAGE_META_DEFAULTS[page];
@@ -898,7 +908,7 @@ export async function getPageMetadata(page: 'blog' | 'projects' | 'contact' | 'j
 }
 
 export async function setPageMetadata(
-  page: 'blog' | 'projects' | 'contact' | 'journey' | 'books',
+  page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books',
   metadata: Partial<PageMetadata>
 ): Promise<void> {
   const statements: Array<{ sql: string; params: unknown[] }> = [];
