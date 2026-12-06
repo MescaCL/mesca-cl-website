@@ -33,6 +33,8 @@ function validateKey(key: string): string | null {
   return ALLOWED_KEYS.has(key) ? key : null;
 }
 
+const ALLOWED_CATEGORIES = new Set(['general', 'seo', 'homepage', 'social', 'media']);
+
 function jsonError(message: string, status = 500) {
   return NextResponse.json({ message }, { status });
 }
@@ -80,8 +82,8 @@ export async function POST(request: Request) {
   if (!key) return jsonError('Invalid setting key.', 422);
 
   const value = normalize(record.value);
-  const cat = validateKey(typeof record.category === 'string' ? record.category : 'general');
-  if (!cat) return jsonError('Invalid category.', 422);
+  const cat = typeof record.category === 'string' ? record.category : 'general';
+  if (!ALLOWED_CATEGORIES.has(cat)) return jsonError('Invalid category.', 422);
 
   const db = getDatabase();
   try {
