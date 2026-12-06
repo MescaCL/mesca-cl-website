@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MapPin, Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
-import { getNavItems } from '@/lib/data';
+import { getFooterExploreLinks } from '@/lib/data';
 import type { Profile, SocialLink } from '@/types';
 
 interface SiteFooterProps {
@@ -59,12 +59,7 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
               Explore
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {[
-                { href: '/projects', label: 'Projects' },
-                { href: '/journey', label: 'Journey' },
-                { href: '/blog', label: 'Blog' },
-                { href: '/contact', label: 'Contact' },
-              ].map((item) => (
+              {exploreLinks.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
