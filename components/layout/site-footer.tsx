@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MapPin, Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
+import { NewsletterForm } from '@/components/newsletter/newsletter-form';
 
 import { getFooterExploreLinks, getSetting } from '@/lib/data';
 import type { Profile, SocialLink } from '@/types';
@@ -13,7 +14,23 @@ interface SiteFooterProps {
 export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
   const year = new Date().getFullYear();
   const brand = profile?.brand_name ?? '';
-  const [exploreLinks, configuredContactEmail] = await Promise.all([getFooterExploreLinks(), getSetting('contact_email')]);
+  const [
+    exploreLinks,
+    configuredContactEmail,
+    newsletterHeading,
+    newsletterDescription,
+    exploreHeading,
+    contactHeading,
+    copyrightSuffix,
+  ] = await Promise.all([
+    getFooterExploreLinks(),
+    getSetting('contact_email'),
+    getSetting('footer_newsletter_heading'),
+    getSetting('footer_newsletter_description'),
+    getSetting('footer_explore_heading'),
+    getSetting('footer_contact_heading'),
+    getSetting('footer_copyright_suffix'),
+  ]);
   const contactEmail = configuredContactEmail || profile?.email;
 
   return (
@@ -53,9 +70,11 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
-              Explore
-            </h2>
+            {exploreHeading && (
+              <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
+                {exploreHeading}
+              </h2>
+            )}
             <ul className="mt-4 space-y-2.5 text-sm">
               {exploreLinks.map((item) => (
                 <li key={item.href}>
@@ -71,9 +90,11 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
           </div>
 
           <div className="md:col-span-4">
-            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
-              Get in touch
-            </h2>
+            {contactHeading && (
+              <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
+                {contactHeading}
+              </h2>
+            )}
             <ul className="mt-4 space-y-3 text-sm">
               {contactEmail && (
                 <li>
@@ -109,10 +130,22 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
 
 
 
+        {(newsletterHeading || newsletterDescription) && (
+          <section className="mt-12 grid gap-5 border-t border-border/70 pt-10 md:grid-cols-[0.9fr_1.1fr] md:items-center">
+            <div>
+              {newsletterHeading && <h2 className="font-display text-lg font-semibold tracking-tight">{newsletterHeading}</h2>}
+              {newsletterDescription && <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{newsletterDescription}</p>}
+            </div>
+            <div><NewsletterForm source="site-footer" /></div>
+          </section>
+        )}
+
         <div className="mt-12 flex flex-col gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} {brand}. All rights reserved.
-          </p>
+          {brand && (
+            <p>
+              © {year} {brand}{copyrightSuffix ? `. ${copyrightSuffix}` : ''}
+            </p>
+          )}
           {profile?.location && (
             <p className="font-mono text-[11px] tracking-wide">
               {profile.location}
