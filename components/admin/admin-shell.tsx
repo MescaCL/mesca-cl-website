@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  ListOrdered,
 } from 'lucide-react';
 
 import { classNames } from '@/components/ui/utils';
@@ -29,6 +30,7 @@ const NAV = [
   { href: '/admin/settings#profile-image', label: 'Profile & Photograph', icon: Image },
   { href: '/admin/projects', label: 'Projects', icon: FolderKanban },
   { href: '/admin/posts', label: 'Posts & Updates', icon: FileText },
+  { href: '/admin/nav-items', label: 'Navigation', icon: ListOrdered },
   { href: '/admin/messages', label: 'Contact Messages', icon: Inbox },
   { href: '/admin/settings', label: 'Site Settings', icon: Settings },
   { href: '/admin/account', label: 'Account Security', icon: Shield },
