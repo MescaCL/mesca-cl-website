@@ -21,11 +21,12 @@ function normalizeEnv(value: string | undefined): string | undefined {
 }
 
 export function isProductionEnvironment(): boolean {
-  if (process.env.NODE_ENV === 'production') return true;
+  // Vercel preview builds also run with NODE_ENV=production. Prefer the
+  // explicit deployment environment so Preview never inherits production DB
+  // requirements or accidentally targets the production database.
   const vercelEnv = normalizeEnv(process.env.VERCEL_ENV);
-  if (vercelEnv === 'production' || vercelEnv === 'preview') return true;
-  if (normalizeEnv(process.env.VERCEL) === '1') return true;
-  return false;
+  if (vercelEnv) return vercelEnv === 'production';
+  return process.env.NODE_ENV === 'production';
 }
 
 export function resolveDatabaseUrl(): string {
