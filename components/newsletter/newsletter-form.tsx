@@ -21,19 +21,22 @@ export function NewsletterForm({ source = 'website' }: { source?: string }) {
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccess(null);
     setSubmitting(true);
     try {
       const result = await fetchJsonSafe('/api/newsletter', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': (window as unknown as { csrfToken: string }).csrfToken },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, source }),
       });
       if (!result.ok) throw new Error(result.error ?? 'Failed to subscribe.');
       setEmail('');
+      setSuccess('You are subscribed. Thanks for following the journey.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to subscribe.');
     } finally {
@@ -42,6 +45,7 @@ export function NewsletterForm({ source = 'website' }: { source?: string }) {
   };
 
   return (
+    <div>
     <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
       <input
         type="email"
@@ -59,5 +63,8 @@ export function NewsletterForm({ source = 'website' }: { source?: string }) {
         {submitting ? 'Subscribing…' : 'Subscribe'}
       </button>
     </form>
+    {error && <p className="mt-2 text-xs text-red-600" role="alert">{error}</p>}
+    {success && <p className="mt-2 text-xs text-emerald-700" role="status">{success}</p>}
+    </div>
   );
 }
