@@ -65,6 +65,27 @@ export function resolveDatabaseUrl(): string {
 
 export const getDatabaseUrl = resolveDatabaseUrl;
 
+/**
+ * Execute a read through a write transaction so Turso routes it to the
+ * authoritative primary instead of a potentially lagging regional replica.
+ * Use for schema-sensitive CMS reads and immediate read-after-write flows.
+ */
+export async function executePrimary(sql: string, params: unknown[] = []): Promise<unknown[]> {
+  const transaction = await getClient().transaction('write');
+  try {
+    const result = await transaction.execute({ sql, args: params as any });
+    await transaction.commit();
+    return result.rows.map((row) => toPlainObject(row));
+  } catch (error) {
+    try {
+      await transaction.rollback();
+    } catch {
+      // Preserve the original query error.
+    }
+    throw error;
+  }
+}
+
 export function resetDatabaseClient(): void {
   if (globalForDb.client) {
     try {
