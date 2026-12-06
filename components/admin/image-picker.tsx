@@ -66,6 +66,10 @@ export function ImagePicker({ value, onChange, label = 'Image' }: ImagePickerPro
   }, [open, load]);
 
   const handleUpload = useCallback(async (file: File) => {
+    if (file.size > 4 * 1024 * 1024) {
+      setError('Choose an image smaller than 4 MB.');
+      return;
+    }
     setUploading(true);
     setError('');
     try {
