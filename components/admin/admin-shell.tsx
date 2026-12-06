@@ -23,6 +23,11 @@ import {
   Radio,
   Images,
   Share2,
+  Tags,
+  BarChart3,
+  MessageSquare,
+  Mail,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 import { classNames } from '@/components/ui/utils';
@@ -35,10 +40,15 @@ const NAV = [
   { href: '/admin/projects', label: 'Projects', icon: FolderKanban },
   { href: '/admin/posts', label: 'Posts & Updates', icon: FileText },
   { href: '/admin/milestones', label: 'Journey Milestones', icon: Milestone },
-  { href: '/admin/now-items', label: 'Now Building', icon: Radio },
+  { href: '/admin/now', label: 'Now Building', icon: Radio },
   { href: '/admin/social-links', label: 'Social Links', icon: Share2 },
+  { href: '/admin/categories', label: 'Categories', icon: Tags },
   { href: '/admin/media', label: 'Media Library', icon: Images },
   { href: '/admin/nav-items', label: 'Navigation', icon: ListOrdered },
+  { href: '/admin/cms-settings', label: 'CMS Content & Footer', icon: SlidersHorizontal },
+  { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/admin/comments', label: 'Comments', icon: MessageSquare },
+  { href: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   { href: '/admin/messages', label: 'Contact Messages', icon: Inbox },
   { href: '/admin/settings', label: 'Site Settings', icon: Settings },
   { href: '/admin/account', label: 'Account Security', icon: Shield },
