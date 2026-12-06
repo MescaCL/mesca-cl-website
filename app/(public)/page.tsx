@@ -5,7 +5,7 @@ import { Stats } from '@/components/sections/stats';
 import { JourneyPreview } from '@/components/sections/journey-preview';
 import { LatestWriting } from '@/components/sections/latest-writing';
 import { CtaBand } from '@/components/sections/cta-band';
-import { getProfile, getSocialLinks, getHomepageMetadata } from '@/lib/data';
+import { getProfile, getSocialLinks } from '@/lib/data';
 import { getProjects, getPosts, getMilestones, getNowItems } from '@/lib/data/content';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,6 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const profile = await getProfile();
   const socialLinks = await getSocialLinks(true);
-  const metadata = await getHomepageMetadata();
   const projects = await getProjects({ publishedOnly: true });
   const featuredProjects = await getProjects({ publishedOnly: true, featuredOnly: true });
   const posts = await getPosts({ publishedOnly: true, limit: 3 });
@@ -27,7 +26,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero profile={profile} socialLinks={socialLinks} metadata={metadata} />
+      <Hero profile={profile} socialLinks={socialLinks} />
       <Stats
         projects={projects.length}
         posts={(await getPosts({ publishedOnly: true })).length}
