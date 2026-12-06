@@ -33,9 +33,10 @@ interface ImagePickerProps {
   value: string;
   onChange: (url: string) => void;
   label?: string;
+  allowUpload?: boolean;
 }
 
-export function ImagePicker({ value, onChange, label = 'Image' }: ImagePickerProps) {
+export function ImagePicker({ value, onChange, label = 'Image', allowUpload = true }: ImagePickerProps) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -150,21 +151,23 @@ export function ImagePicker({ value, onChange, label = 'Image' }: ImagePickerPro
                 placeholder="Search media…"
                 className="flex-1"
               />
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent">
-                {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                Upload from device
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  disabled={uploading}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void handleUpload(f);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
+              {allowUpload && (
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent">
+                  {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                  Upload from device
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleUpload(f);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              )}
             </div>
 
             {error && <p className="px-4 pt-2 text-sm text-destructive">{error}</p>}
