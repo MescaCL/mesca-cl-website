@@ -3,7 +3,7 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ContactForm } from '@/components/contact/contact-form';
 import { SocialIcon } from '@/components/shared/social-icon';
-import { getProfile, getSocialLinks, getContactResponseTime } from '@/lib/data';
+import { getProfile, getSocialLinks, getContactResponseTime, getSetting } from '@/lib/data';
 import { getPageMetadata } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +20,8 @@ export default async function ContactPage() {
   const profile = await getProfile();
   const socialLinks = await getSocialLinks(true);
   const responseTime = await getContactResponseTime();
+  const configuredContactEmail = await getSetting('contact_email');
+  const contactEmail = configuredContactEmail || profile?.email;
   const meta = await getPageMetadata('contact');
 
   const whatsappNumber = (profile?.whatsapp_number ?? '').replace(/[^\d]/g, '');
@@ -53,7 +55,7 @@ export default async function ContactPage() {
                   Direct
                 </h2>
                 <ul className="mt-5 space-y-4 text-sm">
-                  {profile?.email && (
+                  {contactEmail && (
                     <li className="flex items-start gap-3">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                         <Mail size={15} />
@@ -61,10 +63,10 @@ export default async function ContactPage() {
                       <div>
                         <p className="text-xs text-muted-foreground">Email</p>
                         <a
-                          href={`mailto:${profile.email}`}
+                          href={`mailto:${contactEmail}`}
                           className="font-medium transition-colors hover:text-primary"
                         >
-                          {profile.email}
+                          {contactEmail}
                         </a>
                       </div>
                     </li>
