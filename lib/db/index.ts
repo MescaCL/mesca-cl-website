@@ -71,19 +71,13 @@ export const getDatabaseUrl = resolveDatabaseUrl;
  * Use for schema-sensitive CMS reads and immediate read-after-write flows.
  */
 export async function executePrimary(sql: string, params: unknown[] = []): Promise<unknown[]> {
-  const transaction = await getClient().transaction('write');
-  try {
-    const result = await transaction.execute({ sql, args: params as any });
-    await transaction.commit();
-    return result.rows.map((row) => toPlainObject(row));
-  } catch (error) {
-    try {
-      await transaction.rollback();
-    } catch {
-      // Preserve the original query error.
-    }
-    throw error;
-  }
+  // Use libSQL's atomic batch API for a single primary-routed statement.
+  // This avoids keeping an interactive HTTP transaction open across awaits.
+  const [result] = await getClient().batch(
+    [{ sql, args: params as any }],
+    'write'
+  );
+  return result.rows.map((row) => toPlainObject(row));
 }
 
 export interface TransactionStatement {
@@ -97,23 +91,18 @@ export interface TransactionStatement {
  * libSQL HTTP requests are stateless and those statements do not share a session.
  */
 export async function executeTransaction(statements: TransactionStatement[]): Promise<void> {
-  const transaction = await getClient().transaction('write');
-  try {
-    for (const statement of statements) {
-      await transaction.execute({
-        sql: statement.sql,
-        args: (statement.params ?? []) as any,
-      });
-    }
-    await transaction.commit();
-  } catch (error) {
-    try {
-      await transaction.rollback();
-    } catch {
-      // Preserve the original transaction error.
-    }
-    throw error;
-  }
+  if (statements.length === 0) return;
+
+  // The batch API is atomic on Turso/libSQL over HTTP and commits all CMS
+  // settings together. It also avoids interactive transaction lifecycle
+  // errors ("cannot rollback - no transaction is active") in serverless use.
+  await getClient().batch(
+    statements.map((statement) => ({
+      sql: statement.sql,
+      args: (statement.params ?? []) as any,
+    })),
+    'write'
+  );
 }
 
 export function resetDatabaseClient(): void {
