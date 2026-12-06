@@ -5,17 +5,16 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Menu, X, Moon, Sun } from 'lucide-react';
 import { classNames } from '@/components/ui/utils';
-import type { Profile, SocialLink } from '@/types';
+import type { Profile } from '@/types';
 
 interface SiteHeaderProps {
   profile: Profile | null;
-  socialLinks: SocialLink[];
   navItems: Array<{ href: string; label: string }>;
   tagline?: string;
   contactCtaLabel?: string;
 }
 
-export function SiteHeader({ profile, socialLinks, navItems, tagline, contactCtaLabel }: SiteHeaderProps) {
+export function SiteHeader({ profile, navItems, tagline, contactCtaLabel }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
