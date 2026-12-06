@@ -365,7 +365,7 @@ export function ProfileSettings() {
       <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm" id="landing-page-photo">
         <h2 className="font-display text-lg font-semibold tracking-tight">Landing-page photo</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Choose a replacement photo and preview it here. The file is not uploaded or published until you press Save changes.
+          Choose an existing Media Library photo or stage a new file. Nothing is published to the homepage until you press Save photo & alternative text.
         </p>
         <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-start">
           <div className="space-y-2">
@@ -402,8 +402,8 @@ export function ProfileSettings() {
                     setPhotoError('Choose a valid image file.');
                     return;
                   }
-                  if (file.size > 4 * 1024 * 1024) {
-                    setPhotoError('Choose an image that is 4 MB or smaller.');
+                  if (file.size > 2 * 1024 * 1024) {
+                    setPhotoError('Choose an image that is 2 MB or smaller.');
                     return;
                   }
                   setPhotoError('');
@@ -429,7 +429,7 @@ export function ProfileSettings() {
               placeholder="Describe the photo for visitors using screen readers"
             />
             <p className="text-xs text-muted-foreground">
-              This text is saved together with the photo when you press Save changes.
+              This text is saved together with the photo when you press Save photo & alternative text.
             </p>
           </div>
         </div>
