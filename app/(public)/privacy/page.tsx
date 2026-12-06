@@ -28,12 +28,13 @@ export default async function PrivacyPage() {
             <li>To improve user experience and content</li>
             <li>To respond to your inquiries and requests</li>
             <li>To display your profile information publicly on the website</li>
-            <li>To administer the website and analyze usage</li>
+            <li>To administer the website and analyze aggregate page usage</li>
           </ul>
 
-          <h2 className="font-display text-2xl font-semibold tracking-tight mb-4">Data Storage and Security</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-tight mb-4">Analytics and Data Storage</h2>
+          <p>We record aggregate page-view counts to understand which public pages are useful. This analytics tracking stores the page path only; it does not retain your IP address or browser user-agent string.</p>
           <p>Your data is stored securely and accessed only by authorized personnel. We implement appropriate technical and organizational measures to protect your information.</p>
-          <p>Profile data and project information are stored in a SQLite database. Financial contribution data is handled securely through appropriate payment processors.</p>
+          <p>Profile data, project information and website content are stored in the website database. Financial contribution data is handled securely through appropriate payment processors.</p>
 
           <h2 className="font-display text-2xl font-semibold tracking-tight mb-4">Your Rights</h2>
           <p>You have the right to:</p>
