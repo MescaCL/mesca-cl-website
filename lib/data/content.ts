@@ -377,14 +377,17 @@ export async function deleteButtonConfig(id: string): Promise<boolean> {
 export interface SupportCampaignForm {
   id?: string;
   title: string;
+  slug: string;
   purpose?: string | null;
   description?: string | null;
+  cover_image_url?: string | null;
   suggested_amounts?: string | null;
   target_amount?: number | null;
   currency?: string | null;
   is_enabled?: number;
   provider?: string | null;
   provider_config?: string | null;
+  sort_order?: number;
   bank_account_holder?: string | null;
   bank_name?: string | null;
   account_number?: string | null;
@@ -392,26 +395,24 @@ export interface SupportCampaignForm {
 }
 
 export async function createSupportCampaign(data: SupportCampaignForm): Promise<SupportCampaignForm> {
-  const conn = await getDatabase();
-  try {
-    const id = generateId();
-    const payload: Record<string, unknown> = {
-      id,
-      title: data.title,
-      purpose: data.purpose ?? null,
-      description: data.description ?? null,
-      suggested_amounts: data.suggested_amounts ?? null,
-      target_amount: data.target_amount ?? null,
-      currency: data.currency ?? 'NGN',
-      is_enabled: data.is_enabled ?? 0,
-      provider: data.provider ?? null,
-      provider_config: data.provider_config ?? null,
-    };
-    const row = insertRow('support_campaigns', payload);
-    return row as unknown as SupportCampaignForm;
-  } finally {
-    conn.close();
-  }
+  const row = await insertRow('support_campaigns', {
+    ...data,
+    purpose: data.purpose ?? null,
+    description: data.description ?? null,
+    cover_image_url: data.cover_image_url ?? null,
+    suggested_amounts: data.suggested_amounts ?? null,
+    target_amount: data.target_amount ?? null,
+    currency: data.currency ?? 'NGN',
+    is_enabled: data.is_enabled ?? 0,
+    provider: data.provider ?? null,
+    provider_config: data.provider_config ?? null,
+    sort_order: data.sort_order ?? 0,
+    bank_account_holder: data.bank_account_holder ?? null,
+    bank_name: data.bank_name ?? null,
+    account_number: data.account_number ?? null,
+    payment_instructions: data.payment_instructions ?? null,
+  } as Record<string, unknown>);
+  return row as unknown as SupportCampaignForm;
 }
 
 export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportCampaignForm[]> {
@@ -434,20 +435,9 @@ export async function getSupportCampaign(id: string): Promise<SupportCampaignFor
   }
 }
 
-export async function updateSupportCampaign(id: string, data: SupportCampaignForm): Promise<SupportCampaignForm | null> {
-  const conn = await getDatabase();
-  try {
-    const keys = Object.keys(data).filter((key) => key !== 'id' && key !== 'created_at');
-    if (keys.length > 0) {
-      const setClause = keys.map((key) => `${key} = ?`).join(', ');
-      await conn
-        .prepare(`UPDATE support_campaigns SET ${setClause}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`)
-        .run(...keys.map((key) => (data as unknown as Record<string, unknown>)[key]), id);
-    }
-    return await getSupportCampaign(id);
-  } finally {
-    conn.close();
-  }
+export async function updateSupportCampaign(id: string, data: Partial<SupportCampaignForm>): Promise<SupportCampaignForm | null> {
+  const row = await updateRow('support_campaigns', id, data as Record<string, unknown>);
+  return row as unknown as SupportCampaignForm | null;
 }
 
 export async function deleteSupportCampaign(id: string): Promise<boolean> {
