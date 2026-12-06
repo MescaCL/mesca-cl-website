@@ -7,9 +7,10 @@ import type { Post } from '@/types';
 
 interface LatestWritingProps {
   posts: Post[];
+  copy?: { eyebrow: string; title: string; description: string };
 }
 
-export function LatestWriting({ posts }: LatestWritingProps) {
+export function LatestWriting({ posts, copy }: LatestWritingProps) {
   if (posts.length === 0) return null;
 
   return (
@@ -17,9 +18,9 @@ export function LatestWriting({ posts }: LatestWritingProps) {
       <div className="container py-20 md:py-24">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
-            eyebrow="Writing"
-            title="Latest from the blog"
-            description="Notes on building, learning, and the lessons nobody tells you about starting out."
+            eyebrow={copy?.eyebrow ?? 'Writing'}
+            title={copy?.title ?? 'Latest from the blog'}
+            description={copy?.description ?? 'Notes on building, learning, and the lessons nobody tells you about starting out.'}
           />
           <Link
             href="/blog"
