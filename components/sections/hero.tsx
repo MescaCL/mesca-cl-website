@@ -10,16 +10,17 @@ import type { Profile, SocialLink } from '@/types';
 interface HeroProps {
   profile: Profile | null;
   socialLinks: SocialLink[];
+  metadata: { eyebrow: string; title: string; description: string };
 }
 
-export function Hero({ profile, socialLinks }: HeroProps) {
+export function Hero({ profile, socialLinks, metadata }: HeroProps) {
   const [imageError, setImageError] = useState(false);
 
-  const headline = profile?.headline ?? 'Building the future, one project at a time.';
+  const headline = metadata.title || profile?.headline || 'Building the future, one project at a time.';
   const supporting =
-    profile?.supporting_statement ??
+    metadata.description || profile?.supporting_statement ||
     'Documenting my journey in technology, AI, and entrepreneurship — one build at a time.';
-  const eyebrow = profile?.hero_eyebrow ?? 'Builder · Engineer · Founder';
+  const eyebrow = metadata.eyebrow || profile?.hero_eyebrow || 'Builder · Engineer · Founder';
   const primaryLabel = profile?.hero_primary_cta_label ?? 'View my work';
   const primaryUrl = profile?.hero_primary_cta_url ?? '/projects';
   const secondaryLabel = profile?.hero_secondary_cta_label ?? 'Start a conversation';
