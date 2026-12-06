@@ -11,7 +11,10 @@ export async function GET(request: NextRequest) {
   }
   try {
     const comments = await getCommentsByPost(postId, true);
-    return NextResponse.json({ data: comments });
+    const publicComments = comments.map(({ id, post_id, author_name, content, status, created_at }) => ({
+      id, post_id, author_name, content, status, created_at,
+    }));
+    return NextResponse.json({ data: publicComments });
   } catch (error) {
     console.error('[comments] public list failed', error);
     return NextResponse.json({ message: 'Could not load comments.' }, { status: 500 });
@@ -65,7 +68,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { message: 'Comment submitted. It will appear after approval.', comment },
+      { message: 'Comment submitted. It will appear after approval.', comment: { id: comment.id, status: comment.status, created_at: comment.created_at } },
       { status: 201 }
     );
   } catch (error) {
