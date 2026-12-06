@@ -62,6 +62,8 @@ export default function AdminCmsSettingsPage() {
   const [pageMeta, setPageMeta] = useState<Record<string, PageMetadata>>({});
   const [homepageCopy, setHomepageCopy] = useState<Record<HomepageSectionKey, PageMetadata>>({} as Record<HomepageSectionKey, PageMetadata>);
   const [contactResponseTime, setContactResponseTime] = useState('');
+  const [privacyPolicy, setPrivacyPolicy] = useState('');
+  const [termsOfService, setTermsOfService] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -71,7 +73,7 @@ export default function AdminCmsSettingsPage() {
     setLoading(true);
     setError('');
     try {
-      const [ctaRes, footerRes, aboutRes, supportRes, blogRes, projectsRes, contactRes, journeyRes, booksRes, crtRes, homepageCopyRes] = await Promise.all([
+      const [ctaRes, footerRes, aboutRes, supportRes, blogRes, projectsRes, contactRes, journeyRes, booksRes, crtRes, homepageCopyRes, settingsRes] = await Promise.all([
         fetchJsonSafe('/api/admin/cms-content?section=cta-band'),
         fetchJsonSafe('/api/admin/cms-content?section=footer-links'),
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=about'),
@@ -83,6 +85,7 @@ export default function AdminCmsSettingsPage() {
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=books'),
         fetchJsonSafe('/api/admin/cms-content?section=contact-response-time'),
         fetchJsonSafe('/api/admin/cms-content?section=homepage-section-copy'),
+        fetchJsonSafe('/api/admin/settings'),
       ]);
 
       if (ctaRes.ok) setCtaBand(ctaRes.data.data ?? { heading: '', description: '' });
@@ -96,6 +99,11 @@ export default function AdminCmsSettingsPage() {
       if (booksRes.ok) setPageMeta((prev) => ({ ...prev, books: booksRes.data.data ?? {} as PageMetadata }));
       if (crtRes.ok) setContactResponseTime(crtRes.data.data?.time ?? '');
       if (homepageCopyRes.ok) setHomepageCopy(homepageCopyRes.data.data ?? {});
+      if (settingsRes.ok) {
+        const settings = settingsRes.data.data ?? [];
+        setPrivacyPolicy(settings.find((item: { key: string }) => item.key === 'privacy_policy_content')?.value ?? '');
+        setTermsOfService(settings.find((item: { key: string }) => item.key === 'terms_of_service_content')?.value ?? '');
+      }
     } catch {
       setError('Failed to load CMS settings.');
     } finally {
@@ -194,6 +202,29 @@ export default function AdminCmsSettingsPage() {
       setSaving(null);
     }
   }, [contactResponseTime]);
+
+  const saveLegalPages = useCallback(async () => {
+    setSaving('legal-pages');
+    setNotice('');
+    setError('');
+    try {
+      for (const [key, value] of [
+        ['privacy_policy_content', privacyPolicy],
+        ['terms_of_service_content', termsOfService],
+      ]) {
+        const result = await fetchJsonSafe('/api/admin/settings', {
+          method: 'POST',
+          body: JSON.stringify({ key, value, category: 'general' }),
+        });
+        if (!result.ok) throw new Error(result.error ?? 'Could not save legal pages.');
+      }
+      setNotice('Legal pages saved.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save legal pages.');
+    } finally {
+      setSaving(null);
+    }
+  }, [privacyPolicy, termsOfService]);
 
   const addFooterLink = () => {
     setFooterLinks([...footerLinks, { href: '', label: '' }]);
@@ -364,6 +395,30 @@ export default function AdminCmsSettingsPage() {
               </div>
             );
           })}
+        </CardContent>
+      </Card>
+
+      <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Legal Pages</CardTitle>
+          <p className="text-sm text-muted-foreground">Only the text saved here is shown on the public Privacy and Terms pages. Empty content stays unpublished.</p>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="privacy-policy-content">Privacy Policy</Label>
+            <Textarea id="privacy-policy-content" rows={12} value={privacyPolicy} onChange={(e) => setPrivacyPolicy(e.target.value)} placeholder="Write the privacy policy you want visitors to see." />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="terms-of-service-content">Terms of Service</Label>
+            <Textarea id="terms-of-service-content" rows={12} value={termsOfService} onChange={(e) => setTermsOfService(e.target.value)} placeholder="Write the terms you want visitors to see." />
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={saveLegalPages} disabled={saving === 'legal-pages'}>
+              {saving === 'legal-pages' ? 'Saving…' : 'Save legal pages'}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
