@@ -1,6 +1,6 @@
 ﻿import 'server-only';
 
-import { executePrimary, getDatabase, generateId } from '../db/index';
+import { executePrimary, executeTransaction, getDatabase, generateId } from '../db/index';
 import type { Profile, SocialLink, Category, SiteSetting, Comment, NewsletterSubscriber } from '@/types';
 
 export * from './content';
@@ -724,28 +724,18 @@ export async function setCtaBandConfig(config: {
   heading: string;
   description: string;
 }): Promise<void> {
-  const conn = await getDatabase();
-  try {
-    await conn.prepare('BEGIN').run();
-    await conn
-      .prepare(
-        `INSERT INTO site_settings (key, value) VALUES ('cta_band_heading', ?)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
-      )
-      .run(config.heading);
-    await conn
-      .prepare(
-        `INSERT INTO site_settings (key, value) VALUES ('cta_band_description', ?)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
-      )
-      .run(config.description);
-    await conn.prepare('COMMIT').run();
-  } catch {
-    await conn.prepare('ROLLBACK').run();
-    throw new Error('Failed to save CTA band config');
-  } finally {
-    conn.close();
-  }
+  await executeTransaction([
+    {
+      sql: `INSERT INTO site_settings (key, value) VALUES ('cta_band_heading', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
+      params: [config.heading],
+    },
+    {
+      sql: `INSERT INTO site_settings (key, value) VALUES ('cta_band_description', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
+      params: [config.description],
+    },
+  ]);
 }
 
 interface FooterExploreLink {
@@ -859,42 +849,13 @@ export async function setPageMetadata(
   page: 'blog' | 'projects' | 'contact' | 'journey',
   metadata: Partial<PageMetadata>
 ): Promise<void> {
-  const conn = await getDatabase();
-  try {
-    await conn.prepare('BEGIN').run();
-
-    if (metadata.eyebrow !== undefined) {
-      await conn
-        .prepare(
-          `INSERT INTO site_settings (key, value) VALUES (?, ?)
-           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
-        )
-        .run(`${page}_eyebrow`, metadata.eyebrow);
-    }
-    if (metadata.title !== undefined) {
-      await conn
-        .prepare(
-          `INSERT INTO site_settings (key, value) VALUES (?, ?)
-           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
-        )
-        .run(`${page}_title`, metadata.title);
-    }
-    if (metadata.description !== undefined) {
-      await conn
-        .prepare(
-          `INSERT INTO site_settings (key, value) VALUES (?, ?)
-           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
-        )
-        .run(`${page}_description`, metadata.description);
-    }
-
-    await conn.prepare('COMMIT').run();
-  } catch {
-    await conn.prepare('ROLLBACK').run();
-    throw new Error(`Failed to save ${page} page metadata`);
-  } finally {
-    conn.close();
-  }
+  const statements: Array<{ sql: string; params: unknown[] }> = [];
+  const upsert = `INSERT INTO site_settings (key, value) VALUES (?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`;
+  if (metadata.eyebrow !== undefined) statements.push({ sql: upsert, params: [`${page}_eyebrow`, metadata.eyebrow] });
+  if (metadata.title !== undefined) statements.push({ sql: upsert, params: [`${page}_title`, metadata.title] });
+  if (metadata.description !== undefined) statements.push({ sql: upsert, params: [`${page}_description`, metadata.description] });
+  if (statements.length) await executeTransaction(statements);
 }
 
 export async function getContactResponseTime(): Promise<string> {
@@ -945,33 +906,13 @@ export async function getHomepageMetadata(): Promise<HomepageMetadata> {
 }
 
 export async function setHomepageMetadata(metadata: Partial<HomepageMetadata>): Promise<void> {
-  const conn = await getDatabase();
-  try {
-    await conn.prepare('BEGIN').run();
-
-    if (metadata.eyebrow !== undefined) {
-      await conn
-        .prepare(`INSERT INTO site_settings (key, value) VALUES ('homepage_eyebrow', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`)
-        .run(metadata.eyebrow);
-    }
-    if (metadata.title !== undefined) {
-      await conn
-        .prepare(`INSERT INTO site_settings (key, value) VALUES ('homepage_title', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`)
-        .run(metadata.title);
-    }
-    if (metadata.description !== undefined) {
-      await conn
-        .prepare(`INSERT INTO site_settings (key, value) VALUES ('homepage_description', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`)
-        .run(metadata.description);
-    }
-
-    await conn.prepare('COMMIT').run();
-  } catch {
-    await conn.prepare('ROLLBACK').run();
-    throw new Error('Failed to save homepage metadata');
-  } finally {
-    conn.close();
-  }
+  const statements: Array<{ sql: string; params: unknown[] }> = [];
+  const upsert = `INSERT INTO site_settings (key, value) VALUES (?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`;
+  if (metadata.eyebrow !== undefined) statements.push({ sql: upsert, params: ['homepage_eyebrow', metadata.eyebrow] });
+  if (metadata.title !== undefined) statements.push({ sql: upsert, params: ['homepage_title', metadata.title] });
+  if (metadata.description !== undefined) statements.push({ sql: upsert, params: ['homepage_description', metadata.description] });
+  if (statements.length) await executeTransaction(statements);
 }
 
 export async function setContactResponseTime(time: string): Promise<void> {
