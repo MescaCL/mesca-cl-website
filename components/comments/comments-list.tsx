@@ -85,7 +85,7 @@ export function CommentsList({ postId, initialComments, approvedOnly, publicMode
     try {
       const result = await fetchJsonSafe(`/api/admin/comments`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': (window as unknown as { csrfToken: string }).csrfToken },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status: 'rejected' }),
       });
       if (!result.ok) {
