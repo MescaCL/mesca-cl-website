@@ -98,6 +98,9 @@ export function ProfileSettings() {
   const [form, setForm] = useState<ProfileForm>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [photoSaving, setPhotoSaving] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState('');
+  const [photoError, setPhotoError] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
@@ -178,55 +181,63 @@ export function ProfileSettings() {
         whatsapp_button_visible: form.whatsapp_button_visible ? 1 : 0,
       };
 
-      // Always include profile_image_url and profile_image_alt so the
-      // database reflects the current form state (URL, null, or empty string).
-      body.profile_image_url = form.profile_image_url;
-      body.profile_image_alt = form.profile_image_alt;
-
-      let result;
-      if (pendingPhoto) {
-        const formData = new FormData();
-        formData.append('image', pendingPhoto);
-        formData.append('alt', form.profile_image_alt ?? '');
-        formData.append('profile', JSON.stringify(body));
-        result = await fetchJsonSafe('/api/admin/profile', {
-          method: 'POST',
-          body: formData,
-        });
-      } else {
-        result = await fetchJsonSafe('/api/admin/profile', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-      }
+      const result = await fetchJsonSafe('/api/admin/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
 
       if (!result.ok) {
-        setError(result.error ?? 'Could not save the profile.');
+        setError(result.data?.message ?? result.error ?? 'Could not save the profile.');
         return;
       }
 
-      const payload = result.data as {
-        message?: string;
-        errors?: Record<string, string>;
-        data?: Partial<ProfileForm>;
-        url?: string;
-      };
-
-      if (pendingPhoto) {
-        const savedUrl = payload.data?.profile_image_url ?? payload.url ?? null;
-        setForm((prev) => ({
-          ...prev,
-          profile_image_url: savedUrl,
-          profile_image_alt: payload.data?.profile_image_alt ?? prev.profile_image_alt,
-        }));
-      }
-      setPendingPhoto(null);
+      const payload = result.data as { message?: string };
       setNotice(payload.message ?? 'Profile saved successfully.');
     } catch {
       setError('Network error while saving the profile.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const savePhoto = async () => {
+    setPhotoSaving(true);
+    setPhotoNotice('');
+    setPhotoError('');
+    try {
+      let result;
+      if (pendingPhoto) {
+        const formData = new FormData();
+        formData.append('image', pendingPhoto);
+        formData.append('alt', form.profile_image_alt ?? '');
+        result = await fetchJsonSafe('/api/admin/profile', { method: 'POST', body: formData });
+      } else {
+        result = await fetchJsonSafe('/api/admin/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            profile_image_url: form.profile_image_url,
+            profile_image_alt: form.profile_image_alt ?? '',
+          }),
+        });
+      }
+      if (!result.ok) {
+        setPhotoError(result.data?.message ?? result.error ?? 'Could not save the homepage photo.');
+        return;
+      }
+      const payload = result.data as { message?: string; data?: Partial<ProfileForm>; url?: string };
+      setForm((prev) => ({
+        ...prev,
+        profile_image_url: payload.data?.profile_image_url ?? payload.url ?? prev.profile_image_url,
+        profile_image_alt: payload.data?.profile_image_alt ?? prev.profile_image_alt ?? '',
+      }));
+      setPendingPhoto(null);
+      setPhotoNotice('Homepage photo and alternative text saved successfully.');
+    } catch {
+      setPhotoError('Network error while saving the homepage photo.');
+    } finally {
+      setPhotoSaving(false);
     }
   };
 
@@ -347,7 +358,7 @@ export function ProfileSettings() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+      <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm" id="landing-page-photo">
         <h2 className="font-display text-lg font-semibold tracking-tight">Landing-page photo</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Choose a replacement photo and preview it here. The file is not uploaded or published until you press Save changes.
@@ -414,6 +425,13 @@ export function ProfileSettings() {
               This text is saved together with the photo when you press Save changes.
             </p>
           </div>
+        </div>
+        {photoNotice && <p className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-4 py-2.5 text-sm text-emerald-600 dark:text-emerald-400">{photoNotice}</p>}
+        {photoError && <p className="mt-4 rounded-lg border border-destructive/30 bg-destructive/8 px-4 py-2.5 text-sm text-destructive">{photoError}</p>}
+        <div className="mt-5 flex justify-end">
+          <Button type="button" onClick={savePhoto} disabled={photoSaving}>
+            {photoSaving ? <><Loader2 size={16} className="animate-spin" /> Saving photo...</> : <><Save size={16} /> Save photo & alternative text</>}
+          </Button>
         </div>
       </section>
 
