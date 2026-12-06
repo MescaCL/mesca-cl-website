@@ -25,7 +25,7 @@ export default async function CategoryPage({ params }: { params: { category: str
   const category = categories.find((c) => c.slug === params.category);
   if (!category) notFound();
 
-  const posts = await getPosts({ publishedOnly: true, category: category.name });
+  const posts = (await getPosts({ publishedOnly: true, category: category.name })).filter((post) => post.post_type !== 'book');
 
   return (
     <>
