@@ -50,6 +50,25 @@ async function main() {
     // Bring forward columns introduced after the original schema was created.
     await ensureColumn(client, 'site_settings', 'category', "TEXT DEFAULT 'general'");
     await ensureColumn(client, 'support_campaigns', 'sort_order', 'INTEGER DEFAULT 0');
+    await ensureColumn(client, 'support_campaigns', 'bank_account_holder', 'TEXT');
+    await ensureColumn(client, 'support_campaigns', 'bank_name', 'TEXT');
+    await ensureColumn(client, 'support_campaigns', 'account_number', 'TEXT');
+    await ensureColumn(client, 'support_campaigns', 'payment_instructions', 'TEXT');
+
+    // Update only the known previous default. Preserve any custom headline.
+    await client.execute({
+      sql: `UPDATE site_settings
+            SET value = ?
+            WHERE key = 'homepage_title'
+              AND value = ?`,
+      args: ["I'm here to build the future.", 'Building a life of purpose, one chapter at a time.'],
+    });
+    await client.execute({
+      sql: `INSERT INTO site_settings (key, value, category)
+            VALUES ('homepage_title', ?, 'general')
+            ON CONFLICT(key) DO NOTHING`,
+      args: ["I'm here to build the future."],
+    });
 
     // Verify the CMS and admin queries that previously failed in production.
     const nav = await client.execute(

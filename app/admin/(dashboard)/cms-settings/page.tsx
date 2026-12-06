@@ -61,9 +61,11 @@ export default function AdminCmsSettingsPage() {
     setLoading(true);
     setError('');
     try {
-      const [ctaRes, footerRes, blogRes, projectsRes, contactRes, journeyRes, booksRes, crtRes, homepageCopyRes] = await Promise.all([
+      const [ctaRes, footerRes, aboutRes, supportRes, blogRes, projectsRes, contactRes, journeyRes, booksRes, crtRes, homepageCopyRes] = await Promise.all([
         fetchJsonSafe('/api/admin/cms-content?section=cta-band'),
         fetchJsonSafe('/api/admin/cms-content?section=footer-links'),
+        fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=about'),
+        fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=support'),
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=blog'),
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=projects'),
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=contact'),
@@ -75,6 +77,8 @@ export default function AdminCmsSettingsPage() {
 
       if (ctaRes.ok) setCtaBand(ctaRes.data.data ?? { heading: '', description: '' });
       if (footerRes.ok) setFooterLinks(footerRes.data.data?.links ?? []);
+      if (aboutRes.ok) setPageMeta((prev) => ({ ...prev, about: aboutRes.data.data ?? {} as PageMetadata }));
+      if (supportRes.ok) setPageMeta((prev) => ({ ...prev, support: supportRes.data.data ?? {} as PageMetadata }));
       if (blogRes.ok) setPageMeta((prev) => ({ ...prev, blog: blogRes.data.data ?? {} as PageMetadata }));
       if (projectsRes.ok) setPageMeta((prev) => ({ ...prev, projects: projectsRes.data.data ?? {} as PageMetadata }));
       if (contactRes.ok) setPageMeta((prev) => ({ ...prev, contact: contactRes.data.data ?? {} as PageMetadata }));
@@ -289,10 +293,10 @@ export default function AdminCmsSettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Page Metadata (Blog, Projects, Contact, Journey, Books)</CardTitle>
+          <CardTitle>Page Metadata (About, Support, Blog, Projects, Contact, Journey, Books)</CardTitle>
         </CardHeader>
         <CardContent>
-          {['blog', 'projects', 'contact', 'journey', 'books'].map((page) => {
+          {['about', 'support', 'blog', 'projects', 'contact', 'journey', 'books'].map((page) => {
             const meta = pageMeta[page] ?? { eyebrow: '', title: '', description: '' };
             return (
               <div key={page} className="border-b pb-6 last:border-0 last:pb-0">

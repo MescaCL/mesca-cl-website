@@ -1,24 +1,24 @@
 import type { Metadata } from 'next';
 import { getSupportCampaigns } from '@/lib/data/content';
+import { getPageMetadata } from '@/lib/data';
 import { PageHeader } from '@/components/layout/page-header';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Support Mesca CL',
-  description:
-    'Support the work behind Mesca CL. Contribute to ongoing projects, writing, and open-source builds.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = await getPageMetadata('support');
+  return { title: meta.title, description: meta.description };
+}
 
 export default async function SupportPage() {
-  const campaigns = await getSupportCampaigns(true);
+  const [campaigns, meta] = await Promise.all([getSupportCampaigns(true), getPageMetadata('support')]);
 
   return (
     <>
       <PageHeader
-        eyebrow="Support"
-        title="Support Mesca CL"
-        description="If my work has been useful to you, consider supporting the build. Contributions help fund hardware, hosting, and time spent writing and sharing openly."
+        eyebrow={meta.eyebrow}
+        title={meta.title}
+        description={meta.description}
       />
 
       <section className="container pb-20 md:pb-28">
@@ -36,6 +36,11 @@ export default async function SupportPage() {
                 key={campaign.id}
                 className="group flex flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
               >
+                {campaign.cover_image_url && (
+                  <div className="-mx-6 -mt-6 mb-5 overflow-hidden rounded-t-2xl">
+                    <img src={campaign.cover_image_url} alt={campaign.title} className="h-44 w-full object-cover" />
+                  </div>
+                )}
                 <div className="mb-4 flex items-center gap-2">
                   <span className="font-mono text-[11px] text-muted-foreground">
                     {campaign.currency?.toUpperCase() ?? 'NGN'}

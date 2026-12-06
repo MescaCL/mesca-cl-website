@@ -842,6 +842,16 @@ interface PageMetadata {
 }
 
 const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
+  about: {
+    eyebrow: 'About',
+    title: '',
+    description: '',
+  },
+  support: {
+    eyebrow: 'Support',
+    title: 'Support Mesca CL',
+    description: 'If my work has been useful to you, consider supporting the build. Contributions help fund hardware, hosting, and time spent writing and sharing openly.',
+  },
   blog: {
     eyebrow: 'Writing',
     title: 'Blog & field notes',
@@ -873,7 +883,7 @@ const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
   },
 };
 
-export async function getPageMetadata(page: 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
+export async function getPageMetadata(page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
   const conn = await getDatabase();
   try {
     const defaults = PAGE_META_DEFAULTS[page];
@@ -898,7 +908,7 @@ export async function getPageMetadata(page: 'blog' | 'projects' | 'contact' | 'j
 }
 
 export async function setPageMetadata(
-  page: 'blog' | 'projects' | 'contact' | 'journey' | 'books',
+  page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books',
   metadata: Partial<PageMetadata>
 ): Promise<void> {
   const statements: Array<{ sql: string; params: unknown[] }> = [];
@@ -1000,7 +1010,7 @@ export interface HomepageMetadata {
 
 const HOMEPAGE_META_DEFAULTS: HomepageMetadata = {
   eyebrow: 'Builder · Engineer · Founder',
-  title: 'Building a life of purpose, one chapter at a time.',
+  title: "I'm here to build the future.",
   description: 'A personal space documenting what I am learning, building, creating, and discovering as I grow into adulthood.'
 };
 
@@ -1019,7 +1029,7 @@ export async function getHomepageMetadata(): Promise<HomepageMetadata> {
 
     return {
       eyebrow: eyebrow?.value ?? HOMEPAGE_META_DEFAULTS.eyebrow,
-      title: !title?.value || title.value === 'Mesca CL - Portfolio & Projects' ? HOMEPAGE_META_DEFAULTS.title : title.value,
+      title: !title?.value || title.value === 'Mesca CL - Portfolio & Projects' || title.value === 'Building a life of purpose, one chapter at a time.' ? HOMEPAGE_META_DEFAULTS.title : title.value,
       description: !description?.value || description.value === 'Building the future, one project at a time. Showcasing designed, built, and shipped work.' ? HOMEPAGE_META_DEFAULTS.description : description.value,
     };
   } finally {

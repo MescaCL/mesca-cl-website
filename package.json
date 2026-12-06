@@ -22,7 +22,7 @@
     "db:rollback:local": "node scripts/rollback-to-local.js",
     "media:migrate:r2": "node scripts/migrate-uploads-to-r2.js",
     "admin:setup": "node scripts/setup-admin.js",
-    "prebuild": "node scripts/migrate-production-schema.js && node scripts/verify-blob-storage.mjs"
+    "prebuild": "node scripts/migrate-production-schema.js && node scripts/prepare-preview-db.js && node scripts/verify-blob-storage.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1156.0",
