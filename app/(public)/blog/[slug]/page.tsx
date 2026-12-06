@@ -38,10 +38,13 @@ export default async function BlogPostPage({ params }: PageProps) {
   const post = await getPostBySlug(params.slug);
   if (!post) notFound();
 
-  const [relatedPosts, initialComments] = await Promise.all([
+  const [relatedPosts, comments] = await Promise.all([
     getPosts({ publishedOnly: true, category: post.category ?? undefined }),
     getCommentsByPost(post.id, true),
   ]);
+  const initialComments = comments.map(({ id, author_name, content, status, created_at }) => ({
+    id, author_name, content, status, created_at,
+  }));
   const related = relatedPosts
     .filter((p) => p.id !== post.id && p.post_type !== 'book')
     .slice(0, 3);
