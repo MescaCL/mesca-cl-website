@@ -37,9 +37,9 @@ export default function AdminPostsPage() {
         { name: 'excerpt', label: 'Excerpt', type: 'textarea' },
         {
           name: 'content',
-          label: 'Content',
-          type: 'textarea',
-          help: 'Separate paragraphs with blank lines. Start a line with ## for a heading.',
+          label: 'Article content',
+          type: 'richtext',
+          help: 'Write and format your article, insert images, and embed supported public videos or social posts.',
         },
         { name: 'post_type', label: 'Post type', type: 'select', options: TYPE_OPTIONS },
         { name: 'status', label: 'Status', type: 'select', options: STATUS_OPTIONS },
