@@ -196,6 +196,14 @@ export default function AdminSettingsPage() {
           if (!result.ok) throw new Error(result.error ?? 'Could not load profile.');
           const payload = result.data as { data?: Record<string, unknown> };
           const d = payload.data ?? {};
+          let homepageEyebrow = '';
+          if (section === 'hero') {
+            const settingsResult = await fetchJsonSafe('/api/admin/settings');
+            if (settingsResult.ok) {
+              const settingsPayload = settingsResult.data as { data?: SiteSetting[] };
+              homepageEyebrow = settingsPayload.data?.find((item) => item.key === 'homepage_eyebrow')?.value ?? '';
+            }
+          }
           setProfile({
             brand_name: String(d.brand_name ?? ''),
             full_name: String(d.full_name ?? ''),
@@ -214,7 +222,7 @@ export default function AdminSettingsPage() {
             whatsapp_button_visible: Number(d.whatsapp_button_visible) === 1,
             profile_image_url: (d.profile_image_url as string | null) ?? null,
             profile_image_alt: (d.profile_image_alt as string | null) ?? '',
-            hero_eyebrow: String(d.hero_eyebrow ?? ''),
+            hero_eyebrow: String(homepageEyebrow || d.hero_eyebrow || ''),
             hero_primary_cta_label: String(d.hero_primary_cta_label ?? ''),
             hero_primary_cta_url: String(d.hero_primary_cta_url ?? ''),
             hero_secondary_cta_label: String(d.hero_secondary_cta_label ?? ''),
@@ -289,7 +297,12 @@ export default function AdminSettingsPage() {
         const payload = result.data as { message?: string } | undefined;
         throw new Error(payload?.message || 'Failed to save profile.');
       }
-      setNotice('Profile saved.');
+      const eyebrowResult = await fetchJsonSafe('/api/admin/settings', {
+        method: 'POST',
+        body: JSON.stringify({ key: 'homepage_eyebrow', value: profile.hero_eyebrow, category: 'general' }),
+      });
+      if (!eyebrowResult.ok) throw new Error(eyebrowResult.error ?? 'Profile saved, but the homepage eyebrow could not be synced.');
+      setNotice('Hero and profile settings saved.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to save profile.');
     } finally {
