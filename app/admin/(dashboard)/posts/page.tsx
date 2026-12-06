@@ -16,7 +16,6 @@ const TYPE_OPTIONS = [
   { value: 'daily_gist', label: 'Daily gist' },
   { value: 'weekly_gist', label: 'Weekly gist' },
   { value: 'monthly_recap', label: 'Monthly recap' },
-  { value: 'book', label: 'Book' },
 ];
 
 export default function AdminPostsPage() {
