@@ -12,9 +12,10 @@ interface SiteHeaderProps {
   socialLinks: SocialLink[];
   navItems: Array<{ href: string; label: string }>;
   tagline?: string;
+  contactCtaLabel?: string;
 }
 
-export function SiteHeader({ profile, socialLinks, navItems, tagline }: SiteHeaderProps) {
+export function SiteHeader({ profile, socialLinks, navItems, tagline, contactCtaLabel }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -103,12 +104,12 @@ useEffect(() => {
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
-          {socialLinks.length > 0 && (
+          {contactCtaLabel && (
             <Link
               href="/contact"
               className="hidden h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:inline-flex"
             >
-              Get in touch
+              {contactCtaLabel}
             </Link>
           )}
 
