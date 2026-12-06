@@ -152,6 +152,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: 'Invalid section.' }, { status: 400 });
   } catch (error) {
     console.error('[cms-content] POST failed', error);
-    return NextResponse.json({ message: 'Could not update CMS content.' }, { status: 500 });
+    return NextResponse.json(
+      {
+        message: 'Could not update CMS content.',
+        detail: error instanceof Error ? error.message : 'Unknown database error.',
+      },
+      { status: 500 }
+    );
   }
 }
