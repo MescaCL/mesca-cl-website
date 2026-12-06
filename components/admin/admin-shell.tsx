@@ -29,6 +29,7 @@ import {
   MessageSquare,
   Mail,
   SlidersHorizontal,
+  HeartHandshake,
 } from 'lucide-react';
 
 import { classNames } from '@/components/ui/utils';
@@ -43,6 +44,7 @@ const NAV = [
   { href: '/admin/books', label: 'Books', icon: BookOpen },
   { href: '/admin/milestones', label: 'Journey Milestones', icon: Milestone },
   { href: '/admin/now', label: 'Now Building', icon: Radio },
+  { href: '/admin/support-campaigns', label: 'Support Campaigns', icon: HeartHandshake },
   { href: '/admin/social-links', label: 'Social Links', icon: Share2 },
   { href: '/admin/categories', label: 'Categories', icon: Tags },
   { href: '/admin/media', label: 'Media Library', icon: Images },
