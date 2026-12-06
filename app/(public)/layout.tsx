@@ -16,7 +16,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <div className="relative flex min-h-screen flex-col">
       <PageViewTracker />
-      <SiteHeader profile={profile} socialLinks={socialLinks} navItems={navItems} tagline={homepageMetadata.eyebrow} contactCtaLabel={contactCtaLabel ?? ''} />
+      <SiteHeader profile={profile} navItems={navItems} tagline={homepageMetadata.eyebrow} contactCtaLabel={contactCtaLabel ?? ''} />
       <main id="main-content" className="flex-1">
         {children}
       </main>
