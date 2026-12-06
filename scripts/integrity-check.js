@@ -41,7 +41,7 @@ async function main() {
           localMissing++;
           issues.push(`Missing local media file for ${row.id}: ${filePath}`);
         }
-      } else if (typeof key === 'string' && !key.startsWith('r2:') && !key.startsWith('local:')) {
+      } else if (typeof key === 'string' && !key.startsWith('r2:') && !key.startsWith('local:') && !key.startsWith('blob:') && !key.startsWith('cloudinary:')) {
         // legacy absolute path
         if (!fs.existsSync(key)) {
           localMissing++;
