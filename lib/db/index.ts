@@ -86,6 +86,36 @@ export async function executePrimary(sql: string, params: unknown[] = []): Promi
   }
 }
 
+export interface TransactionStatement {
+  sql: string;
+  params?: unknown[];
+}
+
+/**
+ * Execute a group of statements in one real libSQL transaction.
+ * Do not emulate BEGIN/COMMIT with separate Client.execute calls: remote
+ * libSQL HTTP requests are stateless and those statements do not share a session.
+ */
+export async function executeTransaction(statements: TransactionStatement[]): Promise<void> {
+  const transaction = await getClient().transaction('write');
+  try {
+    for (const statement of statements) {
+      await transaction.execute({
+        sql: statement.sql,
+        args: (statement.params ?? []) as any,
+      });
+    }
+    await transaction.commit();
+  } catch (error) {
+    try {
+      await transaction.rollback();
+    } catch {
+      // Preserve the original transaction error.
+    }
+    throw error;
+  }
+}
+
 export function resetDatabaseClient(): void {
   if (globalForDb.client) {
     try {
