@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MapPin, Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
-import { getFooterExploreLinks } from '@/lib/data';
+import { getFooterExploreLinks, getSetting } from '@/lib/data';
 import type { Profile, SocialLink } from '@/types';
 
 interface SiteFooterProps {
@@ -12,7 +12,8 @@ interface SiteFooterProps {
 export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
   const year = new Date().getFullYear();
   const brand = profile?.brand_name ?? 'Mesca CL';
-  const exploreLinks = await getFooterExploreLinks();
+  const [exploreLinks, configuredContactEmail] = await Promise.all([getFooterExploreLinks(), getSetting('contact_email')]);
+  const contactEmail = configuredContactEmail || profile?.email;
 
   return (
     <footer className="border-t border-border/70 bg-muted/30">
@@ -72,14 +73,14 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
               Get in touch
             </h2>
             <ul className="mt-4 space-y-3 text-sm">
-              {profile?.email && (
+              {contactEmail && (
                 <li>
                   <a
-                    href={`mailto:${profile.email}`}
+                    href={`mailto:${contactEmail}`}
                     className="group flex items-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Mail size={15} className="text-muted-foreground/70 group-hover:text-primary" />
-                    {profile.email}
+                    {contactEmail}
                   </a>
                 </li>
               )}
