@@ -12,7 +12,7 @@ const postPayloadSchema = z.object({
     .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase letters, numbers and hyphens'),
   excerpt: z.string().max(500).optional().or(z.literal('')),
   content: z.string().optional().or(z.literal('')),
-  post_type: z.enum(['article', 'daily_gist', 'weekly_gist', 'monthly_recap']),
+  post_type: z.enum(['article', 'daily_gist', 'weekly_gist', 'monthly_recap', 'book']),
   status: z.enum(['draft', 'published', 'scheduled', 'archived']),
   category: z.string().optional().or(z.literal('')),
   tags: z.string().optional().or(z.literal('')),
