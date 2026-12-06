@@ -32,7 +32,13 @@ async function fetchJsonSafe(url: string, init?: RequestInit): Promise<{ ok: boo
     return {
       ok: res.ok,
       data,
-      error: !res.ok && typeof data?.message === 'string' ? data.message : undefined,
+      error: !res.ok
+        ? (typeof data?.message === 'string'
+            ? data.message
+            : typeof data?.detail === 'string'
+              ? data.detail
+              : `Request failed (HTTP ${res.status}).`)
+        : undefined,
     };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Request failed.' };
