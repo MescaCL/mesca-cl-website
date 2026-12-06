@@ -54,20 +54,22 @@ export function Hero({ profile, socialLinks, metadata }: HeroProps) {
             </div>
           )}
 
-          <h1 className="mt-7 max-w-3xl animate-slide-up font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-            {headline.split(' ').map((word, index) => (
-              <span
-                key={`${word}-${index}`}
-                className={classNames(
-                  'inline-block',
-                  index >= Math.max(1, Math.floor(headline.split(' ').length / 2)) && 'text-gradient'
-                )}
-              >
-                {word}
-                {index < headline.split(' ').length - 1 ? '\u00A0' : ''}
-              </span>
-            ))}
-          </h1>
+          {headline && (
+            <h1 className="mt-7 max-w-3xl animate-slide-up font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+              {headline.split(' ').map((word, index) => (
+                <span
+                  key={`${word}-${index}`}
+                  className={classNames(
+                    'inline-block',
+                    index >= Math.max(1, Math.floor(headline.split(' ').length / 2)) && 'text-gradient'
+                  )}
+                >
+                  {word}
+                  {index < headline.split(' ').length - 1 ? '\u00A0' : ''}
+                </span>
+              ))}
+            </h1>
+          )}
 
           {supporting && (
             <p className="mt-6 max-w-xl animate-slide-up text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
