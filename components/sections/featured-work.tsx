@@ -27,9 +27,9 @@ export function FeaturedWork({ projects, copy }: FeaturedWorkProps) {
   return (
     <section className="container py-20 md:py-24">
       <SectionHeading
-        eyebrow={copy?.eyebrow ?? 'Featured work'}
-        title={copy?.title ?? "Projects I'm proud of"}
-        description={copy?.description ?? "A selection of things I've designed, built, and shipped — from idea to production."}
+        eyebrow={copy?.eyebrow ?? ''}
+        title={copy?.title ?? ''}
+        description={copy?.description ?? ''}
       />
 
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
