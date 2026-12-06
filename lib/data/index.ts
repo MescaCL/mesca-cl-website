@@ -1000,7 +1000,7 @@ export interface HomepageMetadata {
 
 const HOMEPAGE_META_DEFAULTS: HomepageMetadata = {
   eyebrow: 'Builder · Engineer · Founder',
-  title: 'Building a life of purpose, one chapter at a time.',
+  title: "I'm here to build the future.",
   description: 'A personal space documenting what I am learning, building, creating, and discovering as I grow into adulthood.'
 };
 
@@ -1019,7 +1019,7 @@ export async function getHomepageMetadata(): Promise<HomepageMetadata> {
 
     return {
       eyebrow: eyebrow?.value ?? HOMEPAGE_META_DEFAULTS.eyebrow,
-      title: !title?.value || title.value === 'Mesca CL - Portfolio & Projects' ? HOMEPAGE_META_DEFAULTS.title : title.value,
+      title: !title?.value || title.value === 'Mesca CL - Portfolio & Projects' || title.value === 'Building a life of purpose, one chapter at a time.' ? HOMEPAGE_META_DEFAULTS.title : title.value,
       description: !description?.value || description.value === 'Building the future, one project at a time. Showcasing designed, built, and shipped work.' ? HOMEPAGE_META_DEFAULTS.description : description.value,
     };
   } finally {
