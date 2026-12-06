@@ -42,6 +42,11 @@ test.describe('Public website', () => {
     expect(response?.status()).toBe(200);
   });
 
+  test('Books page loads', async ({ page }) => {
+    const response = await page.goto(`${BASE}/books`);
+    expect(response?.status()).toBe(200);
+  });
+
   test('blog page loads', async ({ page }) => {
     const response = await page.goto(`${BASE}/blog`);
     expect(response?.status()).toBe(200);
@@ -65,6 +70,9 @@ test.describe('Admin authentication', () => {
     '/admin/settings',
     '/admin/projects',
     '/admin/posts',
+    '/admin/books',
+    '/admin/cms-settings',
+    '/admin/nav-items',
     '/admin/media',
     '/admin/messages',
     '/admin/comments',
