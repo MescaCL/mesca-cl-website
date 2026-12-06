@@ -49,7 +49,7 @@ interface CtaBandConfig { heading: string; description: string; }
 interface FooterLink { href: string; label: string; }
 interface PageMetadata { eyebrow: string; title: string; description: string; }
 type HomepageSectionKey = 'featured_work' | 'now_building' | 'journey_preview' | 'latest_writing';
-const PUBLIC_COPY_FIELDS = [
+const PUBLIC_COPY_FIELDS: Array<{ key: string; label: string; multiline?: boolean }> = [
   { key: 'footer_newsletter_heading', label: 'Footer newsletter heading' },
   { key: 'footer_newsletter_description', label: 'Footer newsletter description', multiline: true },
   { key: 'footer_explore_heading', label: 'Footer explore heading' },
@@ -71,7 +71,7 @@ const PUBLIC_COPY_FIELDS = [
   { key: 'homepage_stats_posts_label', label: 'Homepage posts statistic label' },
   { key: 'homepage_stats_milestones_label', label: 'Homepage milestones statistic label' },
   { key: 'homepage_stats_years_label', label: 'Homepage years statistic label' },
-] as const;
+];
 
 const HOMEPAGE_SECTION_LABELS: { key: HomepageSectionKey; label: string }[] = [
   { key: 'featured_work', label: 'Featured work' },
