@@ -119,9 +119,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Detailed notes for this project are still being written.
-              </p>
+
             )}
 
             {project.gallery_urls && (
