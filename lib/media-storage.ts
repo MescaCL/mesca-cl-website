@@ -1,10 +1,15 @@
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { put as putBlob, del as deleteBlob } from '@vercel/blob';
 import fs from 'node:fs';
 import path from 'node:path';
 
 function env(name: string): string | undefined {
   const v = process.env[name];
   return v && v.trim() ? v.trim() : undefined;
+}
+
+export function isVercelBlobConfigured(): boolean {
+  return Boolean(env('BLOB_READ_WRITE_TOKEN'));
 }
 
 export function isR2Configured(): boolean {
@@ -141,6 +146,17 @@ export async function storeUploadedFile(filename: string, buffer: Buffer, conten
     return storeUploadedFileToCloudinary(filename, buffer, contentType);
   }
 
+  if (isVercelBlobConfigured()) {
+    const token = env('BLOB_READ_WRITE_TOKEN')!;
+    const blob = await putBlob(`media/${filename}`, new Blob([new Uint8Array(buffer)], { type: contentType }), {
+      access: 'public',
+      addRandomSuffix: true,
+      contentType,
+      token,
+    });
+    return { storageKey: `blob:${blob.url}`, url: blob.url };
+  }
+
   if (isR2Configured()) {
     const key = `media/${filename}`;
     await getR2Client().send(new PutObjectCommand({
@@ -161,6 +177,12 @@ export async function storeUploadedFile(filename: string, buffer: Buffer, conten
 }
 
 export async function deleteStoredFile(storageKey: string): Promise<void> {
+  if (storageKey.startsWith('blob:')) {
+    if (!isVercelBlobConfigured()) return;
+    const url = storageKey.slice('blob:'.length);
+    await deleteBlob(url, { token: env('BLOB_READ_WRITE_TOKEN')! });
+    return;
+  }
   if (storageKey.startsWith('cloudinary:')) {
     const publicId = storageKey.slice('cloudinary:'.length);
     await deleteStoredFileFromCloudinary(publicId);
