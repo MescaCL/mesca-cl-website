@@ -6,7 +6,9 @@ import { format } from 'date-fns';
 import { PostTypeBadge } from '@/components/shared/post-type-badge';
 import { Gallery, parseGalleryUrls } from '@/components/public/gallery';
 import { ContentRenderer } from '@/components/public/content-renderer';
+import { CommentsSection } from '@/components/comments/comments-section';
 import { getPostBySlug, getPosts } from '@/lib/data/content';
+import { getCommentsByPost } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,11 +38,13 @@ export default async function BlogPostPage({ params }: PageProps) {
   const post = await getPostBySlug(params.slug);
   if (!post) notFound();
 
-  const related = (await getPosts({ publishedOnly: true, category: post.category ?? undefined }))
-    .filter((p) => p.id !== post.id)
+  const [relatedPosts, initialComments] = await Promise.all([
+    getPosts({ publishedOnly: true, category: post.category ?? undefined }),
+    getCommentsByPost(post.id, true),
+  ]);
+  const related = relatedPosts
+    .filter((p) => p.id !== post.id && p.post_type !== 'book')
     .slice(0, 3);
-
-  const paragraphs = (post.content ?? '').split('\n').filter((line) => line.trim().length > 0);
   const tags = (post.tags ?? '')
     .split(',')
     .map((tag) => tag.trim())
@@ -139,6 +143,8 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
         )}
       </article>
+
+      <div className="container max-w-3xl"><CommentsSection postId={post.id} initialComments={initialComments} /></div>
 
       {related.length > 0 && (
         <section className="border-t border-border/70 bg-muted/25">
