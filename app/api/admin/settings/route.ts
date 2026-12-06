@@ -17,6 +17,16 @@ const ALLOWED_KEYS = new Set([
   'default_cover_image', 'default_cover_alt',
   // Editable legal-page copy
   'privacy_policy_content', 'terms_of_service_content',
+  // Editable public section labels and supporting copy
+  'footer_newsletter_heading', 'footer_newsletter_description',
+  'footer_explore_heading', 'footer_contact_heading', 'footer_copyright_suffix',
+  'about_story_heading', 'about_details_heading', 'about_social_heading',
+  'contact_form_heading', 'contact_form_description', 'contact_direct_heading',
+  'contact_email_label', 'contact_phone_label', 'contact_whatsapp_label',
+  'contact_location_label', 'contact_response_time_label',
+  'cta_band_button_label',
+  'homepage_stats_projects_label', 'homepage_stats_posts_label',
+  'homepage_stats_milestones_label', 'homepage_stats_years_label',
 ]);
 
 function normalize(value: unknown): unknown {
