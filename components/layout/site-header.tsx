@@ -61,14 +61,14 @@ useEffect(() => {
       <div className="container flex h-16 items-center justify-between gap-4 md:h-20">
         <Link href="/" className="group flex items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
-            MC
+            {(profile?.brand_name ?? '').split(/\s+/).filter(Boolean).map((word) => word[0]).join('').slice(0, 2).toUpperCase()}
           </span>
           <span className="flex flex-col leading-none">
             <span className="font-display text-base font-semibold tracking-tight">
-              {profile?.brand_name ?? 'Mesca CL'}
+              {profile?.brand_name ?? ''}
             </span>
             <span className="mt-0.5 hidden text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:block">
-              {tagline || 'Builder · Engineer · Founder'}
+              {tagline || ''}
             </span>
           </span>
         </Link>
