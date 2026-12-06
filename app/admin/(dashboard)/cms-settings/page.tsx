@@ -38,11 +38,19 @@ async function fetchJsonSafe(url: string, init?: RequestInit): Promise<{ ok: boo
 interface CtaBandConfig { heading: string; description: string; }
 interface FooterLink { href: string; label: string; }
 interface PageMetadata { eyebrow: string; title: string; description: string; }
+type HomepageSectionKey = 'featured_work' | 'now_building' | 'journey_preview' | 'latest_writing';
+const HOMEPAGE_SECTION_LABELS: { key: HomepageSectionKey; label: string }[] = [
+  { key: 'featured_work', label: 'Featured work' },
+  { key: 'now_building', label: 'Now building' },
+  { key: 'journey_preview', label: 'Journey preview' },
+  { key: 'latest_writing', label: 'Latest writing' },
+];
 
 export default function AdminCmsSettingsPage() {
   const [ctaBand, setCtaBand] = useState<CtaBandConfig>({ heading: '', description: '' });
   const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
   const [pageMeta, setPageMeta] = useState<Record<string, PageMetadata>>({});
+  const [homepageCopy, setHomepageCopy] = useState<Record<HomepageSectionKey, PageMetadata>>({} as Record<HomepageSectionKey, PageMetadata>);
   const [contactResponseTime, setContactResponseTime] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -53,7 +61,7 @@ export default function AdminCmsSettingsPage() {
     setLoading(true);
     setError('');
     try {
-      const [ctaRes, footerRes, blogRes, projectsRes, contactRes, journeyRes, crtRes] = await Promise.all([
+      const [ctaRes, footerRes, blogRes, projectsRes, contactRes, journeyRes, crtRes, homepageCopyRes] = await Promise.all([
         fetchJsonSafe('/api/admin/cms-content?section=cta-band'),
         fetchJsonSafe('/api/admin/cms-content?section=footer-links'),
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=blog'),
@@ -61,6 +69,7 @@ export default function AdminCmsSettingsPage() {
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=contact'),
         fetchJsonSafe('/api/admin/cms-content?section=page-metadata&page=journey'),
         fetchJsonSafe('/api/admin/cms-content?section=contact-response-time'),
+        fetchJsonSafe('/api/admin/cms-content?section=homepage-section-copy'),
       ]);
 
       if (ctaRes.ok) setCtaBand(ctaRes.data.data ?? { heading: '', description: '' });
@@ -70,6 +79,7 @@ export default function AdminCmsSettingsPage() {
       if (contactRes.ok) setPageMeta((prev) => ({ ...prev, contact: contactRes.data.data ?? {} as PageMetadata }));
       if (journeyRes.ok) setPageMeta((prev) => ({ ...prev, journey: journeyRes.data.data ?? {} as PageMetadata }));
       if (crtRes.ok) setContactResponseTime(crtRes.data.data?.time ?? '');
+      if (homepageCopyRes.ok) setHomepageCopy(homepageCopyRes.data.data ?? {});
     } catch {
       setError('Failed to load CMS settings.');
     } finally {
@@ -132,6 +142,24 @@ export default function AdminCmsSettingsPage() {
       setSaving(null);
     }
   }, [pageMeta]);
+
+  const saveHomepageCopy = useCallback(async (key: HomepageSectionKey) => {
+    setSaving(key);
+    setNotice('');
+    setError('');
+    try {
+      const result = await fetchJsonSafe('/api/admin/cms-content', {
+        method: 'POST',
+        body: JSON.stringify({ section: 'homepage-section-copy', key, ...homepageCopy[key] }),
+      });
+      if (!result.ok) throw new Error(result.error ?? `Failed to save ${key} section.`);
+      setNotice(`${HOMEPAGE_SECTION_LABELS.find((item) => item.key === key)?.label ?? key} section saved.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : `Failed to save ${key} section.`);
+    } finally {
+      setSaving(null);
+    }
+  }, [homepageCopy]);
 
   const saveContactResponseTime = useCallback(async () => {
     setSaving('contact-response-time');
@@ -214,6 +242,44 @@ export default function AdminCmsSettingsPage() {
               {saving === 'cta-band' ? 'Saving…' : 'Save CTA Band'}
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Homepage Section Headings</CardTitle>
+          <p className="text-sm text-muted-foreground">Edit the headings and descriptions for the featured work, current focus, journey and writing sections.</p>
+        </CardHeader>
+        <CardContent className="space-y-7">
+          {HOMEPAGE_SECTION_LABELS.map(({ key, label }) => {
+            const copy = homepageCopy[key] ?? { eyebrow: '', title: '', description: '' };
+            return (
+              <div key={key} className="border-b pb-6 last:border-0 last:pb-0">
+                <h3 className="font-medium">{label}</h3>
+                <div className="mt-3 grid gap-3 md:grid-cols-3">
+                  <div className="space-y-2">
+                    <Label htmlFor={`home-copy-eyebrow-${key}`}>Eyebrow</Label>
+                    <Input id={`home-copy-eyebrow-${key}`} value={copy.eyebrow} onChange={(e) => setHomepageCopy((prev) => ({ ...prev, [key]: { ...prev[key], eyebrow: e.target.value } }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor={`home-copy-title-${key}`}>Title</Label>
+                    <Input id={`home-copy-title-${key}`} value={copy.title} onChange={(e) => setHomepageCopy((prev) => ({ ...prev, [key]: { ...prev[key], title: e.target.value } }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor={`home-copy-description-${key}`}>Description</Label>
+                    <Textarea id={`home-copy-description-${key}`} rows={2} value={copy.description} onChange={(e) => setHomepageCopy((prev) => ({ ...prev, [key]: { ...prev[key], description: e.target.value } }))} />
+                  </div>
+                </div>
+                <div className="mt-3 flex justify-end">
+                  <Button onClick={() => saveHomepageCopy(key)} disabled={saving === key}>
+                    {saving === key ? 'Saving…' : 'Save section'}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
         </CardContent>
       </Card>
 
