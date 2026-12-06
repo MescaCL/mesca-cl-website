@@ -1,6 +1,6 @@
 ﻿import 'server-only';
 
-import { getDatabase, getDatabaseUrl, generateId } from '../db/index';
+import { executePrimary, getDatabase, getDatabaseUrl, generateId } from '../db/index';
 import type { Profile, SocialLink, Category, SiteSetting, Comment, NewsletterSubscriber } from '@/types';
 
 export * from './content';
@@ -545,9 +545,8 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
 
   // A newly-created CMS navigation table must contain the same safe defaults
   // used by the public header fallback. Never overwrite a user's saved menu.
-  const countRow = await conn
-    .prepare('SELECT COUNT(*) AS count FROM nav_items')
-    .get() as { count?: number } | undefined;
+  const countRows = await executePrimary('SELECT COUNT(*) AS count FROM nav_items');
+  const countRow = countRows[0] as { count?: number } | undefined;
   if (Number(countRow?.count ?? 0) === 0) {
     const defaults = [
       ['default-home', 'Home', '/', 0],
@@ -594,9 +593,10 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
         return 'local-or-unparseable';
       }
     })();
-    const navTable = await conn
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'nav_items'")
-      .get() as { name?: string } | undefined;
+    const navTableRows = await executePrimary(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'nav_items'"
+    );
+    const navTable = navTableRows[0] as { name?: string } | undefined;
     console.info('[navigation] Runtime schema check.', {
       databaseTarget,
       navItemsTableExists: Boolean(navTable?.name),
@@ -604,7 +604,7 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
     const sql = visibleOnly
       ? 'SELECT * FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, label ASC'
       : 'SELECT * FROM nav_items ORDER BY sort_order ASC, label ASC';
-    return await conn.prepare(sql).all() as NavItem[];
+    return await executePrimary(sql) as NavItem[];
   } catch (error) {
     // A missing CMS navigation table must never take the entire public site offline.
     console.error('[navigation] Falling back to built-in navigation because the CMS table is unavailable.', error);
@@ -618,10 +618,8 @@ export async function getNavItem(id: string): Promise<NavItem | null> {
   const conn = await getDatabase();
   try {
     await ensureNavItemsTable(conn);
-    const row = await conn.prepare('SELECT * FROM nav_items WHERE id = ?').get(id) as
-      | NavItem
-      | undefined;
-    return row ?? null;
+    const rows = await executePrimary('SELECT * FROM nav_items WHERE id = ?', [id]);
+    return (rows[0] as NavItem | undefined) ?? null;
   } finally {
     conn.close();
   }
