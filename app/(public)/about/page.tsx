@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Mail, MapPin, Phone, Sparkles, Target, Zap } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { SocialIcon } from '@/components/shared/social-icon';
-import { getProfile, getSocialLinks } from '@/lib/data';
+import { getProfile, getSocialLinks, getSetting } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const profile = await getProfile();
   const socialLinks = await getSocialLinks(true);
+  const configuredContactEmail = await getSetting('contact_email');
+  const contactEmail = configuredContactEmail || profile?.email;
 
   const fullBio = (profile?.full_bio ?? profile?.short_bio ?? '').split('\n').filter(Boolean);
   const principles = [
@@ -95,14 +97,14 @@ export default async function AboutPage() {
                       <span className="text-muted-foreground">{profile.location}</span>
                     </li>
                   )}
-                  {profile?.email && (
+                  {contactEmail && (
                     <li className="flex items-start gap-3">
                       <Mail size={15} className="mt-0.5 shrink-0 text-primary" />
                       <a
-                        href={`mailto:${profile.email}`}
+                        href={`mailto:${contactEmail}`}
                         className="text-muted-foreground transition-colors hover:text-foreground"
                       >
-                        {profile.email}
+                        {contactEmail}
                       </a>
                     </li>
                   )}
