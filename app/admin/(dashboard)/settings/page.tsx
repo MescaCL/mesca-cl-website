@@ -132,7 +132,6 @@ export default function AdminSettingsPage() {
   const [section, setSection] = useState<Section>('site');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [removing, setRemoving] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [imageNotice, setImageNotice] = useState('');
