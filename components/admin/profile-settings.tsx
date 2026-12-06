@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ImagePicker } from '@/components/admin/image-picker';
 
 interface ProfileForm {
   brand_name: string;
@@ -309,6 +310,43 @@ export function ProfileSettings() {
           <div className="space-y-2">
             <Label htmlFor="hero_secondary_cta_url">Secondary button link</Label>
             <Input id="hero_secondary_cta_url" value={form.hero_secondary_cta_url} onChange={(event) => set('hero_secondary_cta_url', event.target.value)} placeholder="/contact" />
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+        <h2 className="font-display text-lg font-semibold tracking-tight">Landing-page photo</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Choose or upload a photo for the public homepage. Uploading only adds it to your media library;
+          the public photo and alternative text change only after you press Save changes below.
+        </p>
+        <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-start">
+          <div className="space-y-2">
+            <Label>Homepage photo</Label>
+            <ImagePicker
+              value={form.profile_image_url ?? ''}
+              onChange={(url) => {
+                set('profile_image_url', url);
+                setNotice('');
+                setError('');
+              }}
+              label="Choose homepage photo"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="profile_image_alt">Alternative text</Label>
+            <Input
+              id="profile_image_alt"
+              value={form.profile_image_alt ?? ''}
+              onChange={(event) => {
+                set('profile_image_alt', event.target.value);
+                setNotice('');
+              }}
+              placeholder="Describe the photo for visitors using screen readers"
+            />
+            <p className="text-xs text-muted-foreground">
+              This text is saved together with the photo when you press Save changes.
+            </p>
           </div>
         </div>
       </section>
