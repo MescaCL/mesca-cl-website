@@ -5,6 +5,7 @@ const POST_TYPE_LABELS: Record<string, { label: string; className: string }> = {
   daily_gist: { label: 'Daily gist', className: 'bg-amber-500/12 text-amber-600 dark:text-amber-400' },
   weekly_gist: { label: 'Weekly gist', className: 'bg-sky-500/12 text-sky-600 dark:text-sky-400' },
   monthly_recap: { label: 'Monthly recap', className: 'bg-violet-500/12 text-violet-600 dark:text-violet-400' },
+  book: { label: 'Book', className: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' },
 };
 
 export function PostTypeBadge({ type, className }: { type: string; className?: string }) {
