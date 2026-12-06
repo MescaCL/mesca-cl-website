@@ -5,9 +5,10 @@ import type { JourneyMilestone } from '@/types';
 
 interface JourneyPreviewProps {
   milestones: JourneyMilestone[];
+  copy?: { eyebrow: string; title: string; description: string };
 }
 
-export function JourneyPreview({ milestones }: JourneyPreviewProps) {
+export function JourneyPreview({ milestones, copy }: JourneyPreviewProps) {
   if (milestones.length === 0) return null;
 
   const preview = milestones.slice(0, 4);
@@ -16,9 +17,9 @@ export function JourneyPreview({ milestones }: JourneyPreviewProps) {
     <section className="container py-20 md:py-24">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <SectionHeading
-          eyebrow="Journey"
-          title="The path so far"
-          description="Every project, every setback, every leap forward — documented in public."
+          eyebrow={copy?.eyebrow ?? 'Journey'}
+          title={copy?.title ?? 'The path so far'}
+          description={copy?.description ?? 'Every project, every setback, every leap forward — documented in public.'}
         />
         <Link
           href="/journey"
