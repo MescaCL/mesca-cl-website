@@ -580,8 +580,8 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
       : 'SELECT * FROM nav_items ORDER BY sort_order ASC, label ASC';
     return await executePrimary(sql) as NavItem[];
   } catch (error) {
-    // A missing CMS navigation table must never take the entire public site offline.
-    console.error('[navigation] Falling back to built-in navigation because the CMS table is unavailable.', error);
+    // A navigation read failure must not publish invented menu entries.
+    console.error('[navigation] CMS navigation is unavailable.', error);
     return [];
   } finally {
     conn.close();
