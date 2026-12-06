@@ -16,15 +16,13 @@ interface HeroProps {
 export function Hero({ profile, socialLinks, metadata }: HeroProps) {
   const [imageError, setImageError] = useState(false);
 
-  const headline = metadata.title || profile?.headline || 'Building the future, one project at a time.';
-  const supporting =
-    metadata.description || profile?.supporting_statement ||
-    'Documenting my journey in technology, AI, and entrepreneurship — one build at a time.';
-  const eyebrow = metadata.eyebrow || profile?.hero_eyebrow || 'Builder · Engineer · Founder';
-  const primaryLabel = profile?.hero_primary_cta_label ?? 'View my work';
-  const primaryUrl = profile?.hero_primary_cta_url ?? '/projects';
-  const secondaryLabel = profile?.hero_secondary_cta_label ?? 'Start a conversation';
-  const secondaryUrl = profile?.hero_secondary_cta_url ?? '/contact';
+  const headline = metadata.title || profile?.headline || '';
+  const supporting = metadata.description || profile?.supporting_statement || '';
+  const eyebrow = metadata.eyebrow || profile?.hero_eyebrow || '';
+  const primaryLabel = profile?.hero_primary_cta_label ?? '';
+  const primaryUrl = profile?.hero_primary_cta_url ?? '';
+  const secondaryLabel = profile?.hero_secondary_cta_label ?? '';
+  const secondaryUrl = profile?.hero_secondary_cta_url ?? '';
   const portrait = profile?.profile_image_url ?? null;
   const portraitAlt = profile?.profile_image_alt ?? profile?.full_name ?? 'Portrait';
 
@@ -47,12 +45,14 @@ export function Hero({ profile, socialLinks, metadata }: HeroProps) {
 
       <div className="container grid gap-12 py-20 md:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-16 lg:py-28">
         <div className="flex flex-col items-start text-left">
-          <div className="animate-fade-in">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-3.5 py-1.5 text-xs font-medium text-primary">
-              <Sparkles size={13} />
-              {eyebrow}
-            </span>
-          </div>
+          {eyebrow && (
+            <div className="animate-fade-in">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-3.5 py-1.5 text-xs font-medium text-primary">
+                <Sparkles size={13} />
+                {eyebrow}
+              </span>
+            </div>
+          )}
 
           <h1 className="mt-7 max-w-3xl animate-slide-up font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
             {headline.split(' ').map((word, index) => (
@@ -69,25 +69,33 @@ export function Hero({ profile, socialLinks, metadata }: HeroProps) {
             ))}
           </h1>
 
-          <p className="mt-6 max-w-xl animate-slide-up text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {supporting}
-          </p>
+          {supporting && (
+            <p className="mt-6 max-w-xl animate-slide-up text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {supporting}
+            </p>
+          )}
 
-          <div className="mt-9 flex animate-slide-up flex-col gap-3 sm:flex-row">
-            <Link
-              href={primaryUrl}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30"
-            >
-              {primaryLabel}
-              <ArrowRight size={16} />
-            </Link>
-            <Link
-              href={secondaryUrl}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border bg-background/60 px-7 text-sm font-semibold text-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent"
-            >
-              {secondaryLabel}
-            </Link>
-          </div>
+          {(primaryLabel && primaryUrl) || (secondaryLabel && secondaryUrl) ? (
+            <div className="mt-9 flex animate-slide-up flex-col gap-3 sm:flex-row">
+              {primaryLabel && primaryUrl && (
+                <Link
+                  href={primaryUrl}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30"
+                >
+                  {primaryLabel}
+                  <ArrowRight size={16} />
+                </Link>
+              )}
+              {secondaryLabel && secondaryUrl && (
+                <Link
+                  href={secondaryUrl}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border bg-background/60 px-7 text-sm font-semibold text-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent"
+                >
+                  {secondaryLabel}
+                </Link>
+              )}
+            </div>
+          ) : null}
           {socialLinks.length > 0 && (
             <div className="mt-12 flex animate-fade-in items-center gap-2.5">
               {socialLinks.map((link) => (
@@ -129,7 +137,7 @@ export function Hero({ profile, socialLinks, metadata }: HeroProps) {
                   <span className="font-display text-7xl font-bold text-primary/40">
                     {profile?.full_name
                       ? profile.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
-                      : 'MC'}
+                      : ''}
                   </span>
                 </div>
               )}
