@@ -180,6 +180,10 @@ export function ProfileSettings() {
         call_button_visible: form.call_button_visible ? 1 : 0,
         whatsapp_button_visible: form.whatsapp_button_visible ? 1 : 0,
       };
+      // The landing-page photo has its own explicit save action. Never let
+      // the general profile form publish an uncommitted photo or alt-text edit.
+      delete body.profile_image_url;
+      delete body.profile_image_alt;
 
       const result = await fetchJsonSafe('/api/admin/profile', {
         method: 'PUT',
