@@ -33,10 +33,13 @@ const footerLinksSchema = z.object({
   ),
 });
 
+// Metadata fields are intentionally allowed to be blank. Some pages (such as
+// About) use the profile record for their visible heading and leave metadata
+// title/description empty; rejecting those empty defaults made every save fail.
 const pageMetadataSchema = z.object({
-  eyebrow: z.string().min(1, 'Eyebrow is required').max(100).optional(),
-  title: z.string().min(1, 'Title is required').max(200).optional(),
-  description: z.string().min(1, 'Description is required').max(500).optional(),
+  eyebrow: z.string().max(100).optional(),
+  title: z.string().max(200).optional(),
+  description: z.string().max(500).optional(),
 });
 
 const contactResponseTimeSchema = z.object({
