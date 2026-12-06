@@ -12,7 +12,7 @@ interface SiteFooterProps {
 
 export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
   const year = new Date().getFullYear();
-  const brand = profile?.brand_name ?? 'Mesca CL';
+  const brand = profile?.brand_name ?? '';
   const [exploreLinks, configuredContactEmail] = await Promise.all([getFooterExploreLinks(), getSetting('contact_email')]);
   const contactEmail = configuredContactEmail || profile?.email;
 
@@ -23,14 +23,15 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
           <div className="md:col-span-5">
             <Link href="/" className="flex items-center gap-2.5">
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground">
-                MC
+                {brand.split(/\s+/).filter(Boolean).map((word) => word[0]).join('').slice(0, 2).toUpperCase()}
               </span>
               <span className="font-display text-lg font-semibold tracking-tight">{brand}</span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {profile?.short_bio ??
-                'Building in technology, AI and entrepreneurship — and documenting the journey publicly.'}
-            </p>
+            {profile?.short_bio && (
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                {profile.short_bio}
+              </p>
+            )}
 
             {socialLinks.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2">
@@ -122,9 +123,11 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
           <p>
             © {year} {brand}. All rights reserved.
           </p>
-          <p className="font-mono text-[11px] tracking-wide">
-            Crafted in Enugu, Nigeria
-          </p>
+          {profile?.location && (
+            <p className="font-mono text-[11px] tracking-wide">
+              {profile.location}
+            </p>
+          )}
         </div>
       </div>
     </footer>
