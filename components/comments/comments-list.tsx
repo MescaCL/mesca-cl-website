@@ -3,9 +3,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Comment } from '@/types';
 
+type CommentDisplay = Pick<Comment, 'id' | 'author_name' | 'content' | 'status' | 'created_at'>;
+
 interface Props {
   postId: string;
-  initialComments: Comment[];
+  initialComments: CommentDisplay[];
   approvedOnly: boolean;
   publicMode?: boolean;
 }
@@ -32,7 +34,7 @@ async function fetchJsonSafe(url: string, init?: RequestInit): Promise<{ ok: boo
 }
 
 export function CommentsList({ postId, initialComments, approvedOnly, publicMode = false }: Props) {
-  const [comments, setComments] = useState<Comment[]>(initialComments);
+  const [comments, setComments] = useState<CommentDisplay[]>(initialComments);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
