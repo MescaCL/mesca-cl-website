@@ -25,7 +25,6 @@ export default function AdminSupportCampaignsPage() {
         { name: 'bank_name', label: 'Bank name', type: 'text' },
         { name: 'account_number', label: 'Account number', type: 'text' },
         { name: 'payment_instructions', label: 'Payment instructions', type: 'textarea' },
-        { name: 'provider', label: 'Payment provider (optional)', type: 'text' },
       ]}
       columns={[
         { key: 'title', label: 'Campaign' },
