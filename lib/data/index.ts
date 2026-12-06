@@ -565,7 +565,7 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
 
   // One-time Books navigation migration. Respect future visibility edits in the admin menu.
   const booksNavMigration = await conn
-    .prepare("SELECT value FROM site_settings WHERE key = 'books_nav_migration_v1' LIMIT 1")
+    .prepare("SELECT value FROM site_settings WHERE key = 'books_nav_migration_v2' LIMIT 1")
     .get();
   if (!booksNavMigration) {
     const existingBooksLink = await conn
@@ -586,7 +586,7 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
     }
     await conn.prepare(
       `INSERT INTO site_settings (key, value, category)
-       VALUES ('books_nav_migration_v1', '1', 'general')
+       VALUES ('books_nav_migration_v2', '1', 'general')
        ON CONFLICT(key) DO NOTHING`
     ).run();
   }
