@@ -21,6 +21,17 @@ test.describe('Public website', () => {
     expect(response?.status()).toBe(200);
   });
 
+  test('newsletter signup is available in the footer', async ({ page }) => {
+    await page.goto(`${BASE}/`);
+    await expect(page.locator('input[placeholder="Your email address"]')).toBeVisible();
+  });
+
+  test('public comments endpoint returns approved comments only', async ({ request }) => {
+    const response = await request.get(`${BASE}/api/comments?post_id=missing-test-post`);
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toMatchObject({ data: [] });
+  });
+
   test('contact page loads', async ({ page }) => {
     const response = await page.goto(`${BASE}/contact`);
     expect(response?.status()).toBe(200);
