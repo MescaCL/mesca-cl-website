@@ -542,6 +542,28 @@ async function ensureNavItemsTable(conn: ReturnType<typeof getDatabase>): Promis
     CREATE INDEX IF NOT EXISTS idx_nav_items_visible
     ON nav_items (is_visible, sort_order)
   `).run();
+
+  // A newly-created CMS navigation table must contain the same safe defaults
+  // used by the public header fallback. Never overwrite a user's saved menu.
+  const countRow = await conn
+    .prepare('SELECT COUNT(*) AS count FROM nav_items')
+    .get() as { count?: number } | undefined;
+  if (Number(countRow?.count ?? 0) === 0) {
+    const defaults = [
+      ['default-home', 'Home', '/', 0],
+      ['default-journey', 'Journey', '/journey', 1],
+      ['default-projects', 'Projects', '/projects', 2],
+      ['default-blog', 'Journal', '/blog', 3],
+      ['default-contact', 'Contact', '/contact', 4],
+    ] as const;
+    for (const [id, label, url, sortOrder] of defaults) {
+      await conn.prepare(
+        `INSERT INTO nav_items (id, label, url, sort_order, is_visible)
+         VALUES (?, ?, ?, ?, 1)
+         ON CONFLICT(id) DO NOTHING`
+      ).run(id, label, url, sortOrder);
+    }
+  }
 }
 
 export interface NavItem {
