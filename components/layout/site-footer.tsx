@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MapPin, Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
-import { NewsletterForm } from '@/components/newsletter/newsletter-form';
+
 import { getFooterExploreLinks, getSetting } from '@/lib/data';
 import type { Profile, SocialLink } from '@/types';
 
