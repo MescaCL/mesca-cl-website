@@ -17,7 +17,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 const homepageSectionKeySchema = z.enum(['featured_work', 'now_building', 'journey_preview', 'latest_writing']);
-const pageMetadataKeySchema = z.enum(['blog', 'projects', 'contact', 'journey', 'books']);
+const pageMetadataKeySchema = z.enum(['about', 'support', 'blog', 'projects', 'contact', 'journey', 'books']);
 
 const ctaBandSchema = z.object({
   heading: z.string().min(1, 'Heading is required').max(200),
