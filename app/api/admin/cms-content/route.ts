@@ -10,9 +10,13 @@ import {
   setPageMetadata,
   getContactResponseTime,
   setContactResponseTime,
+  getHomepageSectionCopy,
+  setHomepageSectionCopy,
 } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
+
+const homepageSectionKeySchema = z.enum(['featured_work', 'now_building', 'journey_preview', 'latest_writing']);
 
 const ctaBandSchema = z.object({
   heading: z.string().min(1, 'Heading is required').max(200),
@@ -60,6 +64,11 @@ export async function GET(request: NextRequest) {
     if (section === 'page-metadata' && page) {
       const metadata = await getPageMetadata(page as 'blog' | 'projects' | 'contact' | 'journey');
       return NextResponse.json({ data: metadata });
+    }
+
+    if (section === 'homepage-section-copy') {
+      const copy = await getHomepageSectionCopy();
+      return NextResponse.json({ data: copy });
     }
 
     if (section === 'contact-response-time') {
@@ -112,6 +121,16 @@ export async function POST(request: NextRequest) {
         { eyebrow: parsed.data.eyebrow, title: parsed.data.title, description: parsed.data.description }
       );
       return NextResponse.json({ message: 'Page metadata updated.' });
+    }
+
+    if (section === 'homepage-section-copy' && payload.key) {
+      const key = homepageSectionKeySchema.safeParse(payload.key);
+      const parsed = pageMetadataSchema.safeParse(payload);
+      if (!key.success || !parsed.success) {
+        return NextResponse.json({ message: 'Invalid homepage section content.' }, { status: 422 });
+      }
+      await setHomepageSectionCopy(key.data, parsed.data);
+      return NextResponse.json({ message: 'Homepage section content updated.' });
     }
 
     if (section === 'contact-response-time') {
