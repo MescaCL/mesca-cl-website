@@ -1,6 +1,6 @@
 ﻿import 'server-only';
 
-import { executePrimary, getDatabase, getDatabaseUrl, generateId } from '../db/index';
+import { executePrimary, getDatabase, generateId } from '../db/index';
 import type { Profile, SocialLink, Category, SiteSetting, Comment, NewsletterSubscriber } from '@/types';
 
 export * from './content';
@@ -139,7 +139,6 @@ export async function updateProfile(data: Partial<Profile>): Promise<Profile | n
       await conn
         .prepare(`UPDATE profiles SET ${setFields.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`)
         .run(...setValues);
-      console.log('[profile] UPDATE executed:', { fields: setFields, whereId: existing.id });
     }
 
     const row = await conn
@@ -586,21 +585,6 @@ export async function getNavItems(visibleOnly = true): Promise<NavItem[]> {
   const conn = await getDatabase();
   try {
     await ensureNavItemsTable(conn);
-    const databaseTarget = (() => {
-      try {
-        return new URL(getDatabaseUrl()).host;
-      } catch {
-        return 'local-or-unparseable';
-      }
-    })();
-    const navTableRows = await executePrimary(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'nav_items'"
-    );
-    const navTable = navTableRows[0] as { name?: string } | undefined;
-    console.info('[navigation] Runtime schema check.', {
-      databaseTarget,
-      navItemsTableExists: Boolean(navTable?.name),
-    });
     const sql = visibleOnly
       ? 'SELECT * FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, label ASC'
       : 'SELECT * FROM nav_items ORDER BY sort_order ASC, label ASC';
