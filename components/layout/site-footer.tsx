@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { MapPin, Mail, Phone } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/social-icon';
 import { NewsletterForm } from '@/components/newsletter/newsletter-form';
+import { isEmailDeliveryConfigured } from '@/lib/email';
 
 import { getFooterExploreLinks, getSetting } from '@/lib/data';
 import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
@@ -144,7 +145,15 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
               {newsletterHeading && <h2 className="font-display text-lg font-semibold tracking-tight">{newsletterHeading}</h2>}
               {newsletterDescription && <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{newsletterDescription}</p>}
             </div>
-            <div><NewsletterForm source="site-footer" /></div>
+            <div>
+              {isEmailDeliveryConfigured() ? (
+                <NewsletterForm source="site-footer" />
+              ) : (
+                <p className="text-sm leading-relaxed text-muted-foreground" role="status">
+                  Newsletter sign-ups will open soon. Please check back later.
+                </p>
+              )}
+            </div>
           </section>
         )}
 
