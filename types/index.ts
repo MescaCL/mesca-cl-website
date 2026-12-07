@@ -130,6 +130,7 @@ export interface JourneyMilestone {
   related_project_id: string | null;
   link_url: string | null;
   sort_order: number;
+  is_visible: number;
 }
 
 export interface NowItem {
