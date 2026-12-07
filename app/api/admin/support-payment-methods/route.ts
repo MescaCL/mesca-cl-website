@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     await db.prepare(`INSERT INTO support_payment_methods (id, ${columns.join(', ')}) VALUES (?, ${columns.map(() => '?').join(', ')})
       ON CONFLICT(currency) DO UPDATE SET ${columns.slice(1).map((column) => `${column} = excluded.${column}`).join(', ')}, updated_at = CURRENT_TIMESTAMP`)
       .run(id, ...values);
-    await auditLog(getSession()?.userId ?? null, existing ? 'update' : 'create', 'support_payment_method', id, data.currency, getClientIp(request));
+    await auditLog((await getSession())?.userId ?? null, existing ? 'update' : 'create', 'support_payment_method', id, data.currency, getClientIp(request));
     return NextResponse.json({ message: 'Payment method saved.', id });
   } catch (error) {
     console.error('[admin:support-payment-methods] save failed', error);
@@ -93,7 +93,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const result = await db.prepare('DELETE FROM support_payment_methods WHERE currency = ?').run(currency);
     if (!result.changes) return NextResponse.json({ message: 'Payment method not found.' }, { status: 404 });
-    await auditLog(getSession()?.userId ?? null, 'delete', 'support_payment_method', currency, currency, getClientIp(request));
+    await auditLog((await getSession())?.userId ?? null, 'delete', 'support_payment_method', currency, currency, getClientIp(request));
     return NextResponse.json({ message: 'Payment method deleted.' });
   } catch (error) {
     console.error('[admin:support-payment-methods] delete failed', error);

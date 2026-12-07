@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    await auditLog(getSession()?.userId ?? null, 'send_newsletter', 'post', post.id, `sent=${sent}; failed=${failed}`, getClientIp(request));
+    await auditLog((await getSession())?.userId ?? null, 'send_newsletter', 'post', post.id, `sent=${sent}; failed=${failed}`, getClientIp(request));
     return NextResponse.json({ message: `Newsletter send finished. ${sent} sent, ${failed} failed.`, sent, failed, total: subscribers.length, errors: errors.slice(0, 10) });
   } catch (error) {
     console.error('[admin:newsletter] send failed', error);
@@ -108,7 +108,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const deleted = await deleteNewsletterSubscriber(email);
     if (!deleted) return NextResponse.json({ message: 'Subscriber not found.' }, { status: 404 });
-    await auditLog(getSession()?.userId ?? null, 'delete_newsletter_subscriber', 'newsletter_subscriber', email, 'deleted', getClientIp(request));
+    await auditLog((await getSession())?.userId ?? null, 'delete_newsletter_subscriber', 'newsletter_subscriber', email, 'deleted', getClientIp(request));
     return NextResponse.json({ message: 'Subscriber removed.' });
   } catch (error) {
     console.error('[admin:newsletter] delete failed', error);

@@ -4,7 +4,7 @@ import { verifyToken, JWTPayload, getUserById } from './auth';
 export const SESSION_COOKIE_NAME = process.env.SESSION_COOKIE_NAME || 'mesca_session';
 
 export async function isAuthenticated(): Promise<boolean> {
-  const session = getSession();
+  const session = await getSession();
   if (!session || session.role !== 'admin') return false;
   const user = await getUserById(session.userId);
   if (!user || user.role !== 'admin') return false;
@@ -55,9 +55,9 @@ export function sessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
   };
 }
 
-export function getSession(): JWTPayload | null {
+export async function getSession(): Promise<JWTPayload | null> {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
     if (!token) return null;
     return verifyToken(token);

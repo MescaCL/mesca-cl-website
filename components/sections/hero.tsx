@@ -24,7 +24,7 @@ export function Hero({ profile, socialLinks, metadata }: HeroProps) {
   const secondaryLabel = profile?.hero_secondary_cta_label ?? '';
   const secondaryUrl = profile?.hero_secondary_cta_url ?? '';
   const portrait = profile?.profile_image_url ?? null;
-  const portraitAlt = profile?.profile_image_alt ?? profile?.full_name ?? 'Portrait';
+  const portraitAlt = profile?.profile_image_alt?.trim() || (profile?.full_name ? `Portrait of ${profile.full_name}` : 'Profile portrait');
 
   return (
     <section className="relative overflow-hidden">
@@ -155,4 +155,3 @@ export function Hero({ profile, socialLinks, metadata }: HeroProps) {
     </section>
   );
 }
-

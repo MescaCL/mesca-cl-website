@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   if (csrfError) return csrfError;
   const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
-  const session = getSession();
+  const session = await getSession();
   if (!session) return NextResponse.json({ message: 'Authentication required.' }, { status: 401 });
 
 
@@ -107,7 +107,7 @@ export async function DELETE(request: NextRequest) {
   if (csrfError) return csrfError;
   const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
-  const session = getSession();
+  const session = await getSession();
   if (!session) return NextResponse.json({ message: 'Authentication required.' }, { status: 401 });
 
   const { searchParams } = new URL(request.url);

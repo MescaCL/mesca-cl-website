@@ -12,7 +12,7 @@ export default async function AccountSecurityPage() {
     redirect('/admin/login');
   }
 
-  const session = getSession();
+  const session = await getSession();
   const user = session ? await getUserById(session.userId) : null;
 
   const sessionLifetime = formatSessionDuration(SESSION_MAX_AGE);

@@ -35,7 +35,7 @@ export function createCrudRoutes<T extends { id: string }>(handlers: CrudHandler
   const objectSchema = schema as z.ZodObject<Record<string, z.ZodTypeAny>>;
 
   async function currentUserId(): Promise<string | null> {
-    const session = getSession();
+    const session = await getSession();
     if (!session) return null;
     const u = await getUserById(session.userId); return u?.id ?? session.userId;
   }

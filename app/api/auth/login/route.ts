@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 function rateLimitKey(request: NextRequest): string {
   const forwarded = request.headers.get('x-forwarded-for');
-  return (forwarded ? forwarded.split(',')[0].trim() : request.headers.get('x-real-ip')) || request.ip || 'unknown';
+  return (forwarded ? forwarded.split(',')[0].trim() : request.headers.get('x-real-ip')) || 'unknown';
 }
 
 export async function POST(request: NextRequest) {

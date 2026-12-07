@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Do not count the site owner's authenticated admin browsing as public traffic.
-  if (getSession()) return NextResponse.json({ success: true, ignored: true });
+  if (await getSession()) return NextResponse.json({ success: true, ignored: true });
 
   const requestedPath = typeof body.path === 'string' ? body.path : '/';
   const path = requestedPath.startsWith('/') && !requestedPath.startsWith('//')

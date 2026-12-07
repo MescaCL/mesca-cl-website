@@ -9,10 +9,11 @@ import { getPostBySlug } from '@/lib/data/content';
 
 export const dynamic = 'force-dynamic';
 
-interface PageProps { params: { slug: string } }
+interface PageProps { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const book = await getPostBySlug(params.slug);
+  const { slug } = await params;
+  const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book') return { title: 'Book not found' };
   return {
     title: book.seo_title ?? book.title,
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function BookDetailPage({ params }: PageProps) {
-  const book = await getPostBySlug(params.slug);
+  const { slug } = await params;
+  const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book') notFound();
 
   return (

@@ -5,12 +5,13 @@ import { getDatabase } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function GET(_request: Request, context: { params: { id: string } }) {
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
+  const { id } = await context.params;
   const db = await getDatabase();
   try {
-    const row = await db.prepare('SELECT receipt_data, receipt_mime, receipt_filename FROM support_contributions WHERE id = ?').get(context.params.id) as
+    const row = await db.prepare('SELECT receipt_data, receipt_mime, receipt_filename FROM support_contributions WHERE id = ?').get(id) as
       { receipt_data: string; receipt_mime: string; receipt_filename: string } | undefined;
     if (!row || !row.receipt_data || !row.receipt_mime) return NextResponse.json({ message: 'No receipt was provided for this contribution.' }, { status: 404 });
     const bytes = Buffer.from(row.receipt_data, 'base64');

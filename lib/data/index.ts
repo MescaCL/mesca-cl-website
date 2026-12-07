@@ -700,13 +700,13 @@ interface PageMetadata {
 }
 
 const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
-  about: { eyebrow: '', title: '', description: '' },
-  support: { eyebrow: '', title: '', description: '' },
-  blog: { eyebrow: '', title: '', description: '' },
-  projects: { eyebrow: '', title: '', description: '' },
-  contact: { eyebrow: '', title: '', description: '' },
-  journey: { eyebrow: '', title: '', description: '' },
-  books: { eyebrow: '', title: '', description: '' },
+  about: { eyebrow: 'About', title: 'A little about me', description: 'The person, values and experiences behind Mesca CL.' },
+  support: { eyebrow: 'Support', title: 'Support my journey', description: 'If you believe in what I am building, your support helps me keep learning, growing and making progress.' },
+  blog: { eyebrow: 'Journal', title: 'Writing, ideas and notes', description: 'Thoughts, lessons and reflections from the journey.' },
+  projects: { eyebrow: 'Selected work', title: 'Things I am building', description: 'Projects, experiments and ideas taking shape.' },
+  contact: { eyebrow: 'Get in touch', title: 'Let us connect', description: 'For questions, opportunities, collaborations and thoughtful conversations.' },
+  journey: { eyebrow: 'The journey', title: 'Growing, learning and building', description: 'Milestones, lessons and meaningful moments along the way.' },
+  books: { eyebrow: 'Bookshelf', title: 'Books and reading', description: 'Books, ideas and reading notes worth sharing.' },
 };
 
 export async function getPageMetadata(page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
@@ -717,9 +717,9 @@ export async function getPageMetadata(page: 'about' | 'support' | 'blog' | 'proj
     getSetting(`${page}_description`),
   ]);
   return {
-    eyebrow: eyebrow ?? defaults.eyebrow,
-    title: title ?? defaults.title,
-    description: description ?? defaults.description,
+    eyebrow: typeof eyebrow === 'string' && eyebrow.trim() ? eyebrow.trim() : defaults.eyebrow,
+    title: typeof title === 'string' && title.trim() ? title.trim() : defaults.title,
+    description: typeof description === 'string' && description.trim() ? description.trim() : defaults.description,
   };
 }
 
@@ -830,5 +830,4 @@ export async function setContactResponseTime(time: string): Promise<void> {
     conn.close();
   }
 }
-
 

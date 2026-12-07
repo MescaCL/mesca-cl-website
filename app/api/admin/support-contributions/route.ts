@@ -39,7 +39,7 @@ export async function PUT(request: NextRequest) {
     const result = await db.prepare(`UPDATE support_contributions SET status = ?, review_note = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ?`)
       .run(status, String(body.reviewNote ?? '').slice(0, 1000) || null, body.id);
     if (!result.changes) return NextResponse.json({ message: 'Contribution not found.' }, { status: 404 });
-    await auditLog(getSession()?.userId ?? null, status, 'support_contribution', body.id, String(body.reviewNote ?? '').slice(0, 1000) || null, getClientIp(request));
+    await auditLog((await getSession())?.userId ?? null, status, 'support_contribution', body.id, String(body.reviewNote ?? '').slice(0, 1000) || null, getClientIp(request));
     if (status === 'confirmed' && existing.status !== 'confirmed' && existing.supporter_email && isEmailDeliveryConfigured()) {
       try {
         await sendTransactionalEmail({

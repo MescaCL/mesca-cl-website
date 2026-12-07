@@ -50,7 +50,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ message: 'Message not found.' }, { status: 404 });
     }
     await auditLog(
-      getSession()?.userId ?? null,
+      (await getSession())?.userId ?? null,
       'update',
       'contact_submission',
       body.id,
@@ -81,7 +81,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ message: 'Message not found.' }, { status: 404 });
     }
     await auditLog(
-      getSession()?.userId ?? null,
+      (await getSession())?.userId ?? null,
       'delete',
       'contact_submission',
       id,

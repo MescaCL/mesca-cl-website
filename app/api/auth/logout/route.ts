@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const csrfError = requireCsrf(request);
   if (csrfError) return csrfError;
 
-  const session = getSession();
+  const session = await getSession();
   if (session?.userId) {
     await bumpTokenVersion(session.userId);
     await auditLog(session.userId, 'logout', 'user', session.userId, null, null);

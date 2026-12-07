@@ -11,8 +11,9 @@ export const metadata: Metadata = {
   description: 'Search articles, gists, and notes on Mesca CL.',
 };
 
-export default async function SearchPage({ searchParams }: { searchParams: { q?: string } }) {
-  const query = searchParams.q ?? '';
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
+  const query = q ?? '';
   const results = query.trim() ? (await getPosts({ search: query, publishedOnly: true })).filter((post) => post.post_type !== 'book') : [];
 
   return (

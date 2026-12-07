@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE = 'http://localhost:3000';
+const BASE = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
 
 test.describe('Public website', () => {
   test('homepage loads', async ({ page }) => {
@@ -9,6 +9,31 @@ test.describe('Public website', () => {
     await expect(page).toHaveTitle(/Mesca/);
     const bodyText = await page.locator('body').textContent();
     expect(bodyText).toContain('Mesca');
+  });
+
+  test('homepage portrait loads with accessible alternative text', async ({ page }) => {
+    await page.goto(`${BASE}/`);
+    const portrait = page.locator('img').first();
+    await expect(portrait).toBeVisible();
+    await expect(portrait).toHaveAttribute('alt', /\S/);
+    await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  });
+
+  test('Journey page has a visible, non-empty heading', async ({ page }) => {
+    await page.goto(`${BASE}/journey`);
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveText(/\S/);
+  });
+
+  test('admin dashboard redirects unauthenticated visitors to sign-in', async ({ page }) => {
+    await page.goto(`${BASE}/admin`);
+    await expect(page).toHaveTitle(/Sign in/);
+  });
+
+  test('admin API rejects unauthenticated requests', async ({ request }) => {
+    const response = await request.get(`${BASE}/api/admin/profile`);
+    expect(response.status()).toBe(401);
   });
 
   test('about page loads', async ({ page }) => {

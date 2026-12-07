@@ -22,7 +22,7 @@ async function getPostTitle(postId: string | null): Promise<string> {
 }
 
 export default async function AdminCommentsPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session?.userId) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12">
