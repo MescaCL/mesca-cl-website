@@ -45,7 +45,12 @@ export default async function BlogPage() {
                 key={post.id}
                 className="group flex flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
               >
-                {post.cover_image_url && (\n                  <Link href={`/blog/${post.slug}`} className="-mx-6 -mt-6 mb-5 block overflow-hidden border-b border-border/70">\n                    <img src={post.cover_image_url} alt={post.title} className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" loading="lazy" />\n                  </Link>\n                )}\n                <div className="flex items-center gap-2.5">
+                {post.cover_image_url && (
+                  <Link href={`/blog/${post.slug}`} className="-mx-6 -mt-6 mb-5 block overflow-hidden border-b border-border/70">
+                    <img src={post.cover_image_url} alt={post.title} className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" loading="lazy" />
+                  </Link>
+                )}
+                <div className="flex items-center gap-2.5">
                   <PostTypeBadge type={post.post_type} />
                   {post.published_at && (
                     <time
