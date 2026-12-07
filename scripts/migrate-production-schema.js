@@ -64,6 +64,9 @@ async function main() {
     await ensureColumn(client, 'posts', 'soft_copy_price_ngn', 'REAL DEFAULT 0');
     await ensureColumn(client, 'posts', 'soft_copy_pdf_url', 'TEXT');
     await ensureColumn(client, 'posts', 'soft_copy_preview_pages', 'INTEGER DEFAULT 0');
+    await ensureColumn(client, 'posts', 'soft_copy_gate_heading', 'TEXT');
+    await ensureColumn(client, 'posts', 'soft_copy_gate_message', 'TEXT');
+    await ensureColumn(client, 'posts', 'soft_copy_gate_button', 'TEXT');
     await ensureColumn(client, 'posts', 'hard_copy_enabled', 'INTEGER DEFAULT 0');
     await ensureColumn(client, 'posts', 'hard_copy_price_ngn', 'REAL DEFAULT 0');
     await ensureColumn(client, 'posts', 'book_rights_confirmed', 'INTEGER DEFAULT 0');
