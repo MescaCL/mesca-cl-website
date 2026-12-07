@@ -54,7 +54,7 @@ export default async function HomePage() {
       <NowBuilding items={nowItems} copy={homepageSectionCopy.now_building} />
       <JourneyPreview milestones={milestones} copy={homepageSectionCopy.journey_preview} />
       <LatestWriting posts={posts} copy={homepageSectionCopy.latest_writing} />
-      <CtaBand profile={profile} />
+      <CtaBand />
     </>
   );
 }
