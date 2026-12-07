@@ -11,7 +11,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/api-guard.test.ts tests/auth-session.test.ts tests/cloudinary-config.test.ts tests/database-config.test.ts tests/media-storage.test.ts tests/session.test.ts",
     "integrity:check": "node scripts/integrity-check.js",
@@ -33,7 +33,7 @@
     "framer-motion": "^10.18.0",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.344.0",
-    "next": "^14.2.35",
+    "next": "^16.5.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.50.0",
@@ -41,7 +41,7 @@
     "tailwind-merge": "^2.2.0",
     "tsx": "^4.23.15",
     "zod": "^3.22.4",
-    "@vercel/blob": "^2.9.0"
+    "@vercel/blob": "2.4.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
@@ -51,7 +51,7 @@
     "@types/react-dom": "^18.2.25",
     "autoprefixer": "^10.4.17",
     "eslint": "^8.57.1",
-    "eslint-config-next": "^14.2.35",
+    "eslint-config-next": "^16.5.1",
     "postcss": "^8.4.35",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.3.0"
