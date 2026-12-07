@@ -3,8 +3,6 @@ import { requireAdmin, requireCsrf, getClientIp } from '@/lib/api-guard';
 import { auditLog } from '@/lib/auth';
 import { getSession } from '@/lib/session';
 import { getDatabase } from '@/lib/db';
-import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
-import { escapeEmailHtml, isEmailDeliveryConfigured, sendTransactionalEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,17 +38,6 @@ export async function PUT(request: NextRequest) {
       .run(status, String(body.reviewNote ?? '').slice(0, 1000) || null, body.id);
     if (!result.changes) return NextResponse.json({ message: 'Contribution not found.' }, { status: 404 });
     await auditLog((await getSession())?.userId ?? null, status, 'support_contribution', body.id, String(body.reviewNote ?? '').slice(0, 1000) || null, getClientIp(request));
-    if (status === 'confirmed' && existing.status !== 'confirmed' && existing.supporter_email && isEmailDeliveryConfigured()) {
-      try {
-        await sendTransactionalEmail({
-          to: existing.supporter_email,
-          replyTo: PUBLIC_CONTACT_EMAIL,
-          subject: 'Thank you for supporting Mesca CL',
-          html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.7;color:#222"><h2>Your support has been received. Thank you.</h2><p>I'm genuinely grateful for your contribution of <strong>${existing.amount} ${escapeEmailHtml(existing.currency)}</strong> towards <strong>${escapeEmailHtml(existing.campaign_title)}</strong>.</p><p>Your transfer has now been checked and verified. Your generosity helps me keep learning, building and bringing meaningful ideas to life. I would really love to thank you personally for being part of this journey.</p><p>With sincere appreciation,<br/><strong>Mesca CL</strong></p></div>`,
-          text: `Your support has been received. Thank you. I am genuinely grateful for your contribution of ${existing.amount} ${existing.currency} towards ${existing.campaign_title}. Your transfer has now been checked and verified. Your generosity helps me keep learning, building and bringing meaningful ideas to life. I would really love to thank you personally for being part of this journey. With sincere appreciation, Mesca CL.`,
-        });
-      } catch (error) { console.error('[admin:support-contributions] thank-you email failed', error); }
-    }
     return NextResponse.json({ message: status === 'confirmed' ? 'Contribution confirmed.' : 'Contribution rejected.' });
   } catch (error) {
     console.error('[admin:support-contributions] review failed', error);
