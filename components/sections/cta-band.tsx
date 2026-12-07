@@ -14,6 +14,7 @@ export async function CtaBand({ profile }: CtaBandProps) {
     getSetting('cta_band_button_label'),
   ]);
   const contactEmail = PUBLIC_CONTACT_EMAIL;
+  const buttonLabel = ctaLabel?.trim() || "Let's talk";
   if (!ctaBand.heading && !ctaBand.description) return null;
 
   return (
