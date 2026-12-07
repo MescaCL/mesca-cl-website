@@ -46,8 +46,8 @@ export async function PUT(request: NextRequest) {
           to: existing.supporter_email,
           replyTo: PUBLIC_CONTACT_EMAIL,
           subject: 'Thank you for supporting Mesca CL',
-          html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.6;color:#222"><h2>Thank you, ${escapeEmailHtml(existing.supporter_name)}.</h2><p>Your contribution of ${existing.amount} ${escapeEmailHtml(existing.currency)} towards <strong>${escapeEmailHtml(existing.campaign_title)}</strong> has been verified.</p><p>I appreciate your support.</p><p>— Mesca CL</p></div>`,
-          text: `Thank you, ${existing.supporter_name}. Your contribution of ${existing.amount} ${existing.currency} towards ${existing.campaign_title} has been verified. I appreciate your support. — Mesca CL`,
+          html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.7;color:#222"><h2>Your support has been received. Thank you.</h2><p>I'm genuinely grateful for your contribution of <strong>${existing.amount} ${escapeEmailHtml(existing.currency)}</strong> towards <strong>${escapeEmailHtml(existing.campaign_title)}</strong>.</p><p>Your transfer has now been checked and verified. Your generosity helps me keep learning, building and bringing meaningful ideas to life. I would really love to thank you personally for being part of this journey.</p><p>With sincere appreciation,<br/><strong>Mesca CL</strong></p></div>`,
+          text: `Your support has been received. Thank you. I am genuinely grateful for your contribution of ${existing.amount} ${existing.currency} towards ${existing.campaign_title}. Your transfer has now been checked and verified. Your generosity helps me keep learning, building and bringing meaningful ideas to life. I would really love to thank you personally for being part of this journey. With sincere appreciation, Mesca CL.`,
         });
       } catch (error) { console.error('[admin:support-contributions] thank-you email failed', error); }
     }
