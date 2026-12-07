@@ -1,4 +1,4 @@
-﻿import { getDatabase, generateId } from '../db/index';
+﻿import { executePrimary, getDatabase, generateId } from '../db/index';
 import type {
   Project,
   Post,
@@ -426,13 +426,8 @@ export async function createSupportCampaign(data: SupportCampaignForm): Promise<
 }
 
 export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportCampaign[]> {
-  const conn = await getDatabase();
-  try {
-    const sql = onlyEnabled ? 'SELECT * FROM support_campaigns WHERE is_enabled = 1 ORDER BY sort_order ASC, created_at DESC' : 'SELECT * FROM support_campaigns ORDER BY sort_order ASC, created_at DESC';
-    return await conn.prepare(sql).all() as unknown as SupportCampaign[];
-  } finally {
-    conn.close();
-  }
+  const sql = onlyEnabled ? 'SELECT * FROM support_campaigns WHERE is_enabled = 1 ORDER BY sort_order ASC, created_at DESC' : 'SELECT * FROM support_campaigns ORDER BY sort_order ASC, created_at DESC';
+  return await executePrimary(sql) as unknown as SupportCampaign[];
 }
 
 export async function getSupportCampaign(id: string): Promise<SupportCampaign | null> {
