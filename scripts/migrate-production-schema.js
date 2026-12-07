@@ -117,6 +117,7 @@ async function main() {
         args: [key, value],
       });
     }
+    await client.execute({ sql: "UPDATE site_settings SET value = ? WHERE key = 'public_url' AND (lower(value) LIKE 'http://localhost%' OR lower(value) LIKE 'http://127.0.0.1%')", args: ['https://mesca-cl-website.vercel.app'] });
     const footerLinksRow = await client.execute("SELECT value FROM site_settings WHERE key = 'footer_explore_links'");
     if (footerLinksRow.rows.length === 0) {
       await client.execute({
