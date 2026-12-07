@@ -12,8 +12,8 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await getPageMetadata('contact');
   return {
-    title: meta.title,
-    description: meta.description,
+    ...(meta.title.trim() ? { title: meta.title.trim() } : {}),
+    ...(meta.description.trim() ? { description: meta.description.trim() } : {}),
   };
 }
 
