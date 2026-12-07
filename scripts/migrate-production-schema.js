@@ -96,6 +96,44 @@ async function main() {
         args: [key, value],
       });
     }
+    // One-time cleanup of the previous hard-coded contact CTA copy. The marker
+    // prevents later production deployments from overwriting future admin edits.
+    const ctaRefreshMarker = 'migration_cta_copy_refresh_20261207';
+    const ctaRefresh = await client.execute({
+      sql: 'SELECT value FROM site_settings WHERE key = ?',
+      args: [ctaRefreshMarker],
+    });
+    if (ctaRefresh.rows.length === 0) {
+      await client.execute({
+        sql: `UPDATE site_settings SET value = ?, updated_at = CURRENT_TIMESTAMP
+              WHERE key = 'cta_band_heading'
+                AND value IN (?, ?)`,
+        args: ['Have an idea worth building?', 'Have an idea OR something to tell Me??', 'Have an idea or something to tell me?'],
+      });
+      await client.execute({
+        sql: `UPDATE site_settings SET value = ?, updated_at = CURRENT_TIMESTAMP
+              WHERE key = 'cta_band_description'
+                AND value = ?`,
+        args: ['Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.', "I'm always up for collaborating on meaningful products, mentoring early builders, or simply talking about what it takes to ship."],
+      });
+      await client.execute({
+        sql: `INSERT INTO site_settings (key, value, category) VALUES ('cta_band_button_label', ?, 'general')
+              ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
+              WHERE trim(COALESCE(site_settings.value, '')) = ''`,
+        args: ["Let's talk"],
+      });
+      await client.execute({
+        sql: `INSERT INTO site_settings (key, value, category) VALUES ('header_contact_button_label', ?, 'general')
+              ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
+              WHERE trim(COALESCE(site_settings.value, '')) = ''`,
+        args: ["Let's talk"],
+      });
+      await client.execute({
+        sql: 'INSERT INTO site_settings (key, value, category) VALUES (?, ?, ?)',
+        args: [ctaRefreshMarker, 'completed', 'system'],
+      });
+    }
+
     await client.execute({
       sql: `INSERT INTO nav_items (label, url, sort_order, is_visible)
             SELECT 'Support', '/support', 90, 1
