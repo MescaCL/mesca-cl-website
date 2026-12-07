@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
-import { executePrimary } from '@/lib/db';
+import { executePrimary, getDatabaseUrl } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
+
+let hasLoggedDatabaseReadDiagnostics = false;
 
 export async function GET() {
   try {
@@ -11,6 +13,17 @@ export async function GET() {
              bank_address, payment_instructions
       FROM support_payment_methods WHERE is_enabled = 1 ORDER BY currency ASC
     `);
+    if (!hasLoggedDatabaseReadDiagnostics) {
+      const rows = data as Array<{ currency: string; payment_instructions?: string | null }>;
+      let databaseTarget = 'unknown';
+      try { databaseTarget = new URL(getDatabaseUrl()).host; } catch { /* local database */ }
+      console.info('[support:payment-methods] Runtime read diagnostics', {
+        databaseTarget,
+        currencies: rows.map((row) => row.currency),
+        cleanedInstructions: rows.filter((row) => String(row.payment_instructions ?? '').includes('I will check the receiving account')).map((row) => row.currency),
+      });
+      hasLoggedDatabaseReadDiagnostics = true;
+    }
     return NextResponse.json({ data });
   } catch (error) {
     console.error('[support:payment-methods] public list failed', error);
