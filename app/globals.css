@@ -166,3 +166,40 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Editorial typography shared by articles, book previews, projects and milestones. */
+@layer components {
+  .editorial-content {
+    @apply mx-auto max-w-3xl text-[16px] leading-[1.9] text-foreground/85;
+    overflow-wrap: anywhere;
+  }
+  .editorial-content > * + * { margin-top: 1.45em; }
+  .editorial-content h1,
+  .editorial-content h2,
+  .editorial-content h3 {
+    @apply font-display font-semibold tracking-tight text-foreground;
+    line-height: 1.2;
+  }
+  .editorial-content h1 { @apply mt-12 text-3xl sm:text-4xl; }
+  .editorial-content h2 { @apply mt-12 text-2xl sm:text-3xl; }
+  .editorial-content h3 { @apply mt-9 text-xl sm:text-2xl; }
+  .editorial-content p { @apply leading-[1.9]; }
+  .editorial-content a { @apply font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary; }
+  .editorial-content ul { @apply my-7 list-disc space-y-2 pl-7; }
+  .editorial-content ol { @apply my-7 list-decimal space-y-2 pl-7; }
+  .editorial-content li { @apply pl-1; }
+  .editorial-content blockquote {
+    @apply my-10 border-l-[3px] border-primary bg-muted/40 px-6 py-5 font-display text-xl italic leading-relaxed text-foreground sm:px-8 sm:text-2xl;
+  }
+  .editorial-content figure { @apply my-10; }
+  .editorial-content figure img,
+  .editorial-content > img { @apply h-auto w-full rounded-xl; }
+  .editorial-content figcaption { @apply mt-3 text-center text-xs leading-5 text-muted-foreground; }
+  .editorial-content hr { @apply my-12 border-border; }
+  .editorial-content iframe { @apply my-8 aspect-video h-auto w-full rounded-xl; }
+  .editorial-content table { @apply my-8 w-full border-collapse text-sm; }
+  .editorial-content th,
+  .editorial-content td { @apply border border-border px-3 py-2 text-left; }
+  .editorial-content th { @apply bg-muted font-semibold text-foreground; }
+}
