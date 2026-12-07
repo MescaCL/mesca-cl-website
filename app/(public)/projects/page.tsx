@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/layout/page-header';
 import { ProjectCard } from '@/components/shared/project-card';
-import { getCategories } from '@/lib/data';
+import { getCategories, getSetting } from '@/lib/data';
 import { getProjects } from '@/lib/data/content';
 import { getPageMetadata } from '@/lib/data';
 
@@ -16,9 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProjectsPage() {
-  const meta = await getPageMetadata('projects');
-  const projects = await getProjects({ publishedOnly: true });
-  const categories = await getCategories();
+  const [meta, projects, categories, emptyHeading, emptyDescription, filterLabel] = await Promise.all([
+    getPageMetadata('projects'), getProjects({ publishedOnly: true }), getCategories(),
+    getSetting('projects_empty_heading'), getSetting('projects_empty_description'), getSetting('projects_filter_label'),
+  ]);
 
   return (
     <>
@@ -32,7 +33,7 @@ export default async function ProjectsPage() {
         {categories.length > 0 && (
           <div className="mb-10 flex flex-wrap items-center gap-2">
             <span className="mr-1 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Filter
+              {filterLabel ?? 'Filter'}
             </span>
             {categories.map((category) => (
               <span
@@ -50,10 +51,9 @@ export default async function ProjectsPage() {
 
         {projects.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-20 text-center">
-            <h2 className="font-display text-xl font-semibold">No projects published yet</h2>
+            <h2 className="font-display text-xl font-semibold">{emptyHeading ?? 'No projects published yet'}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              Work is in progress and will be published here shortly. In the meantime, feel free to reach
-              out directly.
+              {emptyDescription ?? 'Work is in progress and will be published here shortly. In the meantime, feel free to reach out directly.'}
             </p>
           </div>
         ) : (
