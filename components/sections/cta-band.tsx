@@ -39,7 +39,15 @@ export async function CtaBand({ profile }: CtaBandProps) {
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            {ctaLabel && (
+            <Link
+              href="/contact"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl"
+            >
+              {buttonLabel}
+              <ArrowRight size={16} />
+            </Link>
+            {/* CTA button is always available; the contact email is the secondary action. */}
+            {false && (
               <Link
                 href="/contact"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl"
