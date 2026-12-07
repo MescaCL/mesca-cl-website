@@ -59,6 +59,8 @@ export async function POST(request: NextRequest) {
         description: string | null; uploaded_at: string;
       };
 
+      if (!row) throw new Error('Uploaded media record could not be read back.');
+
       await auditLog(session.userId, 'media_upload', 'media_file', id, `Uploaded ${file.name}`, null);
 
       return NextResponse.json(
@@ -73,6 +75,12 @@ export async function POST(request: NextRequest) {
         },
         { status: 201 }
       );
+    } catch (error) {
+      // If the database write fails after the remote upload, remove the orphaned blob.
+      await deleteStoredFile(stored.storageKey).catch((cleanupError) => {
+        console.error('[media] orphan cleanup failed', cleanupError);
+      });
+      throw error;
     } finally {
       db.close();
     }
@@ -121,10 +129,48 @@ export async function DELETE(request: NextRequest) {
 
     if (!row) return NextResponse.json({ message: 'Media not found.' }, { status: 404 });
 
-    await deleteStoredFile(row.file_path);
+    // Never break a published page by deleting a file that content still references.
+    // Search both dedicated image fields and rich-text/JSON fields where URLs are embedded.
+    const url = row.file_url;
+    if (url) {
+      const references = [
+        ['posts', 'cover_image_url'], ['posts', 'content'], ['posts', 'gallery_urls'],
+        ['projects', 'cover_image_url'], ['projects', 'description'], ['projects', 'gallery_urls'],
+        ['profiles', 'profile_image_url'],
+        ['journey_milestones', 'image_url'], ['journey_milestones', 'description'],
+        ['now_items', 'image_url'], ['now_items', 'description'],
+        ['support_campaigns', 'cover_image_url'],
+        ['homepage_sections', 'content'], ['homepage_sections', 'config'],
+        ['site_settings', 'value'],
+      ] as const;
 
+      for (const [table, column] of references) {
+        const found = await db.prepare(
+          `SELECT 1 AS used FROM ${table} WHERE instr(COALESCE(${column}, ''), ?) > 0 LIMIT 1`
+        ).get(url);
+        if (found) {
+          return NextResponse.json(
+            { message: 'This file is still used by website content. Replace or remove it from that content before deleting it.' },
+            { status: 409 }
+          );
+        }
+      }
+    }
+
+    // Remove the library record first. If remote cleanup later fails, the result is
+    // only an unreferenced orphaned blob—not a broken public image.
     await db.prepare('DELETE FROM media_files WHERE id = ?').run(id);
     await auditLog(session.userId, 'media_delete', 'media_file', id, `Deleted ${row.file_url}`, null);
+
+    try {
+      await deleteStoredFile(row.file_path);
+    } catch (storageError) {
+      console.error('[media] remote cleanup failed after library deletion', storageError);
+      return NextResponse.json({
+        message: 'Media was removed from the library, but remote storage cleanup needs attention.',
+        cleanupPending: true,
+      });
+    }
 
     return NextResponse.json({ message: 'Media deleted.' });
   } finally {
