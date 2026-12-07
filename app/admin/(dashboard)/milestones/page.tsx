@@ -14,7 +14,7 @@ export default function AdminMilestonesPage() {
         { name: 'description', label: 'Description', type: 'textarea' },
         { name: 'milestone_date', label: 'Date', type: 'text', placeholder: 'e.g. 2024-06' },
         { name: 'category', label: 'Category', type: 'text' },
-        { name: 'image_url', label: 'Image URL', type: 'text', placeholder: 'https://' },
+        { name: 'image_url', label: 'Milestone photograph', type: 'image', help: 'Upload a new image or choose one from your media library.' },
         { name: 'link_url', label: 'Link URL', type: 'text', placeholder: 'https://' },
         { name: 'sort_order', label: 'Sort order', type: 'number' },
       ]}
