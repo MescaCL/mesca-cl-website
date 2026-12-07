@@ -43,14 +43,14 @@ test.describe('Public website', () => {
     expect(response?.status()).toBe(200);
   });
 
-  test('privacy page loads', async ({ page }) => {
+  test('unsaved privacy policy stays unpublished', async ({ page }) => {
     const response = await page.goto(`${BASE}/privacy`);
-    expect(response?.status()).toBe(200);
+    expect(response?.status()).toBe(404);
   });
 
-  test('terms page loads', async ({ page }) => {
+  test('unsaved terms stay unpublished', async ({ page }) => {
     const response = await page.goto(`${BASE}/terms`);
-    expect(response?.status()).toBe(200);
+    expect(response?.status()).toBe(404);
   });
 
   test('Books page loads', async ({ page }) => {
