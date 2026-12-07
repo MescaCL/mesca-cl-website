@@ -185,6 +185,33 @@ async function main() {
       }
     }
 
+    // The owner has requested that the configured support campaign be publicly visible.
+    // Publish it once when there is exactly one campaign record; never auto-publish among multiple campaigns.
+    const supportPublishMarker = 'migration_publish_single_support_campaign_20261207';
+    const supportPublishState = await client.execute({
+      sql: 'SELECT value FROM site_settings WHERE key = ?',
+      args: [supportPublishMarker],
+    });
+    if (supportPublishState.rows.length === 0) {
+      const configuredCampaigns = await client.execute(
+        'SELECT id, is_enabled FROM support_campaigns ORDER BY created_at DESC LIMIT 2'
+      );
+      if (configuredCampaigns.rows.length === 1) {
+        const configuredCampaign = configuredCampaigns.rows[0];
+        if (Number(configuredCampaign.is_enabled) !== 1) {
+          await client.execute({
+            sql: 'UPDATE support_campaigns SET is_enabled = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+            args: [configuredCampaign.id],
+          });
+          console.log('[db:migrate] Published the single configured support campaign for the requested public launch.');
+        }
+        await client.execute({
+          sql: 'INSERT INTO site_settings (key, value, category) VALUES (?, ?, ?)',
+          args: [supportPublishMarker, 'completed', 'system'],
+        });
+      }
+    }
+
     // Verify the CMS and admin queries that previously failed in production.
     const nav = await client.execute(
       'SELECT id, label, url, sort_order, is_visible FROM nav_items ORDER BY sort_order ASC LIMIT 1'
