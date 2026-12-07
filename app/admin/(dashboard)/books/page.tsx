@@ -16,7 +16,7 @@ export default function AdminBooksPage() {
       endpoint="/api/admin/books"
       itemLabel="Books"
       emptyMessage="No books yet. Add a book, longer work or manuscript when you're ready."
-      defaultValues={{ status: 'draft', featured: false }}
+      defaultValues={{ status: 'draft', featured: false, book_access_mode: 'free', soft_copy_enabled: false, soft_copy_price_ngn: 0, soft_copy_preview_pages: 0, hard_copy_enabled: false, hard_copy_price_ngn: 0, book_rights_confirmed: false }}
       fields={[
         { name: 'title', label: 'Book title', type: 'text', required: true },
         { name: 'slug', label: 'URL slug', type: 'text', required: true, help: 'Lowercase letters, numbers and hyphens.' },
@@ -29,6 +29,13 @@ export default function AdminBooksPage() {
         { name: 'reading_time', label: 'Reading time (minutes)', type: 'number' },
         { name: 'cover_image_url', label: 'Book cover', type: 'image', help: 'Choose or upload the cover through the media library.' },
         { name: 'gallery_urls', label: 'Additional media', type: 'textarea', help: 'Optional JSON array of image/video URLs.' },
+        { name: 'book_access_mode', label: 'Digital access model', type: 'select', options: [{ value: 'free', label: 'Free download' }, { value: 'paid', label: 'Paid full copy' }, { value: 'preview', label: 'Preview then paid full copy' }] },
+        { name: 'soft_copy_enabled', label: 'Offer digital copy', type: 'checkbox' },
+        { name: 'soft_copy_price_ngn', label: 'Digital copy price (NGN)', type: 'number', help: 'Enter the source price in naira. Currency conversion is handled at checkout.' },
+        { name: 'soft_copy_preview_pages', label: 'Free preview pages', type: 'number', help: 'The number of pages available before the paid section.' },
+        { name: 'hard_copy_enabled', label: 'Accept hard-copy requests', type: 'checkbox' },
+        { name: 'hard_copy_price_ngn', label: 'Hard-copy base price (NGN)', type: 'number', help: 'Delivery charges can be calculated separately based on destination.' },
+        { name: 'book_rights_confirmed', label: 'I own or have distribution permission for this book', type: 'checkbox', help: 'Required before enabling paid or downloadable copies.' },
         { name: 'seo_title', label: 'SEO title', type: 'text' },
         { name: 'seo_description', label: 'SEO description', type: 'textarea' },
         { name: 'featured', label: 'Featured', type: 'checkbox' },
