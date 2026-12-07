@@ -30,6 +30,13 @@ const bookPayloadSchema = z.object({
   soft_copy_gate_heading: z.string().max(160).optional().or(z.literal('')),
   soft_copy_gate_message: z.string().max(2000).optional().or(z.literal('')),
   soft_copy_gate_button: z.string().max(80).optional().or(z.literal('')),
+}).superRefine((data, ctx) => {
+  if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !data.book_rights_confirmed) {
+    ctx.addIssue({ code: 'custom', path: ['book_rights_confirmed'], message: 'Confirm that you own or have permission to distribute this book before enabling paid access.' });
+  }
+  if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !(Number(data.soft_copy_price_ngn) > 0)) {
+    ctx.addIssue({ code: 'custom', path: ['soft_copy_price_ngn'], message: 'Enter a digital book price greater than zero.' });
+  }
 });
 
 const routes = createCrudRoutes({
