@@ -12,7 +12,7 @@ async function main() {
       args: ['mescacl@gmail.com'],
     });
     await client.execute({
-      sql: "INSERT INTO site_settings (key, value) VALUES ('contact_email', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, category = excluded.category, updated_at = CURRENT_TIMESTAMP",
+      sql: "INSERT INTO site_settings (key, value) VALUES ('contact_email', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP",
       args: ['mescacl@gmail.com'],
     });
 
