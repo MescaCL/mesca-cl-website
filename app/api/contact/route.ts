@@ -88,8 +88,9 @@ export async function POST(request: NextRequest) {
 
   if (isEmailDeliveryConfigured()) {
     try {
+      const contactEmail = (await getSetting('public_contact_email'))?.trim() || PUBLIC_CONTACT_EMAIL;
       await sendTransactionalEmail({
-        to: PUBLIC_CONTACT_EMAIL,
+        to: contactEmail,
         replyTo: parsed.data.email,
         subject: `New website enquiry: ${parsed.data.subject || parsed.data.category || 'Contact message'}`,
         html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>New Mesca CL website enquiry</h2><p><strong>Name:</strong> ${escapeEmailHtml(parsed.data.name)}</p><p><strong>Email:</strong> ${escapeEmailHtml(parsed.data.email)}</p><p><strong>Subject:</strong> ${escapeEmailHtml(parsed.data.subject || parsed.data.category || 'General enquiry')}</p><p>${escapeEmailHtml(parsed.data.message).replace(/\n/g, '<br>')}</p><p><a href="${(process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin).replace(/\/$/, '')}/admin/messages">Open admin inbox</a></p></div>`,
