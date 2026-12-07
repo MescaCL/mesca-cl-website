@@ -19,7 +19,7 @@ const bookPayloadSchema = z.object({
   cover_image_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   gallery_urls: z.string().optional().or(z.literal('')),
   seo_title: z.string().optional().or(z.literal('')),
-  seo_description: z.string().optional().or(z.literal('')),
+  seo_description: z.string().optional().or(z.literal('')),\n  book_access_mode: z.enum(['free', 'paid', 'preview']).optional(),\n  soft_copy_enabled: z.boolean().optional(),\n  soft_copy_price_ngn: z.number().nonnegative().optional(),\n  soft_copy_preview_pages: z.number().int().nonnegative().optional(),\n  hard_copy_enabled: z.boolean().optional(),\n  hard_copy_price_ngn: z.number().nonnegative().optional(),\n  book_rights_confirmed: z.boolean().optional(),
 });
 
 const routes = createCrudRoutes({
@@ -31,7 +31,7 @@ const routes = createCrudRoutes({
   resourceType: 'book',
   transform: (data) => {
     const payload: Record<string, unknown> = { ...data, post_type: 'book' };
-    if ('featured' in payload) payload.featured = payload.featured ? 1 : 0;
+    if ('featured' in payload) payload.featured = payload.featured ? 1 : 0;\n    for (const key of ['soft_copy_enabled', 'hard_copy_enabled', 'book_rights_confirmed']) {\n      if (key in payload) payload[key] = payload[key] ? 1 : 0;\n    }
     return payload;
   },
 });
