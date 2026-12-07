@@ -3,6 +3,7 @@ import { contactSchema } from '@/lib/validations';
 import { createContactSubmission, countRecentSubmissions } from '@/lib/data/content';
 import { requireCsrf } from '@/lib/api-guard';
 import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
+import { getSetting } from '@/lib/data';
 import { escapeEmailHtml, isEmailDeliveryConfigured, sendTransactionalEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
