@@ -23,7 +23,7 @@
     "media:migrate:r2": "node scripts/migrate-uploads-to-r2.js",
     "admin:setup": "node scripts/setup-admin.js",
     "prebuild": "node scripts/migrate-production-schema.js && node scripts/prepare-preview-db.js && node scripts/verify-blob-storage.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test tests/e2e-browser.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1156.0",
