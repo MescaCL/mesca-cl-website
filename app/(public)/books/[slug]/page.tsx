@@ -1,49 +1,63 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Calendar, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Calendar, Clock, BookOpen } from 'lucide-react';
 import { format } from 'date-fns';
 import { ContentRenderer } from '@/components/public/content-renderer';
 import { Gallery, parseGalleryUrls } from '@/components/public/gallery';
-import { getPostBySlug } from '@/lib/data/content';
+import { getPostBySlug, getPosts } from '@/lib/data/content';
 
 export const dynamic = 'force-dynamic';
-
 interface PageProps { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book') return { title: 'Book not found' };
-  return {
-    title: book.seo_title ?? book.title,
-    description: book.seo_description ?? book.excerpt ?? undefined,
-    openGraph: { title: book.seo_title ?? book.title, description: book.seo_description ?? book.excerpt ?? undefined, images: book.cover_image_url ? [book.cover_image_url] : undefined },
-  };
+  return { title: book.seo_title ?? book.title, description: book.seo_description ?? book.excerpt ?? undefined, openGraph: { title: book.seo_title ?? book.title, description: book.seo_description ?? book.excerpt ?? undefined, images: book.cover_image_url ? [book.cover_image_url] : undefined } };
 }
 
 export default async function BookDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book') notFound();
+  const related = (await getPosts({ publishedOnly: true, postType: 'book' })).filter((item) => item.id !== book.id).slice(0, 3);
 
   return (
-    <article className="container max-w-4xl py-12 md:py-16">
-      <Link href="/books" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
-        <ArrowLeft size={15} /> All books
-      </Link>
-      <header className="mt-8">
-        {book.category && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{book.category}</p>}
-        <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl">{book.title}</h1>
-        {book.excerpt && <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">{book.excerpt}</p>}
-        <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-          {book.published_at && <span className="inline-flex items-center gap-1.5"><Calendar size={13} /><time dateTime={book.published_at}>{format(new Date(book.published_at), 'd MMMM yyyy')}</time></span>}
-          {book.reading_time && <span className="inline-flex items-center gap-1.5"><Clock size={13} />{book.reading_time} min</span>}
-        </div>
-        {book.cover_image_url && <div className="mt-10 max-w-2xl overflow-hidden rounded-2xl border border-border shadow-sm"><img src={book.cover_image_url} alt={book.title} className="h-auto w-full object-cover" /></div>}
-      </header>
-      {book.gallery_urls && <div className="mt-10"><Gallery items={parseGalleryUrls(book.gallery_urls)} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" /></div>}
-      <ContentRenderer content={book.content} className="prose prose-neutral dark:prose-invert mt-12 max-w-none border-t border-border/70 pt-10 text-[15px] leading-[1.75] [&_img]:rounded-xl [&_a]:text-primary" />
-    </article>
+    <>
+      <article className="container max-w-6xl py-10 md:py-16">
+        <Link href="/books" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary"><ArrowLeft size={14}/>Back to the bookshelf</Link>
+        <header className="mt-9 grid items-center gap-10 md:grid-cols-[0.72fr_1.28fr] md:gap-16">
+          <div className="mx-auto w-full max-w-[390px]">
+            <div className="relative overflow-hidden rounded-r-xl rounded-l-md bg-muted shadow-[18px_24px_42px_-18px_rgba(0,0,0,0.5)]">
+              <div className="aspect-[3/4]">
+                {book.cover_image_url ? <img src={book.cover_image_url} alt={book.title} className="h-full w-full object-cover"/> : <div className="flex h-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-muted to-muted/50 p-8 text-center"><BookOpen className="h-16 w-16 text-muted-foreground/40"/><span className="font-display text-2xl font-semibold">{book.title}</span></div>}
+              </div>
+              <span className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/25 to-transparent"/>
+            </div>
+          </div>
+          <div className="py-2">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">{book.category ?? 'From the bookshelf'}</p>
+            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">{book.title}</h1>
+            {book.excerpt && <p className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">{book.excerpt}</p>}
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-muted-foreground">
+              {book.published_at && <span className="inline-flex items-center gap-2"><Calendar size={14}/><time dateTime={book.published_at}>{format(new Date(book.published_at), 'd MMMM yyyy')}</time></span>}
+              {book.reading_time && <span className="inline-flex items-center gap-2"><Clock size={14}/>{book.reading_time} min</span>}
+            </div>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a href="#book-preview" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground transition-transform hover:-translate-y-0.5">Read the preview<ArrowUpRight size={15}/></a>
+              <Link href="/contact?category=book" className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-6 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">Request a copy</Link>
+            </div>
+          </div>
+        </header>
+
+        {book.gallery_urls && <div className="mt-16 border-t border-border/70 pt-10"><p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Inside the book</p><Gallery items={parseGalleryUrls(book.gallery_urls)} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"/></div>}
+        <section id="book-preview" className="mx-auto mt-16 max-w-3xl border-t border-border/70 pt-10 md:mt-24">
+          <p className="mb-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">A closer look</p>
+          <ContentRenderer content={book.content} className="editorial-content"/>
+        </section>
+      </article>
+      {related.length > 0 && <section className="border-t border-border/70 bg-muted/25"><div className="container py-16 md:py-20"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Continue exploring</p><h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">More from the bookshelf</h2><div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((item)=><Link key={item.id} href={`/books/${item.slug}`} className="group flex gap-4 rounded-xl border border-border/80 bg-card p-4 transition-all hover:-translate-y-1 hover:shadow-lg">{item.cover_image_url ? <img src={item.cover_image_url} alt={item.title} className="h-32 w-24 rounded-md object-cover"/> : <div className="grid h-32 w-24 place-items-center rounded-md bg-muted"><BookOpen/></div>}<div className="min-w-0 py-2"><h3 className="font-display text-lg font-semibold leading-snug group-hover:text-primary">{item.title}</h3>{item.excerpt && <p className="mt-2 line-clamp-3 text-xs leading-6 text-muted-foreground">{item.excerpt}</p>}</div></Link>)}</div></div></section>}
+    </>
   );
 }
