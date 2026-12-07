@@ -73,6 +73,21 @@ const PUBLIC_COPY_FIELDS: Array<{ key: string; label: string; multiline?: boolea
   { key: 'homepage_stats_posts_label', label: 'Homepage posts statistic label' },
   { key: 'homepage_stats_milestones_label', label: 'Homepage milestones statistic label' },
   { key: 'homepage_stats_years_label', label: 'Homepage years statistic label' },
+  { key: 'projects_filter_label', label: 'Projects filter label' },
+  { key: 'projects_empty_heading', label: 'Projects empty-state heading' },
+  { key: 'projects_empty_description', label: 'Projects empty-state description', multiline: true },
+  { key: 'blog_empty_heading', label: 'Articles empty-state heading' },
+  { key: 'blog_empty_description', label: 'Articles empty-state description', multiline: true },
+  { key: 'blog_read_article_label', label: 'Read article link label' },
+  { key: 'books_empty_heading', label: 'Books empty-state heading' },
+  { key: 'books_empty_description', label: 'Books empty-state description', multiline: true },
+  { key: 'books_explore_book_label', label: 'Explore book link label' },
+  { key: 'journey_empty_heading', label: 'Journey empty-state heading' },
+  { key: 'journey_empty_description', label: 'Journey empty-state description', multiline: true },
+  { key: 'journey_chapter_heading', label: 'Journey current-chapter heading' },
+  { key: 'journey_chapter_description', label: 'Journey current-chapter description', multiline: true },
+  { key: 'support_empty_heading', label: 'Support empty-state heading' },
+  { key: 'support_empty_description', label: 'Support empty-state description', multiline: true },
 ];
 
 const HOMEPAGE_SECTION_LABELS: { key: HomepageSectionKey; label: string }[] = [
