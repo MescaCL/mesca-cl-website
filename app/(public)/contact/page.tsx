@@ -31,6 +31,7 @@ export default async function ContactPage() {
     whatsappLabel,
     locationLabel,
     responseTimeLabel,
+    savedContactEmail,
   ] = await Promise.all([
     getProfile(),
     getSocialLinks(true),
