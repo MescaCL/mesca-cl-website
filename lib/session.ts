@@ -33,4 +33,35 @@ export function formatSessionDuration(seconds: number = SESSION_MAX_AGE): string
     parts.push(`${remainingSeconds} second${remainingSeconds === 1 ? '' : 's'}`);
   }
 
-  return parts.length > 0 ? parts.join(' ') : '0 sec¶»§q«^
+  return parts.length > 0 ? parts.join(' ') : '0 seconds';
+}
+
+export function isCookieSecure(): boolean {
+  const override = process.env.COOKIE_SECURE;
+  if (override !== undefined) {
+    return override.toLowerCase() === 'true' || override === '1';
+  }
+  return process.env.NODE_ENV === 'production';
+}
+
+export function sessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
+  return {
+    name: SESSION_COOKIE_NAME,
+    httpOnly: true,
+    path: '/',
+    maxAge,
+    sameSite: 'lax' as const,
+    secure: isCookieSecure(),
+  };
+}
+
+export async function getSession(): Promise<JWTPayload | null> {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (!token) return null;
+    return verifyToken(token);
+  } catch {
+    return null;
+  }
+}
