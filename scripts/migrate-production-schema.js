@@ -212,6 +212,35 @@ async function main() {
       }
     }
 
+    // The owner has explicitly requested the single configured support campaign be public.
+    // Use a fresh one-time marker and publish only when exactly one campaign exists and none is enabled.
+    const supportPublishMarkerV2 = 'migration_publish_single_support_campaign_20261207_v2';
+    const supportPublishStateV2 = await client.execute({
+      sql: 'SELECT value FROM site_settings WHERE key = ?',
+      args: [supportPublishMarkerV2],
+    });
+    if (supportPublishStateV2.rows.length === 0) {
+      const configuredCampaignsV2 = await client.execute(
+        'SELECT id, is_enabled FROM support_campaigns ORDER BY created_at DESC LIMIT 2'
+      );
+      if (configuredCampaignsV2.rows.length === 1) {
+        const configuredCampaignV2 = configuredCampaignsV2.rows[0];
+        if (Number(configuredCampaignV2.is_enabled) !== 1) {
+          await client.execute({
+            sql: 'UPDATE support_campaigns SET is_enabled = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+            args: [configuredCampaignV2.id],
+          });
+          console.log('[db:migrate] Enabled the only configured support campaign for the requested public launch.');
+        }
+        await client.execute({
+          sql: 'INSERT INTO site_settings (key, value, category) VALUES (?, ?, ?)',
+          args: [supportPublishMarkerV2, 'completed', 'system'],
+        });
+      }
+    }
+    const enabledSupportCampaigns = await client.execute('SELECT COUNT(*) AS count FROM support_campaigns WHERE is_enabled = 1');
+    console.log('[db:migrate] Public support campaign status:', { enabledCampaignCount: Number(enabledSupportCampaigns.rows[0]?.count ?? 0) });
+
     // Verify the CMS and admin queries that previously failed in production.
     const nav = await client.execute(
       'SELECT id, label, url, sort_order, is_visible FROM nav_items ORDER BY sort_order ASC LIMIT 1'
