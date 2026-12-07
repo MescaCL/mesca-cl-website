@@ -25,4 +25,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     }});
   } catch (error) {
     console.error('[admin:support-contributions] receipt read failed', error);
-    return NextResponse.json({ message: 'Could not load receipt.' }, { status: 50¶»§q«^
+    return NextResponse.json({ message: 'Could not load receipt.' }, { status: 500 });
+  } finally { db.close(); }
+}

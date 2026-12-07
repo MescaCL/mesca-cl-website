@@ -48,4 +48,44 @@ export async function POST(request: NextRequest) {
 
   const { email, password } = parsed.data;
 
-  try ¶»§q«^
+  try {
+    const user = await authenticateUser(email, password);
+
+    if (!user) {
+      await recordLoginFailure(ipKey);
+      await auditLog(null, 'login_failed', 'user', null, email, null);
+      return NextResponse.json(
+        { message: 'Incorrect email or password.' },
+        { status: 401 }
+      );
+    }
+
+    const token = await generateToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+      tokenVersion: user.tokenVersion,
+    });
+
+    await auditLog(user.id, 'login_success', 'user', user.id, null, null);
+    await clearLoginAttempts(ipKey);
+
+    const response = NextResponse.json({
+      message: 'Signed in successfully.',
+      user: { id: user.id, email: user.email, role: user.role },
+    });
+
+    response.cookies.set({
+      ...sessionCookieOptions(),
+      value: token,
+    });
+
+    return response;
+  } catch (error) {
+    console.error('[auth] login failed', error);
+    return NextResponse.json(
+      { message: 'Sign-in is temporarily unavailable. Please try again.' },
+      { status: 500 }
+    );
+  }
+}

@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function BookDetailPage({ params }: PageProps) {
-  const book = await getPostBySlug(params.slug);
+  const { slug } = await params;
+  const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book') notFound();
 
   return (

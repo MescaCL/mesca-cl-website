@@ -21,9 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   };
 }
 
-export default async function CategoryPage({ params }: { params: { category: string } }) {
+export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
+  const { category: categorySlug } = await params;
   const categories = await getCategories();
-  const category = categories.find((c) => c.slug === params.category);
+  const category = categories.find((c) => c.slug === categorySlug);
   if (!category) notFound();
 
   const posts = (await getPosts({ publishedOnly: true, category: category.name })).filter((post) => post.post_type !== 'book');
