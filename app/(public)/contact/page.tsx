@@ -45,8 +45,9 @@ export default async function ContactPage() {
     getSetting('contact_whatsapp_label'),
     getSetting('contact_location_label'),
     getSetting('contact_response_time_label'),
+    getSetting('public_contact_email'),
   ]);
-  const contactEmail = PUBLIC_CONTACT_EMAIL;
+  const contactEmail = savedContactEmail?.trim() || PUBLIC_CONTACT_EMAIL;
 
   const whatsappNumber = (profile?.whatsapp_number ?? '').replace(/[^\d]/g, '');
 
