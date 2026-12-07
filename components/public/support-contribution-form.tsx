@@ -110,15 +110,16 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
             <input name="name" maxLength={160} autoComplete="name" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Your name" />
           </label>
           <label className="block text-xs font-medium">Email address <span className="font-normal text-muted-foreground">(optional)</span>
-            <input name="email" type="email" maxLength={200} autoComplete="email" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="If you&apos;d like a thank-you email" />
+            <input name="email" type="email" maxLength={200} autoComplete="email" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Your email address" />
+            <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">We would really love to thank you personally. Your email will only be used for a private thank-you and important updates about your support.</span>
           </label>
         </div>
         <label className="flex items-start gap-2 text-sm leading-relaxed">
           <input name="anonymous" type="checkbox" value="yes" className="mt-1 h-4 w-4 rounded border-input" />
-          <span><strong className="font-medium">Keep my support anonymous</strong><span className="block text-xs text-muted-foreground">Your name will not be requested or displayed in the support record.</span></span>
+          <span><strong className="font-medium">Keep my support anonymous</strong><span className="block text-xs text-muted-foreground">Your name will not be shown publicly. You can still leave your email if you would like a private thank-you.</span></span>
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs font-medium">Amount sent ({currency})
+          <label className="block text-xs font-medium">Amount transferred ({currency})
             <input name="amount" type="number" min="0.01" step="0.01" required className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Amount transferred" />
           </label>
           <label className="block text-xs font-medium">Bank transaction reference <span className="font-normal text-muted-foreground">(optional)</span>
