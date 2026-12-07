@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Milestone, MapPin } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { getMilestones, getNowItems } from '@/lib/data/content';
-import { getPageMetadata } from '@/lib/data';
+import { getPageMetadata, getSetting } from '@/lib/data';
 import { ContentRenderer } from '@/components/public/content-renderer';
 
 export const dynamic = 'force-dynamic';
@@ -16,9 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function JourneyPage() {
-  const meta = await getPageMetadata('journey');
-  const milestones = await getMilestones();
-  const nowItems = await getNowItems();
+  const [meta, milestones, nowItems, emptyHeading, emptyDescription, chapterHeading, chapterDescription] = await Promise.all([
+    getPageMetadata('journey'), getMilestones(), getNowItems(),
+    getSetting('journey_empty_heading'), getSetting('journey_empty_description'),
+    getSetting('journey_chapter_heading'), getSetting('journey_chapter_description'),
+  ]);
 
   return (
     <>
@@ -32,9 +34,9 @@ export default async function JourneyPage() {
         {milestones.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-20 text-center">
             <MapPin className="mx-auto h-10 w-10 text-muted-foreground/50" />
-            <h2 className="mt-4 font-display text-xl font-semibold">The timeline is being mapped</h2>
+            <h2 className="mt-4 font-display text-xl font-semibold">{emptyHeading ?? 'The timeline is being mapped'}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              Milestones will appear here as the journey progresses.
+              {emptyDescription ?? 'Milestones will appear here as the journey progresses.'}
             </p>
           </div>
         ) : (
@@ -86,9 +88,9 @@ export default async function JourneyPage() {
       {nowItems.length > 0 && (
         <section className="border-t border-border/70 bg-muted/25">
           <div className="container py-16 md:py-20">
-            <h2 className="font-display text-2xl font-bold tracking-tight">Chapter in progress</h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight">{chapterHeading ?? 'Chapter in progress'}</h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              The next part of the story is being written right now.
+              {chapterDescription ?? 'The next part of the story is being written right now.'}
             </p>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
               {nowItems.map((item) => (

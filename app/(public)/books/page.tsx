@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookOpen } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { getPageMetadata } from '@/lib/data';
+import { getPageMetadata, getSetting } from '@/lib/data';
 import { getPosts } from '@/lib/data/content';
 
 export const dynamic = 'force-dynamic';
@@ -13,9 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BooksPage() {
-  const [meta, allPosts] = await Promise.all([
-    getPageMetadata('books'),
-    getPosts({ publishedOnly: true, postType: 'book' }),
+  const [meta, allPosts, emptyHeading, emptyDescription, exploreBookLabel] = await Promise.all([
+    getPageMetadata('books'), getPosts({ publishedOnly: true, postType: 'book' }),
+    getSetting('books_empty_heading'), getSetting('books_empty_description'), getSetting('books_explore_book_label'),
   ]);
 
   return (
@@ -25,9 +25,9 @@ export default async function BooksPage() {
         {allPosts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-20 text-center">
             <BookOpen className="mx-auto h-10 w-10 text-muted-foreground/50" />
-            <h2 className="mt-4 font-display text-xl font-semibold">The bookshelf is taking shape</h2>
+            <h2 className="mt-4 font-display text-xl font-semibold">{emptyHeading ?? 'The bookshelf is taking shape'}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              Books and longer works will appear here when they are ready to share.
+              {emptyDescription ?? 'Books and longer works will appear here when they are ready to share.'}
             </p>
           </div>
         ) : (
@@ -48,7 +48,7 @@ export default async function BooksPage() {
                     {book.category && <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{book.category}</p>}
                     <h2 className="mt-2 font-display text-xl font-semibold tracking-tight group-hover:text-primary">{book.title}</h2>
                     {book.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{book.excerpt}</p>}
-                    <span className="mt-5 inline-flex text-sm font-semibold text-primary">Explore book <span aria-hidden="true" className="ml-1">→</span></span>
+                    <span className="mt-5 inline-flex text-sm font-semibold text-primary">{exploreBookLabel ?? 'Explore book'} <span aria-hidden="true" className="ml-1">→</span></span>
                   </div>
                 </Link>
               </article>
