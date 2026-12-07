@@ -19,6 +19,7 @@ export default async function AboutPage() {
     storyHeading,
     detailsHeading,
     socialHeading,
+    savedContactEmail,
   ] = await Promise.all([
     getSocialLinks(true),
     getSetting('about_story_heading'),
