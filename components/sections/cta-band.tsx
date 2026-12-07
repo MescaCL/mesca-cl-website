@@ -7,7 +7,9 @@ export async function CtaBand() {
   const [ctaBand, ctaLabel, savedContactEmail] = await Promise.all([
     getCtaBandConfig(),
     getSetting('cta_band_button_label'),
+    getSetting('public_contact_email'),
   ]);
+  const contactEmail = savedContactEmail?.trim() || PUBLIC_CONTACT_EMAIL;
   const buttonLabel = ctaLabel?.trim() || "Let's talk";
 
   return (
