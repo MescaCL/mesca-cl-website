@@ -103,6 +103,8 @@ async function main() {
     await client.execute("UPDATE nav_items SET label = 'Support', is_visible = 1, updated_at = CURRENT_TIMESTAMP WHERE url = '/support'");
     await client.execute("UPDATE social_links SET url = 'mailto:mescacl@gmail.com', updated_at = CURRENT_TIMESTAMP WHERE lower(platform) = 'email' OR lower(url) LIKE 'mailto:%'");
     const cmsDefaults = [
+      ['site_name', 'Mesca CL'],
+      ['public_url', 'https://mesca-cl-website.vercel.app'],
       ['support_eyebrow', 'SUPPORT THE WORK'],
       ['support_title', 'Support the journey.'],
       ['support_description', 'If you believe in what I am building, you can support the work and help make the next chapter possible.'],
