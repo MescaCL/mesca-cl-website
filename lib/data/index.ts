@@ -718,9 +718,13 @@ export async function getCtaBandConfig(): Promise<CtaBandConfig> {
       .prepare("SELECT value FROM site_settings WHERE key = 'cta_band_description'")
       .get() as { value: string | null } | undefined;
 
+    const legacyHeading = 'Have an idea OR something to tell Me??';
+    const legacyDescription = "I'm always up for collaborating on meaningful products, mentoring early builders, or simply talking about what it takes to ship.";
     return {
-      heading: heading?.value ?? '',
-      description: description?.value ?? '',
+      heading: !heading?.value || heading.value === legacyHeading ? 'Have an idea worth building?' : heading.value,
+      description: !description?.value || description.value === legacyDescription
+        ? 'Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.'
+        : description.value,
     };
   } finally {
     conn.close();
