@@ -19,7 +19,17 @@ const bookPayloadSchema = z.object({
   cover_image_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   gallery_urls: z.string().optional().or(z.literal('')),
   seo_title: z.string().optional().or(z.literal('')),
-  seo_description: z.string().optional().or(z.literal('')),\n  book_access_mode: z.enum(['free', 'paid', 'preview']).optional(),\n  soft_copy_enabled: z.boolean().optional(),\n  soft_copy_price_ngn: z.number().nonnegative().optional(),\n  soft_copy_preview_pages: z.number().int().nonnegative().optional(),\n  hard_copy_enabled: z.boolean().optional(),\n  hard_copy_price_ngn: z.number().nonnegative().optional(),\n  book_rights_confirmed: z.boolean().optional(),
+  seo_description: z.string().optional().or(z.literal('')),
+  book_access_mode: z.enum(['free', 'paid', 'preview']).optional(),
+  soft_copy_enabled: z.boolean().optional(),
+  soft_copy_price_ngn: z.number().nonnegative().optional(),
+  soft_copy_preview_pages: z.number().int().nonnegative().optional(),
+  hard_copy_enabled: z.boolean().optional(),
+  hard_copy_price_ngn: z.number().nonnegative().optional(),
+  book_rights_confirmed: z.boolean().optional(),
+  soft_copy_gate_heading: z.string().max(160).optional().or(z.literal('')),
+  soft_copy_gate_message: z.string().max(2000).optional().or(z.literal('')),
+  soft_copy_gate_button: z.string().max(80).optional().or(z.literal('')),
 });
 
 const routes = createCrudRoutes({
@@ -31,7 +41,10 @@ const routes = createCrudRoutes({
   resourceType: 'book',
   transform: (data) => {
     const payload: Record<string, unknown> = { ...data, post_type: 'book' };
-    if ('featured' in payload) payload.featured = payload.featured ? 1 : 0;\n    for (const key of ['soft_copy_enabled', 'hard_copy_enabled', 'book_rights_confirmed']) {\n      if (key in payload) payload[key] = payload[key] ? 1 : 0;\n    }
+    if ('featured' in payload) payload.featured = payload.featured ? 1 : 0;
+    for (const key of ['soft_copy_enabled', 'hard_copy_enabled', 'book_rights_confirmed']) {
+      if (key in payload) payload[key] = payload[key] ? 1 : 0;
+    }
     return payload;
   },
 });
