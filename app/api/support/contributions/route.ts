@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
   if (!campaignId || (!anonymous && submittedName.length > 160)) return NextResponse.json({ message: 'Please check your details and try again.' }, { status: 422 });
   if (supporterEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supporterEmail)) return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 422 });
   if (!['NGN','USD','GBP','EUR'].includes(currency)) return NextResponse.json({ message: 'Choose an available currency.' }, { status: 422 });
-  if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(amountRaw) || !Number.isFinite(amount) || amount <= 0) return NextResponse.json({ message: 'Enter a valid amount sent (up to two decimal places).' }, { status: 422 });
+  if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(amountRaw) || !Number.isFinite(amount) || amount <= 0) return NextResponse.json({ message: 'Enter a valid amount transferred (up to two decimal places).' }, { status: 422 });
   if (submittedReference && (submittedReference.length < 4 || submittedReference.length > 160)) return NextResponse.json({ message: 'If you enter a bank reference, it must be at least 4 characters.' }, { status: 422 });
   // The existing schema requires a unique reference. Use a private internal marker
   // when a supporter has no bank reference, so the public field can remain optional.
@@ -100,8 +100,8 @@ export async function POST(request: NextRequest) {
             to: supporterEmail,
             replyTo: PUBLIC_CONTACT_EMAIL,
             subject: 'Thank you for supporting my journey',
-            html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.7;color:#222"><h2>Thank you for being part of this journey.</h2><p>I'm genuinely grateful that you chose to support my work and the things I'm building. Every contribution means a lot, and I don't take your generosity for granted.</p><p>I've received your payment details and will check the receiving account. I'll send you another note once your transfer has been verified.</p><p>With appreciation,<br/><strong>Mesca CL</strong></p></div>`,
-            text: 'Thank you for being part of this journey. I am genuinely grateful that you chose to support my work and the things I am building. Every contribution means a lot, and I do not take your generosity for granted. I have received your payment details and will check the receiving account. I will send you another note once your transfer has been verified. With appreciation, Mesca CL.',
+            html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.7;color:#222"><h2>Thank you for being part of this journey.</h2><p>We would really love to thank you personally for your kindness and for supporting my journey. Your generosity means a lot, and I do not take it for granted.</p><p>Your payment details have been received. I will check the receiving account and send you another note once your transfer has been verified.</p><p>With genuine appreciation,<br/><strong>Mesca CL</strong></p></div>`,
+            text: 'Thank you for being part of this journey. We would really love to thank you personally for your kindness and for supporting my journey. Your generosity means a lot, and I do not take it for granted. Your payment details have been received. I will check the receiving account and send you another note once your transfer has been verified. With genuine appreciation, Mesca CL.',
           });
         } catch (error) { console.error('[support:contributions] supporter thank-you email failed', error); }
       }
