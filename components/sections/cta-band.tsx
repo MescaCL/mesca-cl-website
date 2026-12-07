@@ -4,7 +4,7 @@ import { getCtaBandConfig, getSetting } from '@/lib/data';
 import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
 
 export async function CtaBand() {
-  const [ctaBand, ctaLabel] = await Promise.all([
+  const [ctaBand, ctaLabel, savedContactEmail] = await Promise.all([
     getCtaBandConfig(),
     getSetting('cta_band_button_label'),
   ]);
