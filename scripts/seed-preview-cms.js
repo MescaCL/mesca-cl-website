@@ -17,6 +17,8 @@ async function main() {
     });
 
     const defaults = [
+      ['site_name', 'Mesca CL'],
+      ['public_url', process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'https://mesca-cl-website.vercel.app'],
       ['cta_band_heading', 'Have an idea worth building?'],
       ['cta_band_description', 'Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.'],
       ['cta_band_button_label', "Let's talk"],
