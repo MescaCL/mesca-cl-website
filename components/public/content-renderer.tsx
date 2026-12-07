@@ -48,7 +48,7 @@ export function ContentRenderer({ content, className }: ContentRendererProps) {
   return (
     <div
       ref={containerRef}
-      className={className ?? 'prose-invert max-w-none text-[15px] leading-[1.75] text-foreground/90'}
+      className={`${className ?? ''} editorial-content`.trim()}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
