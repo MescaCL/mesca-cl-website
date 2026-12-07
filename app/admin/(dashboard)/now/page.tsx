@@ -15,7 +15,7 @@ export default function AdminNowPage() {
         { name: 'category', label: 'Category', type: 'text' },
         { name: 'status', label: 'Status', type: 'text', placeholder: 'e.g. in_progress' },
         { name: 'next_milestone', label: 'Next milestone', type: 'text' },
-        { name: 'image_url', label: 'Image URL', type: 'text', placeholder: 'https://' },
+        { name: 'image_url', label: 'Image', type: 'image', help: 'Upload or choose an image for this item.' },
         { name: 'link_url', label: 'Link URL', type: 'text', placeholder: 'https://' },
         { name: 'sort_order', label: 'Sort order', type: 'number' },
         { name: 'is_visible', label: 'Visible', type: 'checkbox' },
