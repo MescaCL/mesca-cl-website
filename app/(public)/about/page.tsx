@@ -25,8 +25,9 @@ export default async function AboutPage() {
     getSetting('about_story_heading'),
     getSetting('about_details_heading'),
     getSetting('about_social_heading'),
+    getSetting('public_contact_email'),
   ]);
-  const contactEmail = PUBLIC_CONTACT_EMAIL;
+  const contactEmail = savedContactEmail?.trim() || PUBLIC_CONTACT_EMAIL;
   const hasDetails = Boolean(profile?.location || contactEmail || profile?.phone_number);
 
   const fullBio = (profile?.full_bio ?? profile?.short_bio ?? '').split('\n').filter(Boolean);
