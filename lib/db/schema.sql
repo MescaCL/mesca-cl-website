@@ -116,9 +116,53 @@ CREATE TABLE IF NOT EXISTS posts (
   seo_description TEXT,
   related_project_id TEXT,
   related_post_ids TEXT,
+  -- Book commerce settings. Prices are always stored in NGN; display currency is converted at checkout.
+  book_access_mode TEXT DEFAULT 'free',
+  soft_copy_enabled INTEGER DEFAULT 0,
+  soft_copy_price_ngn REAL DEFAULT 0,
+  soft_copy_pdf_url TEXT,
+  soft_copy_preview_pages INTEGER DEFAULT 0,
+  hard_copy_enabled INTEGER DEFAULT 0,
+  hard_copy_price_ngn REAL DEFAULT 0,
+  book_rights_confirmed INTEGER DEFAULT 0,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS book_orders (
+  id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+  reference TEXT NOT NULL UNIQUE,
+  book_id TEXT NOT NULL,
+  book_title TEXT NOT NULL,
+  order_type TEXT NOT NULL CHECK (order_type IN ('digital', 'physical')),
+  customer_name TEXT NOT NULL,
+  customer_email TEXT NOT NULL,
+  customer_phone TEXT,
+  customer_whatsapp TEXT,
+  customer_country TEXT,
+  delivery_address TEXT,
+  quantity INTEGER DEFAULT 1,
+  currency TEXT NOT NULL DEFAULT 'NGN',
+  amount_minor INTEGER NOT NULL,
+  base_amount_ngn REAL NOT NULL,
+  exchange_rate REAL DEFAULT 1,
+  payment_method TEXT,
+  payment_reference TEXT,
+  receipt_url TEXT,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'under_review', 'paid', 'rejected', 'fulfilled', 'cancelled')),
+  admin_note TEXT,
+  confirmed_at DATETIME,
+  fulfilled_at DATETIME,
+  download_token_hash TEXT,
+  download_token_expires_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (book_id) REFERENCES posts(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_orders_status ON book_orders(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_book_orders_customer ON book_orders(customer_email, created_at);
+CREATE INDEX IF NOT EXISTS idx_book_orders_book ON book_orders(book_id, created_at);
 
 CREATE TABLE IF NOT EXISTS journey_milestones (
   id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
@@ -331,6 +375,7 @@ CREATE INDEX IF NOT EXISTS idx_posts_category ON posts (category);
 CREATE INDEX IF NOT EXISTS idx_social_links_visible ON social_links (is_visible, sort_order);
 CREATE INDEX IF NOT EXISTS idx_contact_status ON contact_submissions (status, submitted_at);
 CREATE INDEX IF NOT EXISTS idx_contact_ip ON contact_submissions (ip_address, submitted_at);
+
 CREATE INDEX IF NOT EXISTS idx_audit_user ON audit_logs (user_id, created_at);
 
 CREATE TABLE IF NOT EXISTS nav_items (
