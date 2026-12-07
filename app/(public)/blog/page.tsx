@@ -12,8 +12,8 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await getPageMetadata('blog');
   return {
-    title: meta.title,
-    description: meta.description,
+    ...(meta.title.trim() ? { title: meta.title.trim() } : {}),
+    ...(meta.description.trim() ? { description: meta.description.trim() } : {}),
   };
 }
 
@@ -45,6 +45,11 @@ export default async function BlogPage() {
                 key={post.id}
                 className="group flex flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
               >
+                {post.cover_image_url && (
+                  <Link href={`/blog/${post.slug}`} className="-mx-6 -mt-6 mb-5 block overflow-hidden border-b border-border/70">
+                    <img src={post.cover_image_url} alt={post.title} className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" loading="lazy" />
+                  </Link>
+                )}
                 <div className="flex items-center gap-2.5">
                   <PostTypeBadge type={post.post_type} />
                   {post.published_at && (

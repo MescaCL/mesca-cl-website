@@ -11,6 +11,12 @@ export function ProjectCard({ project }: { project: Project }) {
         className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-primary/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
 
+      {project.cover_image_url && (
+        <div className="-mx-6 -mt-6 mb-5 overflow-hidden border-b border-border/70">
+          <img src={project.cover_image_url} alt={project.title} className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" loading="lazy" />
+        </div>
+      )}
+
       <div className="flex items-start justify-between gap-3">
         <StatusBadge status={project.status} />
         {project.category && (

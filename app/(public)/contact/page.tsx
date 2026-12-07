@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { ContactForm } from '@/components/contact/contact-form';
 import { SocialIcon } from '@/components/shared/social-icon';
 import { getProfile, getSocialLinks, getContactResponseTime, getSetting } from '@/lib/data';
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
 import { getPageMetadata } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
@@ -11,8 +12,8 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await getPageMetadata('contact');
   return {
-    title: meta.title,
-    description: meta.description,
+    ...(meta.title.trim() ? { title: meta.title.trim() } : {}),
+    ...(meta.description.trim() ? { description: meta.description.trim() } : {}),
   };
 }
 
@@ -21,7 +22,6 @@ export default async function ContactPage() {
     profile,
     socialLinks,
     responseTime,
-    configuredContactEmail,
     meta,
     formHeading,
     formDescription,
@@ -35,7 +35,6 @@ export default async function ContactPage() {
     getProfile(),
     getSocialLinks(true),
     getContactResponseTime(),
-    getSetting('contact_email'),
     getPageMetadata('contact'),
     getSetting('contact_form_heading'),
     getSetting('contact_form_description'),
@@ -46,7 +45,7 @@ export default async function ContactPage() {
     getSetting('contact_location_label'),
     getSetting('contact_response_time_label'),
   ]);
-  const contactEmail = configuredContactEmail || profile?.email;
+  const contactEmail = PUBLIC_CONTACT_EMAIL;
 
   const whatsappNumber = (profile?.whatsapp_number ?? '').replace(/[^\d]/g, '');
 

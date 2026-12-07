@@ -18,6 +18,15 @@ function main() {
   if (result.status !== 0) {
     throw new Error(`Preview database setup exited with code ${result.status ?? 'unknown'}.`);
   }
+
+  const seed = spawnSync(process.execPath, ['scripts/seed-preview-cms.js'], {
+    stdio: 'inherit',
+    env: { ...process.env, TURSO_DATABASE_URL: '' },
+  });
+  if (seed.error) throw seed.error;
+  if (seed.status !== 0) {
+    throw new Error(`Preview CMS seed exited with code ${seed.status ?? 'unknown'}.`);
+  }
 }
 
 main();

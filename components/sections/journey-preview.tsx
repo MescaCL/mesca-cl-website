@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/sections/section-heading';
+import { ContentRenderer } from '@/components/public/content-renderer';
 import type { JourneyMilestone } from '@/types';
 
 interface JourneyPreviewProps {
@@ -48,6 +49,12 @@ export function JourneyPreview({ milestones, copy }: JourneyPreviewProps) {
               )}
             </div>
 
+            {milestone.image_url && (
+              <div className="mt-4 overflow-hidden rounded-xl border border-border/70">
+                <img src={milestone.image_url} alt={milestone.title} className="aspect-[16/10] w-full object-cover" loading="lazy" />
+              </div>
+            )}
+
             {milestone.milestone_date && (
               <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 {milestone.milestone_date}
@@ -59,9 +66,7 @@ export function JourneyPreview({ milestones, copy }: JourneyPreviewProps) {
             </h3>
 
             {milestone.description && (
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                {milestone.description}
-              </p>
+              <ContentRenderer content={milestone.description} className="prose prose-neutral dark:prose-invert mt-2 line-clamp-3 max-w-none text-sm leading-relaxed text-muted-foreground [&_img]:rounded-lg [&_img]:max-h-40" />
             )}
           </li>
         ))}

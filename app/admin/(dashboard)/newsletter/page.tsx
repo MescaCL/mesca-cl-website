@@ -2,6 +2,7 @@ import { getNewsletterSubscribers } from '@/lib/data';
 import { getDatabase } from '@/lib/db';
 import type { NewsletterSubscriber } from '@/types';
 import { getSession } from '@/lib/session';
+import { NewsletterCampaignPanel } from '@/components/admin/newsletter-campaign-panel';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,15 +34,18 @@ export default async function AdminNewsletterPage() {
     const all = await conn.prepare('SELECT * FROM newsletter_subscribers ORDER BY subscribed_at DESC').all() as NewsletterSubscriber[];
     const active = await conn.prepare('SELECT COUNT(*) as count FROM newsletter_subscribers WHERE status = ?').get('active') as { count: number };
     const unsubscribed = await conn.prepare('SELECT COUNT(*) as count FROM newsletter_subscribers WHERE status = ?').get('unsubscribed') as { count: number };
+    const pending = await conn.prepare('SELECT COUNT(*) as count FROM newsletter_subscribers WHERE status = ?').get('pending') as { count: number };
 
     return (
       <div className="max-w-4xl mx-auto px-4 py-12">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Newsletter Subscribers</h1>
-            <p className="text-sm text-gray-500">{active.count} active · {unsubscribed.count} unsubscribed</p>
+            <p className="text-sm text-gray-500">{active.count} confirmed · {pending.count} awaiting confirmation · {unsubscribed.count} unsubscribed</p>
           </div>
         </div>
+
+        <NewsletterCampaignPanel />
 
         <div className="bg-white rounded border p-4">
           <table className="w-full text-sm">

@@ -1,19 +1,19 @@
 import Link from 'next/link';
-import { ArrowRight, CalendarClock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getCtaBandConfig, getSetting } from '@/lib/data';
 import type { Profile } from '@/types';
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
 
 interface CtaBandProps {
   profile: Profile | null;
 }
 
 export async function CtaBand({ profile }: CtaBandProps) {
-  const [ctaBand, configuredContactEmail, ctaLabel] = await Promise.all([
+  const [ctaBand, ctaLabel] = await Promise.all([
     getCtaBandConfig(),
-    getSetting('contact_email'),
     getSetting('cta_band_button_label'),
   ]);
-  const contactEmail = configuredContactEmail || profile?.email;
+  const contactEmail = PUBLIC_CONTACT_EMAIL;
   if (!ctaBand.heading && !ctaBand.description) return null;
 
   return (
@@ -29,10 +29,6 @@ export async function CtaBand({ profile }: CtaBandProps) {
         />
 
         <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-background/60 px-3.5 py-1.5 text-xs font-medium text-primary backdrop-blur">
-            <CalendarClock size={13} />{ctaBand.heading}
-          </span>
-
           <h2 className="mx-auto mt-6 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">
             {ctaBand.heading}
           </h2>

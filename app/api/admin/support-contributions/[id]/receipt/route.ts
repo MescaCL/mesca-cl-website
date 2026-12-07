@@ -1,0 +1,29 @@
+import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/api-guard';
+import { getDatabase } from '@/lib/db';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+export async function GET(_request: Request, context: { params: { id: string } }) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+  const db = await getDatabase();
+  try {
+    const row = await db.prepare('SELECT receipt_data, receipt_mime, receipt_filename FROM support_contributions WHERE id = ?').get(context.params.id) as
+      { receipt_data: string; receipt_mime: string; receipt_filename: string } | undefined;
+    if (!row) return NextResponse.json({ message: 'Receipt not found.' }, { status: 404 });
+    const bytes = Buffer.from(row.receipt_data, 'base64');
+    const safeName = row.receipt_filename.replace(/[\r\n"\\]/g, '_').slice(0, 180);
+    return new Response(bytes, { status: 200, headers: {
+      'Content-Type': row.receipt_mime,
+      'Content-Length': String(bytes.byteLength),
+      'Content-Disposition': `inline; filename="${safeName}"`,
+      'Cache-Control': 'private, no-store, max-age=0',
+      'X-Content-Type-Options': 'nosniff',
+    }});
+  } catch (error) {
+    console.error('[admin:support-contributions] receipt read failed', error);
+    return NextResponse.json({ message: 'Could not load receipt.' }, { status: 500 });
+  } finally { db.close(); }
+}

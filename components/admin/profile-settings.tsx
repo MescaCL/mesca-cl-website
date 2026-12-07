@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ImagePicker } from '@/components/admin/image-picker';
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
 
 interface ProfileForm {
   brand_name: string;
@@ -138,7 +139,7 @@ export function ProfileSettings() {
             supporting_statement: String(data.supporting_statement ?? ''),
             short_bio: String(data.short_bio ?? ''),
             full_bio: String(data.full_bio ?? ''),
-            email: String(data.email ?? ''),
+            email: PUBLIC_CONTACT_EMAIL,
             phone_number: String(data.phone_number ?? ''),
             whatsapp_number: String(data.whatsapp_number ?? ''),
             call_button_label: String(data.call_button_label ?? ''),
@@ -178,6 +179,7 @@ export function ProfileSettings() {
     try {
       const body: Record<string, unknown> = {
         ...form,
+        email: PUBLIC_CONTACT_EMAIL,
         call_button_visible: form.call_button_visible ? 1 : 0,
         whatsapp_button_visible: form.whatsapp_button_visible ? 1 : 0,
       };
@@ -447,7 +449,8 @@ export function ProfileSettings() {
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="email">Public email</Label>
-            <Input id="email" type="email" value={form.email} onChange={(event) => set('email', event.target.value)} />
+            <Input id="email" type="email" value={PUBLIC_CONTACT_EMAIL} readOnly aria-readonly="true" />
+            <p className="text-xs text-muted-foreground">Your public contact email is fixed to this address.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="phone_number">Phone number</Label>
@@ -464,7 +467,7 @@ export function ProfileSettings() {
         </div>
       </section>
 
-      
+
 
       <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
         <h2 className="font-display text-lg font-semibold tracking-tight">Floating buttons</h2>

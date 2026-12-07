@@ -34,9 +34,9 @@ export function NewsletterForm({ source = 'website' }: { source?: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, source }),
       });
-      if (!result.ok) throw new Error(result.error ?? 'Failed to subscribe.');
+      if (!result.ok) throw new Error(result.data?.message ?? result.error ?? 'Failed to subscribe.');
       setEmail('');
-      setSuccess('You are subscribed. Thanks for following the journey.');
+      setSuccess('Check your inbox for a confirmation link. You’ll only receive updates after confirming your email.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to subscribe.');
     } finally {

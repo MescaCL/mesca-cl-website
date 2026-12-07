@@ -3,6 +3,7 @@ import { Milestone, MapPin } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { getMilestones, getNowItems } from '@/lib/data/content';
 import { getPageMetadata } from '@/lib/data';
+import { ContentRenderer } from '@/components/public/content-renderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,6 +61,12 @@ export default async function JourneyPage() {
                     {milestone.title}
                   </h2>
 
+                  {milestone.image_url && (
+                    <div className="mt-4 overflow-hidden rounded-xl border border-border/70">
+                      <img src={milestone.image_url} alt={milestone.title} className="max-h-[420px] w-full object-cover" loading="lazy" />
+                    </div>
+                  )}
+
                   {milestone.category && (
                     <span className="mt-2.5 inline-block rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                       {milestone.category}
@@ -67,9 +74,7 @@ export default async function JourneyPage() {
                   )}
 
                   {milestone.description && (
-                    <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                      {milestone.description}
-                    </p>
+                    <ContentRenderer content={milestone.description} className="prose prose-neutral dark:prose-invert mt-3 max-w-none text-[15px] leading-relaxed text-muted-foreground [&_img]:rounded-xl [&_a]:text-primary" />
                   )}
                 </div>
               </li>

@@ -23,7 +23,7 @@ test.describe('Public website', () => {
 
   test('newsletter signup is available in the footer', async ({ page }) => {
     await page.goto(`${BASE}/`);
-    await expect(page.locator('input[placeholder="Your email address"]')).toBeVisible();
+    await expect(page.locator('footer input[type="email"]')).toBeVisible();
   });
 
   test('public comments endpoint returns approved comments only', async ({ request }) => {
@@ -35,7 +35,7 @@ test.describe('Public website', () => {
   test('contact page loads', async ({ page }) => {
     const response = await page.goto(`${BASE}/contact`);
     expect(response?.status()).toBe(200);
-    await expect(page.locator('form')).toBeVisible();
+    await expect(page.getByLabel('Your name')).toBeVisible();
   });
 
   test('support page loads', async ({ page }) => {
@@ -43,14 +43,14 @@ test.describe('Public website', () => {
     expect(response?.status()).toBe(200);
   });
 
-  test('privacy page loads', async ({ page }) => {
+  test('unsaved privacy policy stays unpublished', async ({ page }) => {
     const response = await page.goto(`${BASE}/privacy`);
-    expect(response?.status()).toBe(200);
+    expect(response?.status()).toBe(404);
   });
 
-  test('terms page loads', async ({ page }) => {
+  test('unsaved terms stay unpublished', async ({ page }) => {
     const response = await page.goto(`${BASE}/terms`);
-    expect(response?.status()).toBe(200);
+    expect(response?.status()).toBe(404);
   });
 
   test('Books page loads', async ({ page }) => {
@@ -104,7 +104,7 @@ test.describe('Admin authentication', () => {
         await expect(page.locator('h1')).toContainText('Admin sign in');
         await expect(page.locator('input[type="email"]')).toBeVisible();
         await expect(page.locator('input[type="password"]')).toBeVisible();
-        await expect(page.locator('button[type="submit"')).toBeVisible();
+        await expect(page.locator('button[type="submit"]')).toBeVisible();
       } else {
         expect(page.url()).toContain('/admin/login');
       }

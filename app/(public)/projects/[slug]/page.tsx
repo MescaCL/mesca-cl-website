@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink, Github, Calendar, Tag } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { getProjectBySlug, getProjects } from '@/lib/data/content';
 import { Gallery, parseGalleryUrls } from '@/components/public/gallery';
+import { ContentRenderer } from '@/components/public/content-renderer';
 
 export const dynamic = 'force-dynamic';
 
@@ -113,11 +114,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         <div className="mt-14 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
             {project.description && (
-              <div className="space-y-5 text-[15px] leading-relaxed text-muted-foreground">
-                {project.description.split('\n').filter(Boolean).map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
-              </div>
+              <ContentRenderer content={project.description} className="prose prose-neutral dark:prose-invert max-w-none text-[15px] leading-relaxed text-muted-foreground [&_img]:rounded-xl [&_a]:text-primary" />
             )}
 
             {project.gallery_urls && (

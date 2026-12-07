@@ -4,6 +4,7 @@ import { SocialIcon } from '@/components/shared/social-icon';
 import { NewsletterForm } from '@/components/newsletter/newsletter-form';
 
 import { getFooterExploreLinks, getSetting } from '@/lib/data';
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
 import type { Profile, SocialLink } from '@/types';
 
 interface SiteFooterProps {
@@ -16,7 +17,6 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
   const brand = profile?.brand_name ?? '';
   const [
     exploreLinks,
-    configuredContactEmail,
     newsletterHeading,
     newsletterDescription,
     exploreHeading,
@@ -24,14 +24,13 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
     copyrightSuffix,
   ] = await Promise.all([
     getFooterExploreLinks(),
-    getSetting('contact_email'),
     getSetting('footer_newsletter_heading'),
     getSetting('footer_newsletter_description'),
     getSetting('footer_explore_heading'),
     getSetting('footer_contact_heading'),
     getSetting('footer_copyright_suffix'),
   ]);
-  const contactEmail = configuredContactEmail || profile?.email;
+  const contactEmail = PUBLIC_CONTACT_EMAIL;
 
   return (
     <footer className="border-t border-border/70 bg-muted/30">

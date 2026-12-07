@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS journey_milestones (
   related_project_id TEXT,
   link_url TEXT,
   sort_order INTEGER DEFAULT 0,
+  is_visible INTEGER DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -197,6 +198,48 @@ CREATE TABLE IF NOT EXISTS support_campaigns (
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS support_payment_methods (
+  id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+  currency TEXT NOT NULL UNIQUE,
+  account_holder TEXT,
+  account_number TEXT,
+  account_type TEXT,
+  bank_name TEXT,
+  ach_routing_number TEXT,
+  wire_routing_number TEXT,
+  sort_code TEXT,
+  iban TEXT,
+  swift_bic TEXT,
+  bank_address TEXT,
+  payment_instructions TEXT,
+  is_enabled INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS support_contributions (
+  id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+  campaign_id TEXT NOT NULL,
+  campaign_title TEXT NOT NULL,
+  supporter_name TEXT NOT NULL,
+  supporter_email TEXT,
+  currency TEXT NOT NULL,
+  amount TEXT NOT NULL,
+  transaction_reference TEXT NOT NULL,
+  receipt_filename TEXT NOT NULL,
+  receipt_mime TEXT NOT NULL,
+  receipt_data TEXT NOT NULL,
+  status TEXT DEFAULT 'pending',
+  review_note TEXT,
+  submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  reviewed_at DATETIME
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_support_contributions_reference
+  ON support_contributions (currency, transaction_reference);
+CREATE INDEX IF NOT EXISTS idx_support_contributions_status
+  ON support_contributions (status, submitted_at);
+
 CREATE TABLE IF NOT EXISTS media_files (
   id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
   filename TEXT NOT NULL,
@@ -262,7 +305,10 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   status TEXT DEFAULT 'active',
   source TEXT DEFAULT 'website',
   subscribed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  unsubscribed_at DATETIME
+  unsubscribed_at DATETIME,
+  confirmation_token TEXT,
+  confirmed_at DATETIME,
+  unsubscribe_token TEXT
 );
 
 CREATE TABLE IF NOT EXISTS page_views (
@@ -270,7 +316,8 @@ CREATE TABLE IF NOT EXISTS page_views (
   path TEXT NOT NULL,
   visited_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   user_agent TEXT,
-  ip_address TEXT
+  ip_address TEXT,
+  visitor_id TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_comments_post ON comments (post_id, created_at);
@@ -297,4 +344,3 @@ CREATE TABLE IF NOT EXISTS nav_items (
 );
 
 CREATE INDEX IF NOT EXISTS idx_nav_items_visible ON nav_items (is_visible, sort_order);
-

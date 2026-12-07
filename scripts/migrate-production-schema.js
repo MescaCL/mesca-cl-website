@@ -49,11 +49,17 @@ async function main() {
 
     // Bring forward columns introduced after the original schema was created.
     await ensureColumn(client, 'site_settings', 'category', "TEXT DEFAULT 'general'");
+    await ensureColumn(client, 'journey_milestones', 'is_visible', 'INTEGER DEFAULT 1');
     await ensureColumn(client, 'support_campaigns', 'sort_order', 'INTEGER DEFAULT 0');
     await ensureColumn(client, 'support_campaigns', 'bank_account_holder', 'TEXT');
     await ensureColumn(client, 'support_campaigns', 'bank_name', 'TEXT');
     await ensureColumn(client, 'support_campaigns', 'account_number', 'TEXT');
     await ensureColumn(client, 'support_campaigns', 'payment_instructions', 'TEXT');
+    await ensureColumn(client, 'newsletter_subscribers', 'confirmation_token', 'TEXT');
+    await ensureColumn(client, 'newsletter_subscribers', 'confirmed_at', 'DATETIME');
+    await ensureColumn(client, 'newsletter_subscribers', 'unsubscribe_token', 'TEXT');
+    await ensureColumn(client, 'page_views', 'visitor_id', 'TEXT');
+    await client.execute('CREATE INDEX IF NOT EXISTS idx_page_views_visitor ON page_views (visitor_id, visited_at)');
 
     // Update only the known previous default. Preserve any custom headline.
     await client.execute({
@@ -66,9 +72,79 @@ async function main() {
     await client.execute({
       sql: `INSERT INTO site_settings (key, value, category)
             VALUES ('homepage_title', ?, 'general')
-            ON CONFLICT(key) DO NOTHING`,
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''`,
       args: ["I'm here to build the future."],
     });
+
+    // Canonical public contact details and restored contact CTA are persisted as CMS values.
+    // Existing profile content is preserved; only the contact address is standardized per owner request.
+    await client.execute({ sql: 'UPDATE profiles SET email = ?', args: ['mescacl@gmail.com'] });
+    await client.execute({
+      sql: `INSERT INTO site_settings (key, value, category) VALUES ('contact_email', ?, 'general')
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, category = excluded.category, updated_at = CURRENT_TIMESTAMP`,
+      args: ['mescacl@gmail.com'],
+    });
+    const savedDefaults = [
+      ['cta_band_heading', 'Have an idea worth building?'],
+      ['cta_band_description', 'Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.'],
+      ['cta_band_button_label', "Let's talk"],
+      ['header_contact_button_label', "Let's talk"],
+    ];
+    for (const [key, value] of savedDefaults) {
+      await client.execute({
+        sql: `INSERT INTO site_settings (key, value, category) VALUES (?, ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''`,
+        args: [key, value],
+      });
+    }
+    await client.execute({
+      sql: `INSERT INTO nav_items (label, url, sort_order, is_visible)
+            SELECT 'Support', '/support', 90, 1
+            WHERE NOT EXISTS (SELECT 1 FROM nav_items WHERE url = '/support')`,
+    });
+    await client.execute("UPDATE nav_items SET label = 'Support', is_visible = 1, updated_at = CURRENT_TIMESTAMP WHERE url = '/support'");
+    await client.execute("UPDATE social_links SET url = 'mailto:mescacl@gmail.com', updated_at = CURRENT_TIMESTAMP WHERE lower(platform) = 'email' OR lower(url) LIKE 'mailto:%'");
+    const cmsDefaults = [
+      ['site_name', 'Mesca CL'],
+      ['public_url', 'https://mesca-cl-website.vercel.app'],
+      ['support_eyebrow', 'SUPPORT THE WORK'],
+      ['support_title', 'Support the journey.'],
+      ['support_description', 'If you believe in what I am building, you can support the work and help make the next chapter possible.'],
+      ['footer_newsletter_heading', 'Stay in the loop.'],
+      ['footer_newsletter_description', 'Get occasional updates on new writing, projects and milestones.'],
+    ];
+    for (const [key, value] of cmsDefaults) {
+      await client.execute({
+        sql: `INSERT INTO site_settings (key, value, category) VALUES (?, ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''`,
+        args: [key, value],
+      });
+    }
+    await client.execute({ sql: "UPDATE site_settings SET value = ? WHERE key = 'public_url' AND (lower(value) LIKE 'http://localhost%' OR lower(value) LIKE 'http://127.0.0.1%')", args: ['https://mesca-cl-website.vercel.app'] });
+    const footerLinksRow = await client.execute("SELECT value FROM site_settings WHERE key = 'footer_explore_links'");
+    if (footerLinksRow.rows.length === 0) {
+      await client.execute({
+        sql: "INSERT INTO site_settings (key, value, category) VALUES ('footer_explore_links', ?, 'general')",
+        args: [JSON.stringify([{ href: '/support', label: 'Support' }])],
+      });
+    } else if (!String(footerLinksRow.rows[0].value ?? '').trim()) {
+      await client.execute({
+        sql: "UPDATE site_settings SET value = ?, updated_at = CURRENT_TIMESTAMP WHERE key = 'footer_explore_links'",
+        args: [JSON.stringify([{ href: '/support', label: 'Support' }])],
+      });
+    }
+    if (footerLinksRow.rows.length > 0) {
+      try {
+        const links = JSON.parse(String(footerLinksRow.rows[0].value || '[]'));
+        if (Array.isArray(links) && !links.some((link) => link && link.href === '/support')) {
+          links.push({ href: '/support', label: 'Support' });
+          await client.execute({
+            sql: "UPDATE site_settings SET value = ?, updated_at = CURRENT_TIMESTAMP WHERE key = 'footer_explore_links'",
+            args: [JSON.stringify(links)],
+          });
+        }
+      } catch {
+        console.warn('[db:migrate] Existing footer links were not valid JSON; left unchanged.');
+      }
+    }
 
     // Verify the CMS and admin queries that previously failed in production.
     const nav = await client.execute(
@@ -89,6 +165,7 @@ async function main() {
       'users', 'profiles', 'categories', 'projects', 'posts', 'journey_milestones',
       'now_items', 'social_links', 'site_settings', 'nav_items', 'media_files',
       'contact_submissions', 'newsletter_subscribers', 'comments', 'support_campaigns',
+      'support_payment_methods', 'support_contributions',
     ]) {
       const count = await client.execute(`SELECT COUNT(*) AS count FROM ${table}`);
       contentCounts[table] = Number(count.rows[0]?.count ?? 0);

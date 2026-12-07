@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ProfileSettings } from '@/components/admin/profile-settings';
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
 import { useCurrentHash } from '@/components/admin/use-current-hash';
 import { Loader2, Save, Upload, X } from 'lucide-react';
 
@@ -440,7 +441,8 @@ export default function AdminSettingsPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contact_email">Contact email</Label>
-                  <Input id="contact_email" type="email" value={siteValues.contact_email ?? ''} onChange={(e) => setSiteValues((prev) => ({ ...prev, contact_email: e.target.value }))} />
+                  <Input id="contact_email" type="email" value={PUBLIC_CONTACT_EMAIL} readOnly aria-readonly="true" />
+                  <small className="text-muted-foreground text-xs">All public contact links use this address.</small>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="homepage_eyebrow">Homepage eyebrow</Label>

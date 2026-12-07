@@ -29,7 +29,7 @@ export default function AdminProjectsPage() {
           help: 'Lowercase letters, numbers and hyphens. Used in the URL.',
         },
         { name: 'summary', label: 'Summary', type: 'textarea', placeholder: 'One or two lines.' },
-        { name: 'description', label: 'Description', type: 'textarea' },
+        { name: 'description', label: 'Description', type: 'richtext', help: 'Format the project story, add images and embed supported public media.' },
         { name: 'category', label: 'Category', type: 'text' },
         {
           name: 'technologies',

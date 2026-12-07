@@ -13,7 +13,7 @@ const env = process.env as MutableProcessEnv;
 function setProductionEnv(): void {
   env.NODE_ENV = 'production';
   delete env.VERCEL_ENV;
-  delete env.VERCEL;
+  env.VERCEL = '1';
 }
 
 function setDevEnv(): void {

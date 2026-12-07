@@ -11,11 +11,11 @@ export default function AdminNowPage() {
       defaultValues={{ is_visible: true, sort_order: 0 }}
       fields={[
         { name: 'title', label: 'Title', type: 'text', required: true },
-        { name: 'description', label: 'Description', type: 'textarea' },
+        { name: 'description', label: 'Description', type: 'richtext', help: 'Format the update, insert images and embed supported public media.' },
         { name: 'category', label: 'Category', type: 'text' },
         { name: 'status', label: 'Status', type: 'text', placeholder: 'e.g. in_progress' },
         { name: 'next_milestone', label: 'Next milestone', type: 'text' },
-        { name: 'image_url', label: 'Image URL', type: 'text', placeholder: 'https://' },
+        { name: 'image_url', label: 'Image', type: 'image', help: 'Upload or choose an image for this item.' },
         { name: 'link_url', label: 'Link URL', type: 'text', placeholder: 'https://' },
         { name: 'sort_order', label: 'Sort order', type: 'number' },
         { name: 'is_visible', label: 'Visible', type: 'checkbox' },
