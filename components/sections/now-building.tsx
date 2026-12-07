@@ -38,7 +38,7 @@ export function NowBuilding({ items, copy }: NowBuildingProps) {
                 {item.status && <StatusBadge status={item.status} className="ml-auto" />}
               </div>
 
-              <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">{item.title}</h3>
+              {item.image_url && (\n                <div className="mt-4 overflow-hidden rounded-xl border border-border/70">\n                  <img src={item.image_url} alt={item.title} className="aspect-[16/9] w-full object-cover" loading="lazy" />\n                </div>\n              )}\n\n              <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">{item.title}</h3>
 
               {item.description && (
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
