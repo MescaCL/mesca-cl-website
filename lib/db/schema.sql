@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS journey_milestones (
   related_project_id TEXT,
   link_url TEXT,
   sort_order INTEGER DEFAULT 0,
+  is_visible INTEGER DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
