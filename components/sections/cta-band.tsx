@@ -30,12 +30,12 @@ export async function CtaBand() {
               {buttonLabel}
               <ArrowRight size={16} />
             </Link>
-            {PUBLIC_CONTACT_EMAIL && (
+            {contactEmail && (
               <a
-                href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
+                href={`mailto:${contactEmail}`}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border bg-background/70 px-7 text-sm font-semibold text-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent"
               >
-                {PUBLIC_CONTACT_EMAIL}
+                {contactEmail}
               </a>
             )}
           </div>
