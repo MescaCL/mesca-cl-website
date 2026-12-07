@@ -83,6 +83,9 @@ export interface Post {
   soft_copy_price_ngn: number;
   soft_copy_pdf_url: string | null;
   soft_copy_preview_pages: number;
+  soft_copy_gate_heading: string | null;
+  soft_copy_gate_message: string | null;
+  soft_copy_gate_button: string | null;
   hard_copy_enabled: number;
   hard_copy_price_ngn: number;
   book_rights_confirmed: number;
