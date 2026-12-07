@@ -102,12 +102,14 @@ async function main() {
     });
     await client.execute("UPDATE nav_items SET label = 'Support', is_visible = 1, updated_at = CURRENT_TIMESTAMP WHERE url = '/support'");
     await client.execute("UPDATE social_links SET url = 'mailto:mescacl@gmail.com', updated_at = CURRENT_TIMESTAMP WHERE lower(platform) = 'email' OR lower(url) LIKE 'mailto:%'");
-    const supportMeta = [
+    const cmsDefaults = [
       ['support_eyebrow', 'SUPPORT THE WORK'],
       ['support_title', 'Support the journey.'],
       ['support_description', 'If you believe in what I am building, you can support the work and help make the next chapter possible.'],
+      ['footer_newsletter_heading', 'Stay in the loop.'],
+      ['footer_newsletter_description', 'Get occasional updates on new writing, projects and milestones.'],
     ];
-    for (const [key, value] of supportMeta) {
+    for (const [key, value] of cmsDefaults) {
       await client.execute({
         sql: `INSERT INTO site_settings (key, value, category) VALUES (?, ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''`,
         args: [key, value],
