@@ -4,7 +4,7 @@ import { ArrowUpRight, PenLine } from 'lucide-react';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/layout/page-header';
 import { PostTypeBadge } from '@/components/shared/post-type-badge';
-import { getPageMetadata } from '@/lib/data';
+import { getPageMetadata, getSetting } from '@/lib/data';
 import { getPosts } from '@/lib/data/content';
 
 export const dynamic = 'force-dynamic';
@@ -18,8 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  const posts = (await getPosts({ publishedOnly: true })).filter((post) => post.post_type !== 'book');
-  const meta = await getPageMetadata('blog');
+  const [allPosts, meta, emptyHeading, emptyDescription, readArticleLabel] = await Promise.all([
+    getPosts({ publishedOnly: true }), getPageMetadata('blog'), getSetting('blog_empty_heading'),
+    getSetting('blog_empty_description'), getSetting('blog_read_article_label'),
+  ]);
+  const posts = allPosts.filter((post) => post.post_type !== 'book');
 
   return (
     <>
@@ -33,9 +36,9 @@ export default async function BlogPage() {
         {posts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-20 text-center">
             <PenLine className="mx-auto h-10 w-10 text-muted-foreground/50" />
-            <h2 className="mt-4 font-display text-xl font-semibold">No posts published yet</h2>
+            <h2 className="mt-4 font-display text-xl font-semibold">{emptyHeading ?? 'No posts published yet'}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              The first articles are being written now. Check back soon.
+              {emptyDescription ?? 'The first articles are being written now. Check back soon.'}
             </p>
           </div>
         ) : (
@@ -99,7 +102,7 @@ export default async function BlogPage() {
                   href={`/blog/${post.slug}`}
                   className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
                 >
-                  Read article
+                  {readArticleLabel ?? 'Read article'}
                   <ArrowUpRight
                     size={15}
                     className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
