@@ -50,6 +50,7 @@ interface FooterLink { href: string; label: string; }
 interface PageMetadata { eyebrow: string; title: string; description: string; }
 type HomepageSectionKey = 'featured_work' | 'now_building' | 'journey_preview' | 'latest_writing';
 const PUBLIC_COPY_FIELDS: Array<{ key: string; label: string; multiline?: boolean }> = [
+  { key: 'public_contact_email', label: 'Public contact email' },
   { key: 'footer_newsletter_heading', label: 'Footer newsletter heading' },
   { key: 'footer_newsletter_description', label: 'Footer newsletter description', multiline: true },
   { key: 'footer_explore_heading', label: 'Footer explore heading' },
