@@ -30,8 +30,9 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
     getSetting('footer_explore_heading'),
     getSetting('footer_contact_heading'),
     getSetting('footer_copyright_suffix'),
+    getSetting('public_contact_email'),
   ]);
-  const contactEmail = PUBLIC_CONTACT_EMAIL;
+  const contactEmail = savedContactEmail?.trim() || PUBLIC_CONTACT_EMAIL;
 
   return (
     <footer className="border-t border-border/70 bg-muted/30">
