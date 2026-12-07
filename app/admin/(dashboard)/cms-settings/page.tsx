@@ -131,7 +131,8 @@ export default function AdminCmsSettingsPage() {
         setTermsOfService(settings.find((item: { key: string }) => item.key === 'terms_of_service_content')?.value ?? '');
         const copy: Record<string, string> = {};
         PUBLIC_COPY_FIELDS.forEach(({ key }) => {
-          copy[key] = settings.find((item: { key: string }) => item.key === key)?.value ?? '';
+          const savedValue = settings.find((item: { key: string }) => item.key === key)?.value ?? '';
+          copy[key] = savedValue || (key === 'cta_band_button_label' || key === 'header_contact_button_label' ? "Let's talk" : '');
         });
         setPublicCopy(copy);
       }
