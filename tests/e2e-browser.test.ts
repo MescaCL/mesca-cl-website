@@ -35,7 +35,7 @@ test.describe('Public website', () => {
   test('contact page loads', async ({ page }) => {
     const response = await page.goto(`${BASE}/contact`);
     expect(response?.status()).toBe(200);
-    await expect(page.locator('form')).toBeVisible();
+    await expect(page.getByLabel('Your name')).toBeVisible();
   });
 
   test('support page loads', async ({ page }) => {
