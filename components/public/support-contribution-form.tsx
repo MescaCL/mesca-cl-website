@@ -115,7 +115,7 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
         </div>
         <label className="flex items-start gap-2 text-sm leading-relaxed">
           <input name="anonymous" type="checkbox" value="yes" className="mt-1 h-4 w-4 rounded border-input" />
-          <span><strong className="font-medium">Keep my support anonymous</strong><span className="block text-xs text-muted-foreground">Your name won't be requested or displayed in the support record.</span></span>
+          <span><strong className="font-medium">Keep my support anonymous</strong><span className="block text-xs text-muted-foreground">Your name will not be requested or displayed in the support record.</span></span>
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-medium">Amount sent ({currency})
