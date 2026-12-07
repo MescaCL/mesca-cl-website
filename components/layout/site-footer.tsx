@@ -87,6 +87,13 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
                   </Link>
                 </li>
               ))}
+              {!exploreLinks.some((item) => item.href === '/support') && (
+                <li>
+                  <Link href="/support" className="text-muted-foreground transition-colors hover:text-foreground">
+                    Support
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
