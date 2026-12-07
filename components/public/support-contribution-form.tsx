@@ -23,10 +23,10 @@ interface Props {
 }
 
 const LABELS: Array<[keyof PaymentMethod, string]> = [
+  ['bank_name', 'Bank name'],
   ['account_holder', 'Account holder'],
   ['account_number', 'Account number'],
   ['account_type', 'Account type'],
-  ['bank_name', 'Bank name'],
   ['ach_routing_number', 'ACH routing number'],
   ['wire_routing_number', 'Wire routing number'],
   ['sort_code', 'Sort code'],
@@ -75,7 +75,7 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
   return (
     <div className="mt-6 rounded-xl border border-border bg-muted/20 p-4 sm:p-5">
       <h3 className="font-display text-base font-semibold">Support this campaign</h3>
-      <p className="mt-1 text-xs text-muted-foreground">Choose a currency, make your transfer, then share your transaction reference. A receipt is welcome but optional.</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Choose your currency below to view the correct bank details. After making your transfer, you can let me know so I can match it with the payment received.</p>
 
       <label className="mt-4 block text-xs font-medium">Payment currency
         <select value={currency} onChange={(event) => setCurrency(event.target.value)} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
@@ -84,35 +84,45 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
       </label>
 
       {selected && (
-        <div className="mt-4 rounded-lg border border-border bg-background p-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Transfer details · {selected.currency}</p>
-          <dl className="space-y-2 text-sm">
+        <div className="mt-4 rounded-xl border border-primary/20 bg-background p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bank transfer details</p>
+              <p className="mt-1 font-display text-lg font-semibold">{selected.currency} account</p>
+            </div>
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{selected.currency}</span>
+          </div>
+          <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {LABELS.filter(([key]) => Boolean(selected[key])).map(([key, label]) => (
-              <div key={key} className="flex flex-wrap justify-between gap-x-3 gap-y-1">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="max-w-[65%] break-words text-right font-medium">{selected[key]}</dd>
+              <div key={key} className="min-w-0 rounded-lg bg-muted/35 p-3">
+                <dt className="text-[11px] font-medium text-muted-foreground">{label}</dt>
+                <dd className="mt-1 break-all text-sm font-semibold leading-relaxed">{selected[key]}</dd>
               </div>
             ))}
           </dl>
-          {selected.payment_instructions && <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">{selected.payment_instructions}</p>}
+          {selected.payment_instructions && <p className="mt-3 rounded-lg border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">{selected.payment_instructions}</p>}
         </div>
       )}
 
       <form onSubmit={submit} className="mt-5 space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs font-medium">Your name
-            <input name="name" required maxLength={160} autoComplete="name" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Full name" />
+          <label className="block text-xs font-medium">Name <span className="font-normal text-muted-foreground">(optional)</span>
+            <input name="name" maxLength={160} autoComplete="name" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Your name" />
           </label>
           <label className="block text-xs font-medium">Email address <span className="font-normal text-muted-foreground">(optional)</span>
-            <input name="email" type="email" maxLength={200} autoComplete="email" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="For a thank-you message" />
+            <input name="email" type="email" maxLength={200} autoComplete="email" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="If you'd like a thank-you email" />
           </label>
         </div>
+        <label className="flex items-start gap-2 text-sm leading-relaxed">
+          <input name="anonymous" type="checkbox" value="yes" className="mt-1 h-4 w-4 rounded border-input" />
+          <span><strong className="font-medium">Keep my support anonymous</strong><span className="block text-xs text-muted-foreground">Your name won't be requested or displayed in the support record.</span></span>
+        </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-medium">Amount sent ({currency})
             <input name="amount" type="number" min="0.01" step="0.01" required className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Amount transferred" />
           </label>
-          <label className="block text-xs font-medium">Transaction reference
-            <input name="transactionReference" required maxLength={160} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Bank transfer reference" />
+          <label className="block text-xs font-medium">Bank transaction reference <span className="font-normal text-muted-foreground">(optional)</span>
+            <input name="transactionReference" maxLength={160} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="If your bank provided one" />
           </label>
         </div>
         <label className="block text-xs font-medium">Transfer receipt / confirmation <span className="font-normal text-muted-foreground">(optional)</span>
@@ -125,7 +135,7 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
         <button type="submit" disabled={submitting || !selected} className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60">
           {submitting ? 'Submitting…' : 'Submit payment confirmation'}
         </button>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">A receipt can help with verification, but it is optional. Your contribution remains pending until the receiving account is checked and the transfer is verified.</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">Thank you for being part of this journey. Your details help me identify and acknowledge your transfer. A receipt is optional.</p>
       </form>
     </div>
   );
