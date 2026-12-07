@@ -42,4 +42,43 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(name ? { authors: [{ name }], creator: name } : {}),
     openGraph: {
       type: 'website',
-      locale: 'en_¶»§q«^
+      locale: 'en_NG',
+      ...(brand ? { siteName: brand } : {}),
+      ...(defaultTitle ? { title: defaultTitle } : {}),
+      ...(description ? { description } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
+      ...(metadataBase ? { url: '/' } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      ...(defaultTitle ? { title: defaultTitle } : {}),
+      ...(description ? { description } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
+    },
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" suppressHydrationWarning className="scroll-smooth">
+      <body
+        className="bg-background text-foreground antialiased"
+      >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
+        {children}
+      </body>
+    </html>
+  );
+}
