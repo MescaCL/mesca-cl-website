@@ -238,6 +238,51 @@ async function main() {
         });
       }
     }
+    // Replace only the exact legacy payment instructions that contained duplicated words and typos.
+    // The one-time marker and exact old-text matches preserve any future admin edits.
+    const supportInstructionsMarker = 'migration_clean_support_payment_instructions_20261207';
+    const supportInstructionsState = await client.execute({
+      sql: 'SELECT value FROM site_settings WHERE key = ?',
+      args: [supportInstructionsMarker],
+    });
+    if (supportInstructionsState.rows.length === 0) {
+      const instructionUpdates = [
+        {
+          currency: 'EUR',
+          oldText: "Thank you for supporting my journey and the work I'm building. Every contribution is genuinely appreciated.\n\nTo contribute in Euros (EUR), please use the EUR bank details displayed above so you can help us with your Support\nPlease Once your transfer has been completed, kindly submit your transaction reference and payment receipt for verification to help us verify and acknowledge your support.\n\nThank you for your generosity and for being part of this journey. Your support means more than you know",
+          newText: "Thank you for supporting my journey and the work I'm building. Every contribution, no matter the amount, is genuinely appreciated.\n\nTo contribute in euros (EUR), please use the bank details shown above. After completing your transfer, submit the amount you sent and, if available, your transaction reference and payment receipt. I will check the receiving account and update your contribution once the transfer has been verified.\n\nThank you for being part of this journey. Your support means a lot to me.",
+        },
+        {
+          currency: 'GBP',
+          oldText: "Thank you for supporting my journey and the work I'm building. Your generosity is truly appreciated, and every contribution makes a difference.\n\nFor GBP contributions, you can use the account details provided above to help us with your support.\n\nPlease Once your transfer is complete, kindly share your transaction reference and payment receipt to help us verify and acknowledge your support\n\nThank you for believing in the journey and being part of it. Your support means more than you know",
+          newText: "Thank you for supporting my journey and the work I'm building. Every contribution, no matter the amount, is genuinely appreciated.\n\nTo contribute in British pounds (GBP), please use the bank details shown above. After completing your transfer, submit the amount you sent and, if available, your transaction reference and payment receipt. I will check the receiving account and update your contribution once the transfer has been verified.\n\nThank you for being part of this journey. Your support means a lot to me.",
+        },
+        {
+          currency: 'NGN',
+          oldText: "Thank you for considering supporting my journey and the work I'm building. Your generosity means a lot, and every contribution, regardless of the amount, is genuinely appreciated.\n\nFor Nigerian Naira (NGN) contributions, the bank details provided above can be used to help us with your support\n\nPlease After completing your transfer, kindly submit your payment reference and receipt to help us verify and acknowledge your Support,\n\nThank you for being part of the journey. Your support means more than you know.",
+          newText: "Thank you for supporting my journey and the work I'm building. Every contribution, no matter the amount, is genuinely appreciated.\n\nTo contribute in Nigerian naira (NGN), please use the bank details shown above. After completing your transfer, submit the amount you sent and, if available, your transaction reference and payment receipt. I will check the receiving account and update your contribution once the transfer has been verified.\n\nThank you for being part of this journey. Your support means a lot to me.",
+        },
+        {
+          currency: 'USD',
+          oldText: "Thank you for supporting my journey and the work I'm building. Your generosity is truly appreciated, and every contribution makes a difference.\n\nFor USD contributions, you can use the account details provided above to help us with your support.\n\n Please Once your transfer is complete, kindly share your transaction reference and payment receipt to help us verify and acknowledge your support\n\nThank you for believing in the journey and being part of it. Your support means more than you know",
+          newText: "Thank you for supporting my journey and the work I'm building. Every contribution, no matter the amount, is genuinely appreciated.\n\nTo contribute in US dollars (USD), please use the bank details shown above. After completing your transfer, submit the amount you sent and, if available, your transaction reference and payment receipt. I will check the receiving account and update your contribution once the transfer has been verified.\n\nThank you for being part of this journey. Your support means a lot to me.",
+        },
+      ];
+      for (const instruction of instructionUpdates) {
+        const result = await client.execute({
+          sql: 'UPDATE support_payment_methods SET payment_instructions = ? WHERE currency = ? AND payment_instructions = ?',
+          args: [instruction.newText, instruction.currency, instruction.oldText],
+        });
+        if (Number(result.rowsAffected ?? 0) > 0) {
+          console.log('[db:migrate] Cleaned legacy support payment instructions.', { currency: instruction.currency });
+        }
+      }
+      await client.execute({
+        sql: 'INSERT INTO site_settings (key, value, category) VALUES (?, ?, ?)',
+        args: [supportInstructionsMarker, 'completed', 'system'],
+      });
+    }
+
     const enabledSupportCampaigns = await client.execute('SELECT COUNT(*) AS count FROM support_campaigns WHERE is_enabled = 1');
     console.log('[db:migrate] Public support campaign status:', { enabledCampaignCount: Number(enabledSupportCampaigns.rows[0]?.count ?? 0) });
 
