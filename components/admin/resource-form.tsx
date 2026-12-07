@@ -17,6 +17,7 @@ export interface FieldDef {
   placeholder?: string;
   options?: { value: string; label: string }[];
   help?: string;
+  checkboxLabel?: string;
 }
 
 interface ResourceFormProps {
@@ -80,7 +81,7 @@ export function ResourceForm({ fields, form, onChange }: ResourceFormProps) {
                 checked={Boolean(form[field.name])}
                 onChange={(event) => onChange(field.name, event.target.checked)}
               />
-              Enabled
+              {field.checkboxLabel ?? 'Enabled'}
             </label>
           )}
 
