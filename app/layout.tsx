@@ -37,60 +37,45 @@ export async function generateMetadata(): Promise<Metadata> {
     getSetting('opengraph_image'),
     getSetting('public_url'),
   ]);
-  const brand = siteName || profile?.brand_name || 'Mesca CL';
-  const name = profile?.full_name ?? 'Chineke Olisadubem Louis';
-  const description = seoDescription || siteDescription || profile?.short_bio ||
-    'Personal brand website of Mesca CL — technology, AI and entrepreneurship journey.';
-  const defaultTitle = seoTitle || `${brand} — ${name}`;
-  let metadataBase: URL;
-  try {
-    metadataBase = new URL(publicUrl || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000');
-  } catch {
-    metadataBase = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000');
+
+  const brand = String(siteName || profile?.brand_name || '').trim();
+  const name = String(profile?.full_name || '').trim();
+  const description = String(seoDescription || siteDescription || profile?.short_bio || '').trim();
+  const defaultTitle = String(seoTitle || (brand && name ? brand + ' — ' + name : brand || name)).trim();
+
+  let metadataBase: URL | undefined;
+  if (publicUrl) {
+    try {
+      metadataBase = new URL(publicUrl);
+    } catch {
+      metadataBase = undefined;
+    }
   }
 
   return {
-    metadataBase,
-    title: {
-      default: defaultTitle,
-      template: `%s | ${brand}`,
-    },
-    description,
-    keywords: [
-      'Mesca CL',
-      'Chineke Olisadubem Louis',
-      'software engineer',
-      'AI',
-      'artificial intelligence',
-      'entrepreneur',
-      'Nigeria',
-      'Enugu',
-      'personal brand',
-    ],
-    authors: [{ name }],
-    creator: name,
+    ...(metadataBase ? { metadataBase } : {}),
+    ...(defaultTitle ? { title: { default: defaultTitle, template: brand ? '%s | ' + brand : '%s' } } : {}),
+    ...(description ? { description } : {}),
+    ...(name ? { authors: [{ name }], creator: name } : {}),
     openGraph: {
       type: 'website',
       locale: 'en_NG',
-      siteName: brand,
-      title: defaultTitle,
-      description,
+      ...(brand ? { siteName: brand } : {}),
+      ...(defaultTitle ? { title: defaultTitle } : {}),
+      ...(description ? { description } : {}),
       ...(ogImage ? { images: [ogImage] } : {}),
-      url: '/',
+      ...(metadataBase ? { url: '/' } : {}),
     },
     twitter: {
       card: 'summary_large_image',
-      title: defaultTitle,
-      description,
+      ...(defaultTitle ? { title: defaultTitle } : {}),
+      ...(description ? { description } : {}),
       ...(ogImage ? { images: [ogImage] } : {}),
     },
     robots: {
       index: true,
       follow: true,
       googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
-    },
-    icons: {
-      icon: '/favicon.svg',
     },
   };
 }
