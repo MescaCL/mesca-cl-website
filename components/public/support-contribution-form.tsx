@@ -75,7 +75,7 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
   return (
     <div className="mt-6 rounded-xl border border-border bg-muted/20 p-4 sm:p-5">
       <h3 className="font-display text-base font-semibold">Support this campaign</h3>
-      <p className="mt-1 text-xs text-muted-foreground">Choose a currency, make your transfer, then submit the payment receipt for verification.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Choose a currency, make your transfer, then share your transaction reference. A receipt is welcome but optional.</p>
 
       <label className="mt-4 block text-xs font-medium">Payment currency
         <select value={currency} onChange={(event) => setCurrency(event.target.value)} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
@@ -115,9 +115,9 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
             <input name="transactionReference" required maxLength={160} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Bank transfer reference" />
           </label>
         </div>
-        <label className="block text-xs font-medium">Transfer receipt / confirmation <span className="text-destructive">*</span>
-          <input name="receipt" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-1.5 block w-full rounded-md border border-input bg-background p-2 text-xs file:mr-3 file:rounded file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs" />
-          <span className="mt-1 block font-normal text-muted-foreground">JPG, PNG, WebP or PDF · maximum 3 MB</span>
+        <label className="block text-xs font-medium">Transfer receipt / confirmation <span className="font-normal text-muted-foreground">(optional)</span>
+          <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-1.5 block w-full rounded-md border border-input bg-background p-2 text-xs file:mr-3 file:rounded file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs" />
+          <span className="mt-1 block font-normal text-muted-foreground">If available: JPG, PNG, WebP or PDF · maximum 3 MB</span>
         </label>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">{error}</p>}
@@ -125,7 +125,7 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
         <button type="submit" disabled={submitting || !selected} className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60">
           {submitting ? 'Submitting…' : 'Submit payment confirmation'}
         </button>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">A receipt is a claim, not proof that funds arrived. Your contribution remains pending until the receiving account is checked and verified. We will not count unverified submissions.</p>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">A receipt can help with verification, but it is optional. Your contribution remains pending until the receiving account is checked and the transfer is verified.</p>
       </form>
     </div>
   );
