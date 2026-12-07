@@ -4,7 +4,7 @@ import { getDatabase } from '@/lib/db/index';
 
 const ALLOWED_KEYS = new Set([
   // General
-  'site_name', 'site_description', 'public_url', 'contact_email',
+  'site_name', 'site_description', 'public_url', 'contact_email', 'public_contact_email',
   // Metadata & SEO
   'seo_title', 'seo_description', 'opengraph_image',
   // Homepage
