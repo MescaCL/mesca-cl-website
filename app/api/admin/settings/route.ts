@@ -27,6 +27,12 @@ const ALLOWED_KEYS = new Set([
   'cta_band_button_label', 'header_contact_button_label',
   'homepage_stats_projects_label', 'homepage_stats_posts_label',
   'homepage_stats_milestones_label', 'homepage_stats_years_label',
+  // Public empty-state and content labels managed from CMS Content Settings
+  'projects_filter_label', 'projects_empty_heading', 'projects_empty_description',
+  'blog_empty_heading', 'blog_empty_description', 'blog_read_article_label',
+  'books_empty_heading', 'books_empty_description', 'books_explore_book_label',
+  'journey_empty_heading', 'journey_empty_description', 'journey_chapter_heading', 'journey_chapter_description',
+  'support_empty_heading', 'support_empty_description',
 ]);
 
 function normalize(value: unknown): unknown {
