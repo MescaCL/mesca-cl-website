@@ -11,7 +11,7 @@ export default function AdminMilestonesPage() {
       defaultValues={{ sort_order: 0, is_visible: false }}
       fields={[
         { name: 'title', label: 'Title', type: 'text', required: true },
-        { name: 'description', label: 'Description', type: 'textarea' },
+        { name: 'description', label: 'Description', type: 'richtext', help: 'Format the milestone story and insert photographs or supported embeds.' },
         { name: 'milestone_date', label: 'Date', type: 'text', placeholder: 'e.g. 2024-06' },
         { name: 'category', label: 'Category', type: 'text' },
         { name: 'image_url', label: 'Milestone photograph', type: 'image', help: 'Upload a new image or choose one from your media library.' },
