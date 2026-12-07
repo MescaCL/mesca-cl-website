@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Plus, Search, Trash2, Image as ImageIcon, Video as VideoIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +40,8 @@ export default function AdminMediaPage() {
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,6 +74,28 @@ export default function AdminMediaPage() {
         item.file_type.toLowerCase().includes(needle)
     );
   }, [items, query]);
+
+  const handleUpload = useCallback(async (file?: File) => {
+    if (!file) return;
+    setUploading(true);
+    setNotice('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const result = await fetchJsonSafe('/api/admin/media', { method: 'POST', body: formData });
+      if (!result.ok) {
+        setNotice(result.error ?? 'Could not upload media.');
+        return;
+      }
+      const media = result.data?.media as MediaFile | undefined;
+      if (media) setItems((prev) => [media, ...prev.filter((item) => item.id !== media.id)].slice(0, 100));
+      setNotice('Media uploaded successfully.');
+    } catch {
+      setNotice('Network error while uploading media.');
+    } finally {
+      setUploading(false);
+    }
+  }, []);
 
   const isImage = (mime: string) => mime.startsWith('image/');
   const isVideo = (mime: string) => mime.startsWith('video/');
@@ -107,18 +131,36 @@ export default function AdminMediaPage() {
               Uploaded images and videos used across posts and pages.
             </p>
           </div>
-          <div className="relative">
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative">
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search media…"
+                className="pl-9 w-full sm:w-64"
+                aria-label="Search media"
+              />
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/gif,image/webp,image/avif,video/mp4,video/webm,video/ogg"
+              className="sr-only"
+              aria-label="Choose media file to upload"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.currentTarget.value = '';
+                void handleUpload(file);
+              }}
             />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search media…"
-              className="pl-9 w-64"
-              aria-label="Search media"
-            />
+            <Button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+              {uploading ? <Loader2 size={14} className="mr-2 animate-spin" /> : <Plus size={14} className="mr-2" />}
+              {uploading ? 'Uploading…' : 'Upload media'}
+            </Button>
           </div>
         </div>
 
@@ -138,7 +180,7 @@ export default function AdminMediaPage() {
             <ImageIcon size={24} className="mx-auto text-muted-foreground/50" />
             <h3 className="mt-4 font-medium">No media uploaded yet</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Upload images and videos from the post editor or media upload area.
+              Upload images and videos here or from supported content editors. Maximum file size: 4 MB.
             </p>
           </div>
         ) : (
