@@ -241,10 +241,17 @@ export async function getMilestones(): Promise<JourneyMilestone[]> {
   const conn = await getDatabase();
   try {
     return await conn
-      .prepare(
-        'SELECT * FROM journey_milestones ORDER BY sort_order ASC, milestone_date DESC'
-      )
+      .prepare('SELECT * FROM journey_milestones WHERE is_visible = 1 ORDER BY sort_order ASC, milestone_date DESC')
       .all() as JourneyMilestone[];
+  } finally {
+    conn.close();
+  }
+}
+
+export async function getAllMilestones(): Promise<JourneyMilestone[]> {
+  const conn = await getDatabase();
+  try {
+    return await conn.prepare('SELECT * FROM journey_milestones ORDER BY sort_order ASC, milestone_date DESC').all() as JourneyMilestone[];
   } finally {
     conn.close();
   }
