@@ -60,6 +60,12 @@ export default async function JourneyPage() {
                     {milestone.title}
                   </h2>
 
+                  {milestone.image_url && (
+                    <div className="mt-4 overflow-hidden rounded-xl border border-border/70">
+                      <img src={milestone.image_url} alt={milestone.title} className="max-h-[420px] w-full object-cover" loading="lazy" />
+                    </div>
+                  )}
+
                   {milestone.category && (
                     <span className="mt-2.5 inline-block rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                       {milestone.category}
