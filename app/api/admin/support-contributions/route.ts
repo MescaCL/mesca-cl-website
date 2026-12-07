@@ -44,3 +44,42 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ message: 'Could not update contribution.' }, { status: 500 });
   } finally { db.close(); }
 }
+
+
+export async function DELETE(request: NextRequest) {
+  const csrfError = requireCsrf(request);
+  if (csrfError) return csrfError;
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
+  let body: { id?: string; confirm?: string };
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ message: 'Invalid request body.' }, { status: 400 });
+  }
+  if (!body.id || body.confirm !== 'REMOVE_TEST_SUBMISSION') {
+    return NextResponse.json({ message: 'A contribution ID and explicit test-removal confirmation are required.' }, { status: 422 });
+  }
+
+  const db = await getDatabase();
+  try {
+    const existing = await db.prepare(
+      'SELECT supporter_name, supporter_email, campaign_title, currency, amount, status FROM support_contributions WHERE id = ?'
+    ).get(body.id) as { supporter_name: string; supporter_email: string | null; campaign_title: string; currency: string; amount: number; status: string } | undefined;
+    if (!existing) return NextResponse.json({ message: 'Submission not found; it may already have been removed.' }, { status: 404 });
+
+    await auditLog(
+      (await getSession())?.userId ?? null,
+      'removed_test_submission',
+      'support_contribution',
+      body.id,
+      'Admin-confirmed test submission cleanup',
+      getClientIp(request)
+    );
+    const result = await db.prepare('DELETE FROM support_contributions WHERE id = ?').run(body.id);
+    if (!result.changes) return NextResponse.json({ message: 'Submission not found.' }, { status: 404 });
+    return NextResponse.json({ message: 'Test submission removed.' });
+  } catch (error) {
+    console.error('[admin:support-contributions] test cleanup failed', error);
+    return NextResponse.json({ message: 'Could not remove test submission.' }, { status: 500 });
+  } finally { db.close(); }
+}
