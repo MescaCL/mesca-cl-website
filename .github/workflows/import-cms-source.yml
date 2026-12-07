@@ -23,7 +23,7 @@ jobs:
 
       - name: Download and verify source archive
         env:
-          ARCHIVE_SHA256: "09c8841aea417142d3b437ccfbfe207c7474972972f83bd31cf2ae57e5be2499"
+          ARCHIVE_SHA256: "1fc8f52169fea5bf955f65e5f57e11abf800285ba3aba0a18d8a68c988a5eaca"
         run: |
           curl --fail --location --retry 3 "https://sb-18amg5b2v4sc.vercel.run/mesca-cms-changes.tar.gz" -o /tmp/mesca-cms-changes.tar.gz
           echo "$ARCHIVE_SHA256  /tmp/mesca-cms-changes.tar.gz" | sha256sum --check -
