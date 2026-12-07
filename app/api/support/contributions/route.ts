@@ -32,19 +32,24 @@ export async function POST(request: NextRequest) {
   }
 
   const campaignId = String(form.get('campaignId') ?? '').trim();
-  const supporterName = String(form.get('name') ?? '').trim();
+  const anonymous = String(form.get('anonymous') ?? '') === 'yes';
+  const submittedName = String(form.get('name') ?? '').trim();
+  const supporterName = anonymous ? 'Anonymous' : (submittedName || 'Supporter');
   const supporterEmail = String(form.get('email') ?? '').trim().toLowerCase();
   const currency = String(form.get('currency') ?? '').trim().toUpperCase();
   const amountRaw = String(form.get('amount') ?? '').trim();
   const amount = Number(amountRaw);
-  const transactionReference = String(form.get('transactionReference') ?? '').trim().toUpperCase();
+  const submittedReference = String(form.get('transactionReference') ?? '').trim().toUpperCase();
   const receipt = form.get('receipt');
 
-  if (!campaignId || supporterName.length < 2 || supporterName.length > 160) return NextResponse.json({ message: 'Please enter your name.' }, { status: 422 });
+  if (!campaignId || (!anonymous && submittedName.length > 160)) return NextResponse.json({ message: 'Please check your details and try again.' }, { status: 422 });
   if (supporterEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supporterEmail)) return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 422 });
   if (!['NGN','USD','GBP','EUR'].includes(currency)) return NextResponse.json({ message: 'Choose an available currency.' }, { status: 422 });
   if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(amountRaw) || !Number.isFinite(amount) || amount <= 0) return NextResponse.json({ message: 'Enter a valid amount sent (up to two decimal places).' }, { status: 422 });
-  if (transactionReference.length < 4 || transactionReference.length > 160) return NextResponse.json({ message: 'Enter your bank transaction reference.' }, { status: 422 });
+  if (submittedReference && (submittedReference.length < 4 || submittedReference.length > 160)) return NextResponse.json({ message: 'If you enter a bank reference, it must be at least 4 characters.' }, { status: 422 });
+  // The existing schema requires a unique reference. Use a private internal marker
+  // when a supporter has no bank reference, so the public field can remain optional.
+  const transactionReference = submittedReference || `NOT-PROVIDED-${generateId()}`;
   if (receipt !== null && !(receipt instanceof File)) return NextResponse.json({ message: 'Invalid receipt upload.' }, { status: 422 });
   const receiptFile = receipt instanceof File && receipt.size > 0 ? receipt : null;
   if (receiptFile && receiptFile.size > MAX_RECEIPT_BYTES) return NextResponse.json({ message: 'Receipt must be 3 MB or smaller.' }, { status: 413 });
@@ -89,16 +94,27 @@ export async function POST(request: NextRequest) {
       throw error;
     }
     if (isEmailDeliveryConfigured()) {
+      if (supporterEmail) {
+        try {
+          await sendTransactionalEmail({
+            to: supporterEmail,
+            replyTo: PUBLIC_CONTACT_EMAIL,
+            subject: 'Thank you for supporting my journey',
+            html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.7;color:#222"><h2>Thank you for being part of this journey.</h2><p>I'm genuinely grateful that you chose to support my work and the things I'm building. Every contribution means a lot, and I don't take your generosity for granted.</p><p>I've received your payment details and will check the receiving account. I'll send you another note once your transfer has been verified.</p><p>With appreciation,<br/><strong>Mesca CL</strong></p></div>`,
+            text: 'Thank you for being part of this journey. I am genuinely grateful that you chose to support my work and the things I am building. Every contribution means a lot, and I do not take your generosity for granted. I have received your payment details and will check the receiving account. I will send you another note once your transfer has been verified. With appreciation, Mesca CL.',
+          });
+        } catch (error) { console.error('[support:contributions] supporter thank-you email failed', error); }
+      }
       try {
         await sendTransactionalEmail({
           to: PUBLIC_CONTACT_EMAIL,
           subject: `Support payment confirmation received · ${currency} ${amount}`,
-          html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>New support payment claim</h2><p><strong>Campaign:</strong> ${escapeEmailHtml(campaign.title)}</p><p><strong>Supporter:</strong> ${escapeEmailHtml(supporterName)}</p><p><strong>Amount:</strong> ${amount} ${currency}</p><p><strong>Reference:</strong> ${escapeEmailHtml(transactionReference)}</p><p>Status: Pending verification. Check the receiving bank account before confirming.</p><p><a href="${(process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin).replace(/\/$/, '')}/admin/support-campaigns">Review in admin dashboard</a></p></div>`,
+          html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>New support payment claim</h2><p><strong>Campaign:</strong> ${escapeEmailHtml(campaign.title)}</p><p><strong>Supporter:</strong> ${escapeEmailHtml(supporterName)}</p><p><strong>Amount:</strong> ${amount} ${currency}</p><p><strong>Bank reference:</strong> ${submittedReference ? escapeEmailHtml(submittedReference) : 'Not provided'}</p><p>Status: Pending verification. Check the receiving bank account before confirming.</p><p><a href="${(process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin).replace(/\/$/, '')}/admin/support-campaigns">Review in admin dashboard</a></p></div>`,
           text: `New support payment claim: ${campaign.title}; ${supporterName}; ${amount} ${currency}; reference ${transactionReference}. Pending verification.`,
         });
       } catch (error) { console.error('[support:contributions] admin notification email failed', error); }
     }
-    return NextResponse.json({ message: 'Your payment confirmation has been submitted. It will remain pending until the transfer is verified in the receiving account.', reference: id }, { status: 201 });
+    return NextResponse.json({ message: 'Thank you. Your support details have been received.', reference: id }, { status: 201 });
   } catch (error) {
     console.error('[support:contributions] submission failed', error);
     return NextResponse.json({ message: 'We could not submit your confirmation. Please try again.' }, { status: 500 });
