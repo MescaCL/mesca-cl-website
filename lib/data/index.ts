@@ -10,15 +10,8 @@ export * from './content';
 /* ------------------------------------------------------------------ */
 
 export async function getProfile(): Promise<Profile | null> {
-  const conn = await getDatabase();
-  try {
-    const row = await conn
-      .prepare('SELECT * FROM profiles ORDER BY created_at ASC LIMIT 1')
-      .get() as Profile | undefined;
-    return row ?? null;
-  } finally {
-    conn.close();
-  }
+  const rows = await executePrimary('SELECT * FROM profiles ORDER BY created_at ASC LIMIT 1');
+  return (rows[0] as Profile | undefined) ?? null;
 }
 
 export async function updateProfile(data: Partial<Profile>): Promise<Profile | null> {
@@ -182,15 +175,10 @@ export async function updateProfile(data: Partial<Profile>): Promise<Profile | n
 /* ------------------------------------------------------------------ */
 
 export async function getSocialLinks(onlyVisible = true): Promise<SocialLink[]> {
-  const conn = await getDatabase();
-  try {
-    const sql = onlyVisible
-      ? 'SELECT * FROM social_links WHERE is_visible = 1 ORDER BY sort_order ASC'
-      : 'SELECT * FROM social_links ORDER BY sort_order ASC';
-    return await conn.prepare(sql).all() as SocialLink[];
-  } finally {
-    conn.close();
-  }
+  const sql = onlyVisible
+    ? 'SELECT * FROM social_links WHERE is_visible = 1 ORDER BY sort_order ASC'
+    : 'SELECT * FROM social_links ORDER BY sort_order ASC';
+  return await executePrimary(sql) as unknown as SocialLink[];
 }
 
 export async function createSocialLink(data: Partial<SocialLink>): Promise<SocialLink> {
@@ -252,25 +240,12 @@ export async function deleteSocialLink(id: string): Promise<boolean> {
 /* ------------------------------------------------------------------ */
 
 export async function getCategories(): Promise<Category[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn.prepare('SELECT * FROM categories ORDER BY name ASC').all() as Category[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM categories ORDER BY name ASC') as unknown as Category[];
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  const conn = await getDatabase();
-  try {
-    return (
-      (await conn.prepare('SELECT * FROM categories WHERE slug = ?').get(slug) as
-        | Category
-        | undefined) ?? null
-    );
-  } finally {
-    conn.close();
-  }
+  const rows = await executePrimary('SELECT * FROM categories WHERE slug = ?', [slug]);
+  return (rows[0] as Category | undefined) ?? null;
 }
 
 export async function createCategory(data: Partial<Category>): Promise<Category> {
@@ -328,24 +303,12 @@ export async function deleteCategory(id: string): Promise<boolean> {
 /* ------------------------------------------------------------------ */
 
 export async function getSetting(key: string): Promise<string | null> {
-  const conn = await getDatabase();
-  try {
-    const row = await conn.prepare('SELECT value FROM site_settings WHERE key = ?').get(key) as
-      | { value: string | null }
-      | undefined;
-    return row?.value ?? null;
-  } finally {
-    conn.close();
-  }
+  const rows = await executePrimary('SELECT value FROM site_settings WHERE key = ?', [key]);
+  return (rows[0] as { value: string | null } | undefined)?.value ?? null;
 }
 
 export async function getAllSettings(): Promise<SiteSetting[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn.prepare('SELECT * FROM site_settings ORDER BY key ASC').all() as SiteSetting[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM site_settings ORDER BY key ASC') as unknown as SiteSetting[];
 }
 
 export async function setSetting(key: string, value: string): Promise<void> {
@@ -368,51 +331,24 @@ export async function setSetting(key: string, value: string): Promise<void> {
 /* ------------------------------------------------------------------ */
 
 export async function getCommentsByPost(postId: string, approvedOnly = true): Promise<Comment[]> {
-  const conn = await getDatabase();
-  try {
-    if (approvedOnly) {
-      return await conn
-        .prepare('SELECT * FROM comments WHERE post_id = ? AND status = ? ORDER BY created_at ASC')
-        .all(postId, 'approved') as Comment[];
-    }
-    if (postId) {
-      return await conn
-        .prepare('SELECT * FROM comments WHERE post_id = ? ORDER BY created_at DESC')
-        .all(postId) as Comment[];
-    }
-    return await conn
-      .prepare('SELECT * FROM comments ORDER BY created_at DESC')
-      .all() as Comment[];
-  } finally {
-    conn.close();
+  if (approvedOnly) {
+    return await executePrimary('SELECT * FROM comments WHERE post_id = ? AND status = ? ORDER BY created_at ASC', [postId, 'approved']) as unknown as Comment[];
   }
+  if (postId) {
+    return await executePrimary('SELECT * FROM comments WHERE post_id = ? ORDER BY created_at DESC', [postId]) as unknown as Comment[];
+  }
+  return await executePrimary('SELECT * FROM comments ORDER BY created_at DESC') as unknown as Comment[];
 }
 
 export async function getApprovedComments(postId?: string): Promise<Comment[]> {
-  const conn = await getDatabase();
-  try {
-    if (postId) {
-      return await conn
-        .prepare('SELECT * FROM comments WHERE post_id = ? AND status = ? ORDER BY created_at ASC')
-        .all(postId, 'approved') as Comment[];
-    }
-    return await conn
-      .prepare('SELECT * FROM comments WHERE status = ? ORDER BY created_at DESC')
-      .all('approved') as Comment[];
-  } finally {
-    conn.close();
+  if (postId) {
+    return await executePrimary('SELECT * FROM comments WHERE post_id = ? AND status = ? ORDER BY created_at ASC', [postId, 'approved']) as unknown as Comment[];
   }
+  return await executePrimary('SELECT * FROM comments WHERE status = ? ORDER BY created_at DESC', ['approved']) as unknown as Comment[];
 }
 
 export async function getPendingComments(): Promise<Comment[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn
-      .prepare('SELECT * FROM comments WHERE status = ? ORDER BY created_at DESC')
-      .all('pending') as Comment[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM comments WHERE status = ? ORDER BY created_at DESC', ['pending']) as unknown as Comment[];
 }
 
 export async function createComment(data: {
@@ -709,26 +645,15 @@ interface CtaBandConfig {
 }
 
 export async function getCtaBandConfig(): Promise<CtaBandConfig> {
-  const conn = await getDatabase();
-  try {
-    const heading = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = 'cta_band_heading'")
-      .get() as { value: string | null } | undefined;
-    const description = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = 'cta_band_description'")
-      .get() as { value: string | null } | undefined;
-
-    const legacyHeading = 'Have an idea OR something to tell Me??';
-    const legacyDescription = "I'm always up for collaborating on meaningful products, mentoring early builders, or simply talking about what it takes to ship.";
-    return {
-      heading: !heading?.value || heading.value === legacyHeading ? 'Have an idea worth building?' : heading.value,
-      description: !description?.value || description.value === legacyDescription
-        ? 'Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.'
-        : description.value,
-    };
-  } finally {
-    conn.close();
-  }
+  const [heading, description] = await Promise.all([getSetting('cta_band_heading'), getSetting('cta_band_description')]);
+  const legacyHeading = 'Have an idea OR something to tell Me??';
+  const legacyDescription = "I'm always up for collaborating on meaningful products, mentoring early builders, or simply talking about what it takes to ship.";
+  return {
+    heading: !heading || heading === legacyHeading ? 'Have an idea worth building?' : heading,
+    description: !description || description === legacyDescription
+      ? 'Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.'
+      : description,
+  };
 }
 
 export async function setCtaBandConfig(config: {
@@ -745,21 +670,12 @@ interface FooterExploreLink {
 }
 
 export async function getFooterExploreLinks(): Promise<FooterExploreLink[]> {
-  const conn = await getDatabase();
+  const value = await getSetting('footer_explore_links');
+  if (!value) return [];
   try {
-    const row = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = 'footer_explore_links'")
-      .get() as { value: string | null } | undefined;
-
-    if (!row?.value) return [];
-
-    try {
-      return JSON.parse(row.value) as FooterExploreLink[];
-    } catch {
-      return [];
-    }
-  } finally {
-    conn.close();
+    return JSON.parse(value) as FooterExploreLink[];
+  } catch {
+    return [];
   }
 }
 
@@ -794,27 +710,17 @@ const PAGE_META_DEFAULTS: Record<string, PageMetadata> = {
 };
 
 export async function getPageMetadata(page: 'about' | 'support' | 'blog' | 'projects' | 'contact' | 'journey' | 'books'): Promise<PageMetadata> {
-  const conn = await getDatabase();
-  try {
-    const defaults = PAGE_META_DEFAULTS[page];
-    const eyebrow = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = ?")
-      .get(`${page}_eyebrow`) as { value: string | null } | undefined;
-    const title = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = ?")
-      .get(`${page}_title`) as { value: string | null } | undefined;
-    const description = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = ?")
-      .get(`${page}_description`) as { value: string | null } | undefined;
-
-    return {
-      eyebrow: eyebrow?.value ?? defaults.eyebrow,
-      title: title?.value ?? defaults.title,
-      description: description?.value ?? defaults.description,
-    };
-  } finally {
-    conn.close();
-  }
+  const defaults = PAGE_META_DEFAULTS[page];
+  const [eyebrow, title, description] = await Promise.all([
+    getSetting(`${page}_eyebrow`),
+    getSetting(`${page}_title`),
+    getSetting(`${page}_description`),
+  ]);
+  return {
+    eyebrow: eyebrow ?? defaults.eyebrow,
+    title: title ?? defaults.title,
+    description: description ?? defaults.description,
+  };
 }
 
 export async function setPageMetadata(
@@ -827,15 +733,7 @@ export async function setPageMetadata(
 }
 
 export async function getContactResponseTime(): Promise<string> {
-  const conn = await getDatabase();
-  try {
-    const row = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = 'contact_response_time'")
-      .get() as { value: string | null } | undefined;
-    return row?.value ?? '';
-  } finally {
-    conn.close();
-  }
+  return (await getSetting('contact_response_time')) ?? '';
 }
 
 export type HomepageSectionKey = 'featured_work' | 'now_building' | 'journey_preview' | 'latest_writing';
@@ -901,26 +799,16 @@ const HOMEPAGE_META_DEFAULTS: HomepageMetadata = {
 };
 
 export async function getHomepageMetadata(): Promise<HomepageMetadata> {
-  const conn = await getDatabase();
-  try {
-    const eyebrow = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = 'homepage_eyebrow'")
-      .get() as { value: string | null } | undefined;
-    const title = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = 'homepage_title'")
-      .get() as { value: string | null } | undefined;
-    const description = await conn
-      .prepare("SELECT value FROM site_settings WHERE key = 'homepage_description'")
-      .get() as { value: string | null } | undefined;
-
-    return {
-      eyebrow: eyebrow?.value ?? HOMEPAGE_META_DEFAULTS.eyebrow,
-      title: !title?.value || title.value === 'Mesca CL - Portfolio & Projects' || title.value === 'Building a life of purpose, one chapter at a time.' ? HOMEPAGE_META_DEFAULTS.title : title.value,
-      description: !description?.value || description.value === 'Building the future, one project at a time. Showcasing designed, built, and shipped work.' ? HOMEPAGE_META_DEFAULTS.description : description.value,
-    };
-  } finally {
-    conn.close();
-  }
+  const [eyebrow, title, description] = await Promise.all([
+    getSetting('homepage_eyebrow'),
+    getSetting('homepage_title'),
+    getSetting('homepage_description'),
+  ]);
+  return {
+    eyebrow: eyebrow ?? HOMEPAGE_META_DEFAULTS.eyebrow,
+    title: !title || title === 'Mesca CL - Portfolio & Projects' || title === 'Building a life of purpose, one chapter at a time.' ? HOMEPAGE_META_DEFAULTS.title : title,
+    description: !description || description === 'Building the future, one project at a time. Showcasing designed, built, and shipped work.' ? HOMEPAGE_META_DEFAULTS.description : description,
+  };
 }
 
 export async function setHomepageMetadata(metadata: Partial<HomepageMetadata>): Promise<void> {
