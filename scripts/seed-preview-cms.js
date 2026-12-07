@@ -12,7 +12,7 @@ async function main() {
       args: ['mescacl@gmail.com'],
     });
     await client.execute({
-      sql: "INSERT INTO site_settings (key, value, category) VALUES ('contact_email', ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, category = excluded.category, updated_at = CURRENT_TIMESTAMP",
+      sql: "INSERT INTO site_settings (key, value) VALUES ('contact_email', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, category = excluded.category, updated_at = CURRENT_TIMESTAMP",
       args: ['mescacl@gmail.com'],
     });
 
@@ -30,7 +30,7 @@ async function main() {
 
     for (const [key, value] of defaults) {
       await client.execute({
-        sql: "INSERT INTO site_settings (key, value, category) VALUES (?, ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''",
+        sql: "INSERT INTO site_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''",
         args: [key, value],
       });
     }
@@ -44,7 +44,7 @@ async function main() {
     const footerLinks = await client.execute("SELECT value FROM site_settings WHERE key = 'footer_explore_links'");
     if (footerLinks.rows.length === 0 || !String(footerLinks.rows[0]?.value ?? '').trim()) {
       await client.execute({
-        sql: "INSERT INTO site_settings (key, value, category) VALUES ('footer_explore_links', ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP",
+        sql: "INSERT INTO site_settings (key, value) VALUES ('footer_explore_links', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP",
         args: [JSON.stringify([{ href: '/support', label: 'Support' }])],
       });
     } else {
