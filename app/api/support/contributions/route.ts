@@ -45,13 +45,13 @@ export async function POST(request: NextRequest) {
   if (!['NGN','USD','GBP','EUR'].includes(currency)) return NextResponse.json({ message: 'Choose an available currency.' }, { status: 422 });
   if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(amountRaw) || !Number.isFinite(amount) || amount <= 0) return NextResponse.json({ message: 'Enter a valid amount sent (up to two decimal places).' }, { status: 422 });
   if (transactionReference.length < 4 || transactionReference.length > 160) return NextResponse.json({ message: 'Enter your bank transaction reference.' }, { status: 422 });
-  if (!(receipt instanceof File) || receipt.size === 0) return NextResponse.json({ message: 'A receipt or payment confirmation is required.' }, { status: 422 });
-  if (receipt.size > MAX_RECEIPT_BYTES) return NextResponse.json({ message: 'Receipt must be 3 MB or smaller.' }, { status: 413 });
-  if (!ALLOWED_RECEIPT_TYPES.has(receipt.type)) return NextResponse.json({ message: 'Upload a JPG, PNG, WebP or PDF receipt.' }, { status: 415 });
-
-  const receiptBytes = Buffer.from(await receipt.arrayBuffer());
-  const actualMime = detectReceiptMime(receiptBytes);
-  if (!actualMime || !ALLOWED_RECEIPT_TYPES.has(actualMime)) return NextResponse.json({ message: 'The uploaded file is not a valid JPG, PNG, WebP or PDF receipt.' }, { status: 415 });
+  if (receipt !== null && !(receipt instanceof File)) return NextResponse.json({ message: 'Invalid receipt upload.' }, { status: 422 });
+  const receiptFile = receipt instanceof File && receipt.size > 0 ? receipt : null;
+  if (receiptFile && receiptFile.size > MAX_RECEIPT_BYTES) return NextResponse.json({ message: 'Receipt must be 3 MB or smaller.' }, { status: 413 });
+  if (receiptFile && !ALLOWED_RECEIPT_TYPES.has(receiptFile.type)) return NextResponse.json({ message: 'Upload a JPG, PNG, WebP or PDF receipt.' }, { status: 415 });
+  const receiptBytes = receiptFile ? Buffer.from(await receiptFile.arrayBuffer()) : Buffer.alloc(0);
+  const actualMime = receiptFile ? detectReceiptMime(receiptBytes) : null;
+  if (receiptFile && (!actualMime || !ALLOWED_RECEIPT_TYPES.has(actualMime))) return NextResponse.json({ message: 'The uploaded file is not a valid JPG, PNG, WebP or PDF receipt.' }, { status: 415 });
 
   const db = await getDatabase();
   try {
@@ -75,12 +75,13 @@ export async function POST(request: NextRequest) {
     if (!paymentMethod) return NextResponse.json({ message: 'That payment currency is not currently available.' }, { status: 422 });
 
     const id = generateId();
-    const receiptData = receiptBytes.toString('base64');
+    const receiptData = receiptFile ? receiptBytes.toString('base64') : '';
+    const receiptFilename = receiptFile ? receiptFile.name.replace(/[\r\n\\/]/g, '_').slice(0, 180) : '';
     try {
       await db.prepare(`INSERT INTO support_contributions
         (id, campaign_id, campaign_title, supporter_name, supporter_email, currency, amount, transaction_reference, receipt_filename, receipt_mime, receipt_data)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(id, campaign.id, campaign.title, supporterName, supporterEmail || null, currency, amountRaw, transactionReference, receipt.name.replace(/[\r\n\\/]/g, '_').slice(0, 180), actualMime, receiptData);
+        .run(id, campaign.id, campaign.title, supporterName, supporterEmail || null, currency, amountRaw, transactionReference, receiptFilename, actualMime ?? '', receiptData);
     } catch (error: any) {
       if (String(error?.message ?? '').toLowerCase().includes('unique')) {
         return NextResponse.json({ message: 'That transaction reference has already been submitted.' }, { status: 409 });
