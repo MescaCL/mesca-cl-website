@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Radio } from 'lucide-react';
 import { SectionHeading } from '@/components/sections/section-heading';
 import { StatusBadge } from '@/components/shared/status-badge';
+import { ContentRenderer } from '@/components/public/content-renderer';
 import type { NowItem } from '@/types';
 
 interface NowBuildingProps {
