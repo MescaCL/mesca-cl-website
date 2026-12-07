@@ -22,6 +22,7 @@ export async function SiteFooter({ profile, socialLinks }: SiteFooterProps) {
     exploreHeading,
     contactHeading,
     copyrightSuffix,
+    savedContactEmail,
   ] = await Promise.all([
     getFooterExploreLinks(),
     getSetting('footer_newsletter_heading'),
