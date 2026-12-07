@@ -74,9 +74,7 @@ export default async function JourneyPage() {
                   )}
 
                   {milestone.description && (
-                    <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                      {milestone.description}
-                    </p>
+                    <ContentRenderer content={milestone.description} className="prose prose-neutral dark:prose-invert mt-3 max-w-none text-[15px] leading-relaxed text-muted-foreground [&_img]:rounded-xl [&_a]:text-primary" />
                   )}
                 </div>
               </li>
