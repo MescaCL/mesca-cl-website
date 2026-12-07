@@ -89,6 +89,7 @@ async function main() {
       ['cta_band_description', 'Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.'],
       ['cta_band_button_label', "Let's talk"],
       ['header_contact_button_label', "Let's talk"],
+      ['public_contact_email', 'mescacl@gmail.com'],
     ];
     for (const [key, value] of savedDefaults) {
       await client.execute({
