@@ -66,9 +66,7 @@ export function JourneyPreview({ milestones, copy }: JourneyPreviewProps) {
             </h3>
 
             {milestone.description && (
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                {milestone.description}
-              </p>
+              <ContentRenderer content={milestone.description} className="prose prose-neutral dark:prose-invert mt-2 line-clamp-3 max-w-none text-sm leading-relaxed text-muted-foreground [&_img]:rounded-lg [&_img]:max-h-40" />
             )}
           </li>
         ))}
