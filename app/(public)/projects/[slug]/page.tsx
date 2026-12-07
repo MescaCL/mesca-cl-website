@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink, Github, Calendar, Tag } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { getProjectBySlug, getProjects } from '@/lib/data/content';
 import { Gallery, parseGalleryUrls } from '@/components/public/gallery';
+import { ContentRenderer } from '@/components/public/content-renderer';
 
 export const dynamic = 'force-dynamic';
 
