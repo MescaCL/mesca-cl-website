@@ -40,30 +40,28 @@
 - Admin-to-production publishing is direct: API writes → database → public page reads
 
 ### Media Storage (`lib/media-storage.ts`)
-- `storeUploadedFile()` supports Cloudflare R2 (when `R2_*` env vars are set) with local `public/uploads` fallback
-- `deleteStoredFile()` supports cleanup for both R2 and local storage
-- Media library API (`app/api/admin/media/route.ts`) already uses `storeUploadedFile()` correctly
-- Profile upload now uses `storeUploadedFile()` (this fix)
+- Production uses Vercel Blob when `BLOB_READ_WRITE_TOKEN` is configured; Cloudinary and Cloudflare R2 are also supported providers.
+- The production Vercel Blob token is configured for production, preview and development.
+- The production build runs `scripts/verify-blob-storage.mjs`, which successfully uploaded and deleted a temporary file in the current production deployment.
+- Production uploads fail safely when no durable provider is configured; the code does not silently fall back to Vercel's ephemeral filesystem.
+- The media library and profile upload routes both use `storeUploadedFile()`.
+- Media deletion now checks public content references before removing a file, and failed uploads clean up orphaned remote files.
 
-### Environment Variables (`.env.local`)
-Configured: `NEXT_PUBLIC_SITE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, `SESSION_COOKIE_NAME`, `SESSION_MAX_AGE`, `CONTACT_EMAIL`, `PHONE_NUMBER`, `WHATSAPP_NUMBER`, `WHATSAPP_PRESET_MESSAGE`, `TURSO_AUTH_TOKEN`, `TURSO_DATABASE_URL`
-
-Not configured: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_BASE_URL`, `COOKIE_SECURE`
+### Environment Variables
+- Vercel production has the required Blob storage token and the database/auth configuration entries. Secret values are never recorded in this document.
+- Cloudinary and R2 are optional alternatives; neither is required for new uploads while Vercel Blob is active.
 
 ## Remaining Work (Not Yet Completed)
 
-### 1. Cloudflare R2 Configuration
-R2 is NOT configured in `.env.local` or Vercel project settings. Without R2 credentials:
-- Production uploads fall through — `isR2Configured()` returns `false`, so `storeUploadedFile()` uses local `public/uploads` which is NOT durable on Vercel's serverless filesystem
-- Uploaded files will be lost on redeployment or serverless function recycle
-
-**Required action:** Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, and optionally `R2_PUBLIC_BASE_URL` in Vercel project settings. Do NOT commit these to git.
+### 1. Authenticated Admin-to-Public Verification
+- The current production deployment and public routes can be checked without signing in.
+- A real create/edit/publish/upload round trip still needs an authenticated admin browser session.
+- Do not create fake public posts or alter real supporter/payment records to test publishing.
 
 ### 2. Profile Photo on Production Website
-The profile photo fix has been verified locally but NOT yet deployed to production. After deployment:
-- Test uploading a profile photo through /admin/settings
-- Verify it appears on the homepage hero section
-- Verify the old base64 data URL (if any exists in production) is replaced
+- The upload path is wired to persistent media storage.
+- Still verify an actual new profile-photo upload through `/admin/settings` and confirm it appears on the live homepage.
+- Existing profile image URLs are left untouched until an authenticated upload is deliberately performed.
 
 ### 3. Existing Base64 Profile Images
 If the production database contains a `profile_image_url` stored as a base64 data URL (from before this fix), it will still render as a data URL in the hero component. It will need to be re-uploaded through the admin dashboard to be stored properly.
@@ -185,3 +183,12 @@ Production verification: `GET /api/admin/settings` returns 401 with `application
 | Test admin account | ⚠️ Local only | `test@mesca.cl` exists in local SQLite DB only, not in production Turso DB. Not created in production per safety rules. |
 | Broader browser testing | ⚠️ Pending | Settings page tested locally. Other admin pages (posts, media, comments, etc.) not yet browser-tested against production. |
 | /support page | ⚠️ Pre-existing | 500 error due to missing `sort_order` column — migration applied locally, may need to be applied on Vercel's database instance |
+
+## Latest Integration Hardening
+
+- Media uploads now remove the newly stored remote file if the database connection or media-record write fails.
+- Media-library deletion is blocked with HTTP 409 while the URL is referenced by posts (including rich text and galleries), projects, profile, journey milestones, Now items, support campaign covers, homepage sections, or CMS settings.
+- Media deletion removes the library record before remote cleanup, so a cleanup failure can leave only an unreferenced storage object rather than a broken public image.
+- The media library displays the server's specific protection/cleanup message instead of a generic failure.
+- Production Blob upload/delete verification passed in the deployment build. Public route smoke checks returned HTTP 200 for Home, Journal, Books, Projects, Journey, Support and Admin sign-in.
+- Full authenticated browser publishing verification remains pending; no claim of end-to-end completion is made until it passes.
