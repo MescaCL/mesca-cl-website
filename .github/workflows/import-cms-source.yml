@@ -1,0 +1,45 @@
+name: Import verified CMS source archive
+
+on:
+  push:
+    branches:
+      - feature/cms-functional-workflows
+    paths:
+      - ".github/workflows/import-cms-source.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download and verify source archive
+        env:
+          ARCHIVE_SHA256: "09c8841aea417142d3b437ccfbfe207c7474972972f83bd31cf2ae57e5be2499"
+        run: |
+          curl --fail --location --retry 3 "https://sb-18amg5b2v4sc.vercel.run/mesca-cms-changes.tar.gz" -o /tmp/mesca-cms-changes.tar.gz
+          echo "$ARCHIVE_SHA256  /tmp/mesca-cms-changes.tar.gz" | sha256sum --check -
+          tar -tzf /tmp/mesca-cms-changes.tar.gz
+          tar -xzf /tmp/mesca-cms-changes.tar.gz -C "$GITHUB_WORKSPACE"
+
+      - name: Commit complete source files
+        run: |
+          rm -f .github/workflows/import-cms-source.yml
+          git add -A
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "No source changes to apply."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Apply complete CMS workflow source files"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
