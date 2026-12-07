@@ -428,7 +428,6 @@ export async function createSupportCampaign(data: SupportCampaignForm): Promise<
 export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportCampaign[]> {
   const rows = await executePrimary('SELECT * FROM support_campaigns ORDER BY sort_order ASC, created_at DESC') as unknown as SupportCampaign[];
   const enabledRows = rows.filter((row) => Number(row.is_enabled) === 1);
-  console.info('[support:campaigns] primary read', { totalCampaigns: rows.length, enabledCampaigns: enabledRows.length, enabledFlags: rows.map((row) => row.is_enabled) });
   return onlyEnabled ? enabledRows : rows;
 }
 
