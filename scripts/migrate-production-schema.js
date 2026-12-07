@@ -49,6 +49,7 @@ async function main() {
 
     // Bring forward columns introduced after the original schema was created.
     await ensureColumn(client, 'site_settings', 'category', "TEXT DEFAULT 'general'");
+    await ensureColumn(client, 'journey_milestones', 'is_visible', 'INTEGER DEFAULT 1');
     await ensureColumn(client, 'support_campaigns', 'sort_order', 'INTEGER DEFAULT 0');
     await ensureColumn(client, 'support_campaigns', 'bank_account_holder', 'TEXT');
     await ensureColumn(client, 'support_campaigns', 'bank_name', 'TEXT');
