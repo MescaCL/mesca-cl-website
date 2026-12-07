@@ -3,6 +3,7 @@ import { Milestone, MapPin } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { getMilestones, getNowItems } from '@/lib/data/content';
 import { getPageMetadata } from '@/lib/data';
+import { ContentRenderer } from '@/components/public/content-renderer';
 
 export const dynamic = 'force-dynamic';
 
