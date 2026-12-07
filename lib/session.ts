@@ -4,7 +4,7 @@ import { verifyToken, JWTPayload, getUserById } from './auth';
 export const SESSION_COOKIE_NAME = process.env.SESSION_COOKIE_NAME || 'mesca_session';
 
 export async function isAuthenticated(): Promise<boolean> {
-  const session = getSession();
+  const session = await getSession();
   if (!session || session.role !== 'admin') return false;
   const user = await getUserById(session.userId);
   if (!user || user.role !== 'admin') return false;
@@ -33,35 +33,4 @@ export function formatSessionDuration(seconds: number = SESSION_MAX_AGE): string
     parts.push(`${remainingSeconds} second${remainingSeconds === 1 ? '' : 's'}`);
   }
 
-  return parts.length > 0 ? parts.join(' ') : '0 seconds';
-}
-
-export function isCookieSecure(): boolean {
-  const override = process.env.COOKIE_SECURE;
-  if (override !== undefined) {
-    return override.toLowerCase() === 'true' || override === '1';
-  }
-  return process.env.NODE_ENV === 'production';
-}
-
-export function sessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
-  return {
-    name: SESSION_COOKIE_NAME,
-    httpOnly: true,
-    path: '/',
-    maxAge,
-    sameSite: 'lax' as const,
-    secure: isCookieSecure(),
-  };
-}
-
-export function getSession(): JWTPayload | null {
-  try {
-    const cookieStore = cookies();
-    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    if (!token) return null;
-    return verifyToken(token);
-  } catch {
-    return null;
-  }
-}
+  return parts.length > 0 ? parts.join(' ') : '0 sec¶»§q«^

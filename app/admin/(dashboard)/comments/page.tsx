@@ -22,7 +22,7 @@ async function getPostTitle(postId: string | null): Promise<string> {
 }
 
 export default async function AdminCommentsPage() {
-  const session = getSession();
+  const session = await getSession();
   if (!session?.userId) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12">
@@ -41,25 +41,4 @@ export default async function AdminCommentsPage() {
     const comments = await conn.prepare('SELECT * FROM comments ORDER BY created_at DESC').all() as Comment[];
     const pendingCount = await conn.prepare('SELECT COUNT(*) as count FROM comments WHERE status = ?').get('pending') as { count: number };
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold">Comments</h1>
-          <p className="text-sm text-gray-500">{postTitle} Â· {comments.length} total Â· {pendingCount.count} pending</p>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="bg-white rounded border p-4">
-            <h2 className="text-sm font-semibold text-gray-600 mb-3">Approved comments</h2>
-            <CommentsList postId={postId ?? ''} initialComments={comments.filter((c) => c.status === 'approved')} approvedOnly={true} />
-          </div>
-          <div className="bg-amber-50 border border-amber-200 rounded p-4">
-            <h2 className="text-sm font-semibold text-amber-700 mb-3">Pending approvals</h2>
-            <CommentsList postId={postId ?? ''} initialComments={comments.filter((c) => c.status === 'pending')} approvedOnly={false} />
-          </div>
-        </div>
-      </div>
-    );
-  } finally {
-    conn.close();
-  }
-}
+      <div className="max-w-4xl m¶»§q«^
