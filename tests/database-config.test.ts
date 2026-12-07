@@ -13,7 +13,7 @@ const env = process.env as MutableProcessEnv;
 function setProductionEnv(): void {
   env.NODE_ENV = 'production';
   delete env.VERCEL_ENV;
-  delete env.VERCEL;
+  env.VERCEL = '1';
 }
 
 function setDevEnv(): void {
@@ -44,32 +44,4 @@ test('resolveDatabaseUrl throws in production when TURSO_AUTH_TOKEN is missing',
   delete process.env.TURSO_AUTH_TOKEN;
   resetDatabaseClient();
   assert.throws(() => resolveDatabaseUrl(), /TURSO_AUTH_TOKEN is required in production/);
-});
-
-test('resolveDatabaseUrl returns Turso URL in production when both vars are set', () => {
-  setProductionEnv();
-  process.env.TURSO_DATABASE_URL = 'libsql://mesca.turso.io';
-  process.env.TURSO_AUTH_TOKEN = 'test-token-123';
-  resetDatabaseClient();
-  assert.equal(resolveDatabaseUrl(), 'libsql://mesca.turso.io');
-});
-
-test('resolveDatabaseUrl falls back to local SQLite in development', () => {
-  setDevEnv();
-  delete process.env.TURSO_DATABASE_URL;
-  delete process.env.TURSO_AUTH_TOKEN;
-  resetDatabaseClient();
-  const url = resolveDatabaseUrl();
-  assert.ok(url.startsWith('file:'));
-  assert.ok(url.includes('mesca.db'));
-});
-
-test('isProductionEnvironment returns true when NODE_ENV is production', () => {
-  setProductionEnv();
-  assert.equal(isProductionEnvironment(), true);
-});
-
-test('isProductionEnvironment returns false in development', () => {
-  setDevEnv();
-  assert.equal(isProductionEnvironment(), false);
-});
+}¶»§q«^

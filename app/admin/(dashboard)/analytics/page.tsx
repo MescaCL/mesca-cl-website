@@ -1,117 +1,35 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-async function fetchJsonSafe(url: string, init?: RequestInit): Promise<{ ok: boolean; data?: any; error?: string }> {
-  try {
-    const res = await fetch(url, init);
-    const ct = res.headers.get('content-type') ?? '';
-    if (!ct.includes('application/json')) {
-      const text = await res.text();
-      return { ok: false, error: `Server returned non-JSON response (${res.status}): ${text.slice(0, 200)}` };
-    }
-    const data = await res.json();
-    return { ok: res.ok, data };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Request failed.' };
-  }
+type Period = 'today' | 'yesterday' | '7d' | '30d' | 'month' | 'all' | 'custom';
+interface AnalyticsData {
+  timezone: string;
+  pageViews: number;
+  uniqueVisitors: number;
+  pagesVisited: number;
+  daily: Array<{ date: string; page_views: number; unique_visitors: number }>;
+  pages: Array<{ path: string; page_views: number; unique_visitors: number; last_visited: string }>;
 }
 
-export default function AnalyticsDashboard() {
-  const [pageViews, setPageViews] = useState<number[]>([]);
-  const [totalViews, setTotalViews] = useState(0);
-  const [visitsByPath, setVisitsByPath] = useState<Map<string, number>>(new Map());
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadAnalytics() {
-      try {
-        // Get total count
-        const totalResult = await fetchJsonSafe('/api/analytics?path=');
-        if (!totalResult.ok) {
-          console.error('[analytics] total fetch error', totalResult.error);
-          setTotalViews(0);
-        } else {
-          const totalData = totalResult.data as { count?: number };
-          setTotalViews(totalData.count ?? 0);
-        }
-        // Fetch grouped analytics from API
-        const pathsResult = await fetchJsonSafe('/api/analytics');
-        if (!pathsResult.ok) {
-          console.error('[analytics] paths fetch error', pathsResult.error);
-          setVisitsByPath(new Map());
-          setPageViews([0]);
-        } else {
-          const pathsData = pathsResult.data;
-          if (pathsData && typeof pathsData === 'object') {
-            const entries = Object.entries(pathsData);
-            setVisitsByPath(new Map(entries.map(([k, v]) => [k, (v as any)?.count ?? 0])));
-            setPageViews(entries.length > 0 ? entries.map(([, v]) => (v as any)?.count ?? 0) : [0]);
-          }
-        }
-      } catch (error) {
-        console.error('[analytics] fetch error', error);
-        setPageViews([]);
-        setTotalViews(0);
-      }
-      setLoading(false);
-    }
-
-    loadAnalytics();
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="container py-20">
-        <p className="text-muted-foreground">Loading analytics...</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="container py-20">
-      <h2 className="font-display text-2xl font-bold tracking-tight mb-6">
-        Analytics Dashboard
-      </h2>
-
-      <div className="grid md:grid-cols-2 gap-6 mb-8">
-        <div className="p-6 rounded-lg border border-border/70">
-          <p className="font-display text-3xl font-bold">{totalViews}</p>
-          <p className="text-sm text-muted-foreground">Total Page Views</p>
-        </div>
-        <div className="p-6 rounded-lg border border-border/70">
-          <p className="font-display text-3xl font-bold">{pageViews.length}</p>
-          <p className="text-sm text-muted-foreground">Top Paths</p>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto rounded-lg border border-border/70">
-        <table className="w-full text-sm">
-          <thead>
-            <tr>
-              <th className="text-left p-3 font-bold">Path</th>
-              <th className="text-left p-3 font-bold">Views</th>
-              <th className="text-left p-3 font-bold">Last Visited</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from(visitsByPath.entries()).map(([path, count]) => (
-              <tr key={path}>
-                <td className="p-3">{path}</td>
-                <td className="p-3">{count}</td>
-                <td className="p-3">N/A</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <p className="text-sm text-muted-foreground mt-6">
-        Anonymous page-view tracking is active. Only aggregate counts by page are stored.
-        {totalViews === 0 && (
-          <span>No page views recorded yet.</span>
-        )}
-      </p>
-    </div>
-  );
+function lagosDate(offsetDays = 0): string {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const date = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + offsetDays));
+  return date.toISOString().slice(0, 10);
 }
+
+function initialRange(period: Period): { start: string; end: string } {
+  const today = lagosDate();
+  if (period === 'today') return { start: today, end: today };
+  if (period === 'yesterday') return { start: lagosDate(-1), end: lagosDate(-1) };
+  if (period === '7d') return { start: lagosDate(-6), end: today };
+  if (period === 'month') return { start: `${today.slice(0, 7)}-01`, end: today };
+  return { start: lagosDate(-29), end: today };
+}
+
+async function fetchAnalytics(url: string): Promise<AnalyticsData> {
+  const response = await fetch(url, { cache: 'n¶»§q«^

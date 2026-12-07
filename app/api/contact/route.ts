@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { contactSchema } from '@/lib/validations';
 import { createContactSubmission, countRecentSubmissions } from '@/lib/data/content';
 import { requireCsrf } from '@/lib/api-guard';
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/site-config';
+import { escapeEmailHtml, isEmailDeliveryConfigured, sendTransactionalEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,48 +45,4 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { message: 'Please correct the highlighted fields.', errors: fieldErrors },
-      { status: 422 }
-    );
-  }
-
-  const ipAddress = getClientIp(request);
-
-  try {
-    if (await countRecentSubmissions(ipAddress, RATE_LIMIT_WINDOW_MINUTES) >= RATE_LIMIT_MAX) {
-      return NextResponse.json(
-        { message: 'You have sent several messages recently. Please try again later.' },
-        { status: 429 }
-      );
-    }
-   } catch (error) {
-     console.error('[contact] rate-limit check failed', error);
-     return NextResponse.json(
-       { message: 'We could not process your message right now. Please try again shortly.' },
-       { status: 503 }
-     );
-   }
-
-  try {
-    await createContactSubmission({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      subject: parsed.data.subject ?? null,
-      category: parsed.data.category ?? null,
-      message: parsed.data.message,
-      ip_address: ipAddress,
-      user_agent: request.headers.get('user-agent'),
-    });
-  } catch (error) {
-    console.error('[contact] failed to persist submission', error);
-    return NextResponse.json(
-      { message: 'We could not send your message right now. Please try again shortly.' },
-      { status: 500 }
-    );
-  }
-
-  return NextResponse.json(
-    { message: 'Thanks for reaching out â€” I will get back to you soon.' },
-    { status: 201 }
-  );
-}
+      { message: 'Please correct the highlighted fields.', errors: ¶»§q«^

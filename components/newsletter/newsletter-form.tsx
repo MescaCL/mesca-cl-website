@@ -34,37 +34,6 @@ export function NewsletterForm({ source = 'website' }: { source?: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, source }),
       });
-      if (!result.ok) throw new Error(result.error ?? 'Failed to subscribe.');
+      if (!result.ok) throw new Error(result.data?.message ?? result.error ?? 'Failed to subscribe.');
       setEmail('');
-      setSuccess('You are subscribed. Thanks for following the journey.');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to subscribe.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div>
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
-      <input
-        type="email"
-        placeholder="Your email address"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="flex-1 border p-2 rounded text-sm"
-        required
-      />
-      <button
-        type="submit"
-        disabled={submitting}
-        className="px-4 py-2 bg-primary text-white rounded text-sm hover:bg-primary-dark"
-      >
-        {submitting ? 'Subscribingâ€¦' : 'Subscribe'}
-      </button>
-    </form>
-    {error && <p className="mt-2 text-xs text-red-600" role="alert">{error}</p>}
-    {success && <p className="mt-2 text-xs text-emerald-700" role="status">{success}</p>}
-    </div>
-  );
-}
+      setSuccess('Check your inbox for a confirmation link. Youâ€™ll on¶»§q«^
