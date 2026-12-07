@@ -87,50 +87,27 @@ export interface ProjectFilters {
 }
 
 export async function getProjects(filters: ProjectFilters = {}): Promise<Project[]> {
-  const conn = await getDatabase();
-  try {
-    const clauses: string[] = [];
-    const params: unknown[] = [];
-
-    if (filters.publishedOnly) clauses.push('is_published = 1');
-    if (filters.featuredOnly) clauses.push('featured = 1');
-    if (filters.category) {
-      clauses.push('category = ?');
-      params.push(filters.category);
-    }
-
-    const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-    const limit = filters.limit ? `LIMIT ${Number(filters.limit)}` : '';
-
-    return await conn
-      .prepare(
-        `SELECT * FROM projects ${where} ORDER BY sort_order ASC, created_at DESC ${limit}`
-      )
-      .all(...params) as Project[];
-  } finally {
-    conn.close();
-  }
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+  if (filters.publishedOnly) clauses.push('is_published = 1');
+  if (filters.featuredOnly) clauses.push('featured = 1');
+  if (filters.category) { clauses.push('category = ?'); params.push(filters.category); }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const limit = filters.limit ? `LIMIT ${Number(filters.limit)}` : '';
+  return await executePrimary(`SELECT * FROM projects ${where} ORDER BY sort_order ASC, created_at DESC ${limit}`, params) as unknown as Project[];
 }
 
 export async function getProjectBySlug(slug: string, publishedOnly = true): Promise<Project | null> {
-  const conn = await getDatabase();
-  try {
-    const sql = publishedOnly
-      ? 'SELECT * FROM projects WHERE slug = ? AND is_published = 1'
-      : 'SELECT * FROM projects WHERE slug = ?';
-    return (await conn.prepare(sql).get(slug) as Project | undefined) ?? null;
-  } finally {
-    conn.close();
-  }
+  const sql = publishedOnly
+    ? 'SELECT * FROM projects WHERE slug = ? AND is_published = 1'
+    : 'SELECT * FROM projects WHERE slug = ?';
+  const rows = await executePrimary(sql, [slug]);
+  return (rows[0] as Project | undefined) ?? null;
 }
 
 export async function getProjectById(id: string): Promise<Project | null> {
-  const conn = await getDatabase();
-  try {
-    return (await conn.prepare('SELECT * FROM projects WHERE id = ?').get(id) as Project | undefined) ?? null;
-  } finally {
-    conn.close();
-  }
+  const rows = await executePrimary('SELECT * FROM projects WHERE id = ?', [id]);
+  return (rows[0] as Project | undefined) ?? null;
 }
 
 export async function createProject(data: Partial<Project>): Promise<Project> {
@@ -160,65 +137,29 @@ export interface PostFilters {
 }
 
 export async function getPosts(filters: PostFilters = {}): Promise<Post[]> {
-  const conn = await getDatabase();
-  try {
-    const clauses: string[] = [];
-    const params: unknown[] = [];
-
-    if (filters.publishedOnly) {
-      clauses.push(
-        "(status = 'published' AND (published_at IS NULL OR published_at <= CURRENT_TIMESTAMP))"
-      );
-    }
-    if (filters.featuredOnly) clauses.push('featured = 1');
-    if (filters.category) {
-      clauses.push('category = ?');
-      params.push(filters.category);
-    }
-    if (filters.postType) {
-      clauses.push('post_type = ?');
-      params.push(filters.postType);
-    }
-    if (filters.search) {
-      clauses.push(
-        '(title LIKE ? OR excerpt LIKE ? OR content LIKE ?)'
-      );
-      const like = `%${filters.search}%`;
-      params.push(like, like, like);
-    }
-
-    const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-    const limit = filters.limit ? `LIMIT ${Number(filters.limit)}` : '';
-
-    return await conn
-      .prepare(
-        `SELECT * FROM posts ${where} ORDER BY COALESCE(published_at, created_at) DESC ${limit}`
-      )
-      .all(...params) as Post[];
-  } finally {
-    conn.close();
-  }
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+  if (filters.publishedOnly) clauses.push("(status = 'published' AND (published_at IS NULL OR published_at <= CURRENT_TIMESTAMP))");
+  if (filters.featuredOnly) clauses.push('featured = 1');
+  if (filters.category) { clauses.push('category = ?'); params.push(filters.category); }
+  if (filters.postType) { clauses.push('post_type = ?'); params.push(filters.postType); }
+  if (filters.search) { clauses.push('(title LIKE ? OR excerpt LIKE ? OR content LIKE ?)'); const like = `%${filters.search}%`; params.push(like, like, like); }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const limit = filters.limit ? `LIMIT ${Number(filters.limit)}` : '';
+  return await executePrimary(`SELECT * FROM posts ${where} ORDER BY COALESCE(published_at, created_at) DESC ${limit}`, params) as unknown as Post[];
 }
 
 export async function getPostBySlug(slug: string, publishedOnly = true): Promise<Post | null> {
-  const conn = await getDatabase();
-  try {
-    const sql = publishedOnly
-      ? "SELECT * FROM posts WHERE slug = ? AND status = 'published' AND (published_at IS NULL OR published_at <= CURRENT_TIMESTAMP)"
-      : 'SELECT * FROM posts WHERE slug = ?';
-    return (await conn.prepare(sql).get(slug) as Post | undefined) ?? null;
-  } finally {
-    conn.close();
-  }
+  const sql = publishedOnly
+    ? "SELECT * FROM posts WHERE slug = ? AND status = 'published' AND (published_at IS NULL OR published_at <= CURRENT_TIMESTAMP)"
+    : 'SELECT * FROM posts WHERE slug = ?';
+  const rows = await executePrimary(sql, [slug]);
+  return (rows[0] as Post | undefined) ?? null;
 }
 
 export async function getPostById(id: string): Promise<Post | null> {
-  const conn = await getDatabase();
-  try {
-    return (await conn.prepare('SELECT * FROM posts WHERE id = ?').get(id) as Post | undefined) ?? null;
-  } finally {
-    conn.close();
-  }
+  const rows = await executePrimary('SELECT * FROM posts WHERE id = ?', [id]);
+  return (rows[0] as Post | undefined) ?? null;
 }
 
 export async function createPost(data: Partial<Post>): Promise<Post> {
@@ -238,23 +179,11 @@ export async function deletePost(id: string): Promise<boolean> {
 /* ------------------------------------------------------------------ */
 
 export async function getMilestones(): Promise<JourneyMilestone[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn
-      .prepare('SELECT * FROM journey_milestones WHERE is_visible = 1 ORDER BY sort_order ASC, milestone_date DESC')
-      .all() as JourneyMilestone[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM journey_milestones WHERE is_visible = 1 ORDER BY sort_order ASC, milestone_date DESC') as unknown as JourneyMilestone[];
 }
 
 export async function getAllMilestones(): Promise<JourneyMilestone[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn.prepare('SELECT * FROM journey_milestones ORDER BY sort_order ASC, milestone_date DESC').all() as JourneyMilestone[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM journey_milestones ORDER BY sort_order ASC, milestone_date DESC') as unknown as JourneyMilestone[];
 }
 
 export async function createMilestone(data: Partial<JourneyMilestone>): Promise<JourneyMilestone> {
@@ -282,23 +211,11 @@ export async function deleteMilestone(id: string): Promise<boolean> {
 /* ------------------------------------------------------------------ */
 
 export async function getNowItems(): Promise<NowItem[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn
-      .prepare('SELECT * FROM now_items WHERE is_visible = 1 ORDER BY sort_order ASC')
-      .all() as NowItem[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM now_items WHERE is_visible = 1 ORDER BY sort_order ASC') as unknown as NowItem[];
 }
 
 export async function getAllNowItems(): Promise<NowItem[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn.prepare('SELECT * FROM now_items ORDER BY sort_order ASC').all() as NowItem[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM now_items ORDER BY sort_order ASC') as unknown as NowItem[];
 }
 
 export async function createNowItem(data: Partial<NowItem>): Promise<NowItem> {
@@ -318,25 +235,11 @@ export async function deleteNowItem(id: string): Promise<boolean> {
 /* ------------------------------------------------------------------ */
 
 export async function getHomepageSections(): Promise<HomepageSection[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn
-      .prepare('SELECT * FROM homepage_sections WHERE is_visible = 1 ORDER BY sort_order ASC')
-      .all() as HomepageSection[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM homepage_sections WHERE is_visible = 1 ORDER BY sort_order ASC') as unknown as HomepageSection[];
 }
 
 export async function getAllHomepageSections(): Promise<HomepageSection[]> {
-  const conn = await getDatabase();
-  try {
-    return await conn
-      .prepare('SELECT * FROM homepage_sections ORDER BY sort_order ASC')
-      .all() as HomepageSection[];
-  } finally {
-    conn.close();
-  }
+  return await executePrimary('SELECT * FROM homepage_sections ORDER BY sort_order ASC') as unknown as HomepageSection[];
 }
 
 export async function updateHomepageSection(
@@ -351,15 +254,10 @@ export async function updateHomepageSection(
 /* ------------------------------------------------------------------ */
 
 export async function getButtonConfigs(onlyVisible = true): Promise<ButtonConfig[]> {
-  const conn = await getDatabase();
-  try {
-    const sql = onlyVisible
-      ? 'SELECT * FROM button_configs WHERE is_visible = 1 ORDER BY sort_order ASC'
-      : 'SELECT * FROM button_configs ORDER BY sort_order ASC';
-    return await conn.prepare(sql).all() as ButtonConfig[];
-  } finally {
-    conn.close();
-  }
+  const sql = onlyVisible
+    ? 'SELECT * FROM button_configs WHERE is_visible = 1 ORDER BY sort_order ASC'
+    : 'SELECT * FROM button_configs ORDER BY sort_order ASC';
+  return await executePrimary(sql) as unknown as ButtonConfig[];
 }
 
 export async function createButtonConfig(data: Partial<ButtonConfig>): Promise<ButtonConfig> {
@@ -432,13 +330,8 @@ export async function getSupportCampaigns(onlyEnabled = false): Promise<SupportC
 }
 
 export async function getSupportCampaign(id: string): Promise<SupportCampaign | null> {
-  const conn = await getDatabase();
-  try {
-    const row = await conn.prepare('SELECT * FROM support_campaigns WHERE id = ?').get(id) as SupportCampaign | undefined;
-    return row ?? null;
-  } finally {
-    conn.close();
-  }
+  const rows = await executePrimary('SELECT * FROM support_campaigns WHERE id = ?', [id]);
+  return (rows[0] as SupportCampaign | undefined) ?? null;
 }
 
 export async function updateSupportCampaign(id: string, data: Partial<SupportCampaignForm>): Promise<SupportCampaign | null> {
@@ -489,35 +382,15 @@ export async function createContactSubmission(data: {
 }
 
 export async function getContactSubmissions(status?: string): Promise<ContactSubmission[]> {
-  const conn = await getDatabase();
-  try {
-    return (
-      status
-        ? await conn
-            .prepare(
-              'SELECT * FROM contact_submissions WHERE status = ? ORDER BY submitted_at DESC'
-            )
-            .all(status)
-        : await conn
-            .prepare('SELECT * FROM contact_submissions ORDER BY submitted_at DESC')
-            .all()
-    ) as ContactSubmission[];
-  } finally {
-    conn.close();
-  }
+  const sql = status
+    ? 'SELECT * FROM contact_submissions WHERE status = ? ORDER BY submitted_at DESC'
+    : 'SELECT * FROM contact_submissions ORDER BY submitted_at DESC';
+  return await executePrimary(sql, status ? [status] : []) as unknown as ContactSubmission[];
 }
 
 export async function getContactSubmission(id: string): Promise<ContactSubmission | null> {
-  const conn = await getDatabase();
-  try {
-    return (
-      (await conn.prepare('SELECT * FROM contact_submissions WHERE id = ?').get(id) as
-        | ContactSubmission
-        | undefined) ?? null
-    );
-  } finally {
-    conn.close();
-  }
+  const rows = await executePrimary('SELECT * FROM contact_submissions WHERE id = ?', [id]);
+  return (rows[0] as ContactSubmission | undefined) ?? null;
 }
 
 export async function updateContactSubmissionStatus(id: string, status: string): Promise<boolean> {
