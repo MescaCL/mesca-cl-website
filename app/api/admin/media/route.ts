@@ -40,8 +40,9 @@ export async function POST(request: NextRequest) {
     const stored = await storeUploadedFile(filename, buffer, file.type);
 
     const id = generateId();
-    const db = await getDatabase();
+    let db: Awaited<ReturnType<typeof getDatabase>> | null = null;
     try {
+      db = await getDatabase();
       await db.prepare(
         `INSERT INTO media_files (id, filename, original_name, file_path, file_url, file_type, file_size, alt_text, caption, description, uploaded_by)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -76,13 +77,13 @@ export async function POST(request: NextRequest) {
         { status: 201 }
       );
     } catch (error) {
-      // If the database write fails after the remote upload, remove the orphaned blob.
+      // If the database connection/write fails after the remote upload, remove the orphaned blob.
       await deleteStoredFile(stored.storageKey).catch((cleanupError) => {
         console.error('[media] orphan cleanup failed', cleanupError);
       });
       throw error;
     } finally {
-      db.close();
+      db?.close();
     }
   } catch (error) {
     console.error('[media] upload failed', error);
