@@ -48,6 +48,12 @@ export function JourneyPreview({ milestones, copy }: JourneyPreviewProps) {
               )}
             </div>
 
+            {milestone.image_url && (
+              <div className="mt-4 overflow-hidden rounded-xl border border-border/70">
+                <img src={milestone.image_url} alt={milestone.title} className="aspect-[16/10] w-full object-cover" loading="lazy" />
+              </div>
+            )}
+
             {milestone.milestone_date && (
               <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 {milestone.milestone_date}
