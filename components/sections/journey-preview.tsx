@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/sections/section-heading';
+import { ContentRenderer } from '@/components/public/content-renderer';
 import type { JourneyMilestone } from '@/types';
 
 interface JourneyPreviewProps {
