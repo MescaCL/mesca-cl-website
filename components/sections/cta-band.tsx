@@ -37,4 +37,27 @@ export async function CtaBand({ profile }: CtaBandProps) {
             {ctaBand.description}
           </p>
 
-¶»§q«^
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            {ctaLabel && (
+              <Link
+                href="/contact"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                {ctaLabel}
+                <ArrowRight size={16} />
+              </Link>
+            )}
+            {contactEmail && (
+              <a
+                href={`mailto:${contactEmail}`}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border bg-background/70 px-7 text-sm font-semibold text-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent"
+              >
+                {contactEmail}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -38,4 +38,150 @@ async function main() {
   })();
   console.log('[db:migrate] Connecting to production database target.', {
     databaseTarget,
-    authTokenPresent:¶»§q«^
+    authTokenPresent: Boolean(authToken),
+  });
+
+  const client = createClient({ url, authToken });
+
+  try {
+    // The canonical schema uses CREATE TABLE/INDEX IF NOT EXISTS, so this is additive.
+    await client.executeMultiple(schema);
+
+    // Bring forward columns introduced after the original schema was created.
+    await ensureColumn(client, 'site_settings', 'category', "TEXT DEFAULT 'general'");
+    await ensureColumn(client, 'support_campaigns', 'sort_order', 'INTEGER DEFAULT 0');
+    await ensureColumn(client, 'support_campaigns', 'bank_account_holder', 'TEXT');
+    await ensureColumn(client, 'support_campaigns', 'bank_name', 'TEXT');
+    await ensureColumn(client, 'support_campaigns', 'account_number', 'TEXT');
+    await ensureColumn(client, 'support_campaigns', 'payment_instructions', 'TEXT');
+    await ensureColumn(client, 'newsletter_subscribers', 'confirmation_token', 'TEXT');
+    await ensureColumn(client, 'newsletter_subscribers', 'confirmed_at', 'DATETIME');
+    await ensureColumn(client, 'newsletter_subscribers', 'unsubscribe_token', 'TEXT');
+    await ensureColumn(client, 'page_views', 'visitor_id', 'TEXT');
+    await client.execute('CREATE INDEX IF NOT EXISTS idx_page_views_visitor ON page_views (visitor_id, visited_at)');
+
+    // Update only the known previous default. Preserve any custom headline.
+    await client.execute({
+      sql: `UPDATE site_settings
+            SET value = ?
+            WHERE key = 'homepage_title'
+              AND value = ?`,
+      args: ["I'm here to build the future.", 'Building a life of purpose, one chapter at a time.'],
+    });
+    await client.execute({
+      sql: `INSERT INTO site_settings (key, value, category)
+            VALUES ('homepage_title', ?, 'general')
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''`,
+      args: ["I'm here to build the future."],
+    });
+
+    // Canonical public contact details and restored contact CTA are persisted as CMS values.
+    // Existing profile content is preserved; only the contact address is standardized per owner request.
+    await client.execute({ sql: 'UPDATE profiles SET email = ?', args: ['mescacl@gmail.com'] });
+    await client.execute({
+      sql: `INSERT INTO site_settings (key, value, category) VALUES ('contact_email', ?, 'general')
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, category = excluded.category, updated_at = CURRENT_TIMESTAMP`,
+      args: ['mescacl@gmail.com'],
+    });
+    const savedDefaults = [
+      ['cta_band_heading', 'Have an idea worth building?'],
+      ['cta_band_description', 'Have a project, collaboration or opportunity in mind? Tell me what you are thinking about.'],
+      ['cta_band_button_label', "Let's talk"],
+      ['header_contact_button_label', "Let's talk"],
+    ];
+    for (const [key, value] of savedDefaults) {
+      await client.execute({
+        sql: `INSERT INTO site_settings (key, value, category) VALUES (?, ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''`,
+        args: [key, value],
+      });
+    }
+    await client.execute({
+      sql: `INSERT INTO nav_items (label, url, sort_order, is_visible)
+            SELECT 'Support', '/support', 90, 1
+            WHERE NOT EXISTS (SELECT 1 FROM nav_items WHERE url = '/support')`,
+    });
+    await client.execute("UPDATE nav_items SET label = 'Support', is_visible = 1, updated_at = CURRENT_TIMESTAMP WHERE url = '/support'");
+    await client.execute("UPDATE social_links SET url = 'mailto:mescacl@gmail.com', updated_at = CURRENT_TIMESTAMP WHERE lower(platform) = 'email' OR lower(url) LIKE 'mailto:%'");
+    const supportMeta = [
+      ['support_eyebrow', 'SUPPORT THE WORK'],
+      ['support_title', 'Support the journey.'],
+      ['support_description', 'If you believe in what I am building, you can support the work and help make the next chapter possible.'],
+    ];
+    for (const [key, value] of supportMeta) {
+      await client.execute({
+        sql: `INSERT INTO site_settings (key, value, category) VALUES (?, ?, 'general') ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP WHERE trim(COALESCE(site_settings.value, '')) = ''`,
+        args: [key, value],
+      });
+    }
+    const footerLinksRow = await client.execute("SELECT value FROM site_settings WHERE key = 'footer_explore_links'");
+    if (footerLinksRow.rows.length === 0) {
+      await client.execute({
+        sql: "INSERT INTO site_settings (key, value, category) VALUES ('footer_explore_links', ?, 'general')",
+        args: [JSON.stringify([{ href: '/support', label: 'Support' }])],
+      });
+    } else if (!String(footerLinksRow.rows[0].value ?? '').trim()) {
+      await client.execute({
+        sql: "UPDATE site_settings SET value = ?, updated_at = CURRENT_TIMESTAMP WHERE key = 'footer_explore_links'",
+        args: [JSON.stringify([{ href: '/support', label: 'Support' }])],
+      });
+    }
+    if (footerLinksRow.rows.length > 0) {
+      try {
+        const links = JSON.parse(String(footerLinksRow.rows[0].value || '[]'));
+        if (Array.isArray(links) && !links.some((link) => link && link.href === '/support')) {
+          links.push({ href: '/support', label: 'Support' });
+          await client.execute({
+            sql: "UPDATE site_settings SET value = ?, updated_at = CURRENT_TIMESTAMP WHERE key = 'footer_explore_links'",
+            args: [JSON.stringify(links)],
+          });
+        }
+      } catch {
+        console.warn('[db:migrate] Existing footer links were not valid JSON; left unchanged.');
+      }
+    }
+
+    // Verify the CMS and admin queries that previously failed in production.
+    const nav = await client.execute(
+      'SELECT id, label, url, sort_order, is_visible FROM nav_items ORDER BY sort_order ASC LIMIT 1'
+    );
+    const settings = await client.execute(
+      'SELECT id, key, value, category FROM site_settings ORDER BY category ASC, key ASC LIMIT 1'
+    );
+    const campaigns = await client.execute(
+      'SELECT id, title, sort_order FROM support_campaigns ORDER BY sort_order ASC, created_at DESC LIMIT 1'
+    );
+
+    const tables = await client.execute(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+    );
+    const contentCounts = {};
+    for (const table of [
+      'users', 'profiles', 'categories', 'projects', 'posts', 'journey_milestones',
+      'now_items', 'social_links', 'site_settings', 'nav_items', 'media_files',
+      'contact_submissions', 'newsletter_subscribers', 'comments', 'support_campaigns',
+      'support_payment_methods', 'support_contributions',
+    ]) {
+      const count = await client.execute(`SELECT COUNT(*) AS count FROM ${table}`);
+      contentCounts[table] = Number(count.rows[0]?.count ?? 0);
+    }
+
+    console.log('[db:migrate] Production schema verified.', {
+      databaseTarget,
+      tableCount: tables.rows.length,
+      navQuery: 'ok',
+      settingsQuery: 'ok',
+      campaignsQuery: 'ok',
+      navRowsChecked: nav.rows.length,
+      settingsRowsChecked: settings.rows.length,
+      campaignRowsChecked: campaigns.rows.length,
+      contentCounts,
+    });
+  } finally {
+    await client.close();
+  }
+}
+
+main().catch((error) => {
+  console.error('[db:migrate] Production schema migration failed:', error);
+  process.exitCode = 1;
+});

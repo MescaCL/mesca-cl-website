@@ -27,4 +27,24 @@ export default async function SupportPage() {
       <section className="container pb-20 md:pb-28">
         {campaigns.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-20 text-center">
-            <h2 classNam¶»§q«^
+            <h2 className="mt-4 font-display text-xl font-semibold">No active campaigns</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">There are no active support campaigns at the moment. Check back soon.</p>
+          </div>
+        ) : (
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            {campaigns.map((campaign) => (
+              <article key={campaign.id} className="flex flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+                {campaign.cover_image_url && <div className="-mx-6 -mt-6 mb-5 overflow-hidden rounded-t-2xl"><img src={campaign.cover_image_url} alt={campaign.title} className="h-48 w-full object-cover" /></div>}
+                {campaign.purpose && <p className="text-xs font-medium uppercase tracking-wide text-primary">{campaign.purpose}</p>}
+                <h2 className="mt-2 font-display text-xl font-semibold leading-snug tracking-tight">{campaign.title}</h2>
+                {campaign.description && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{campaign.description}</p>}
+                {campaign.suggested_amounts && <div className="mt-4 flex flex-wrap gap-2">{campaign.suggested_amounts.split(',').map((amount) => amount.trim()).filter(Boolean).map((amount) => <span key={amount} className="rounded-md border border-border bg-muted/30 px-2.5 py-1 text-xs text-muted-foreground">{amount}</span>)}</div>}
+                <SupportContributionForm campaignId={campaign.id} paymentMethods={paymentMethods as any} />
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

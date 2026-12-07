@@ -24,4 +24,17 @@ export default function AdminSupportCampaignsPage() {
         { name: 'sort_order', label: 'Display order', type: 'number' },
       ]}
       columns={[
-      ¶»§q«^
+        { key: 'title', label: 'Campaign' },
+        { key: 'currency', label: 'Currency' },
+        {
+          key: 'is_enabled',
+          label: 'Status',
+          render: (item) => <StatusBadge status={Number(item.is_enabled) === 1 ? 'published' : 'draft'} />,
+        },
+        { key: 'sort_order', label: 'Order' },
+      ]}
+    />
+    <SupportManagement />
+    </>
+  );
+}
