@@ -110,7 +110,7 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
             <input name="name" maxLength={160} autoComplete="name" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="Your name" />
           </label>
           <label className="block text-xs font-medium">Email address <span className="font-normal text-muted-foreground">(optional)</span>
-            <input name="email" type="email" maxLength={200} autoComplete="email" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="If you'd like a thank-you email" />
+            <input name="email" type="email" maxLength={200} autoComplete="email" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="If you&apos;d like a thank-you email" />
           </label>
         </div>
         <label className="flex items-start gap-2 text-sm leading-relaxed">
