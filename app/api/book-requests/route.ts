@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   catch { return NextResponse.json({ message: 'Please submit the request form again.' }, { status: 400 }); }
 
   if (String(form.get('website') ?? '').trim()) {
-    return NextResponse.json({ message: 'Your request has been received.' }, { status: 201 });
+    return NextResponse.json({ message: 'Your request has been received.', reference: 'MCL-PH-RECEIVED' }, { status: 201 });
   }
 
   const bookId = String(form.get('bookId') ?? '').trim();
