@@ -49,7 +49,6 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       operation: 'get',
       access: 'private',
       validUntil,
-      useCache: false,
     });
     // The customer's database-backed access token is checked on every request.
     // The storage URL is separately signed and expires after one hour.
