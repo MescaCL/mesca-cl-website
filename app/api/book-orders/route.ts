@@ -2,6 +2,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireCsrf, getClientIp } from '@/lib/api-guard';
 import { getDatabase, generateId } from '@/lib/db';
+import { isBookCommerceEnabled } from '@/lib/book-commerce-config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,6 +19,7 @@ function detectMime(bytes: Buffer): string | null {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isBookCommerceEnabled()) return NextResponse.json({ message: 'Digital book checkout is temporarily unavailable. Please contact us for availability.' }, { status: 503 });
   const csrfError = requireCsrf(request);
   if (csrfError) return csrfError;
 
