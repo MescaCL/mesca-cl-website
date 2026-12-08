@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { PDFDocument } from 'pdf-lib';
 import { z } from 'zod';
 import { requireAdmin, requireCsrf } from '@/lib/api-guard';
 import { getSession } from '@/lib/session';
@@ -77,10 +78,20 @@ export async function POST(request: NextRequest) {
       if (Number(object.ContentLength ?? 0) !== parsed.data.size || object.ContentType !== 'application/pdf') {
         return NextResponse.json({ message: 'Uploaded PDF could not be verified. Please try again.' }, { status: 422 });
       }
+      const file = await client.send(new GetObjectCommand({
+        Bucket: config.bucket,
+        Key: parsed.data.objectKey,
+      }));
+      if (!file.Body) return NextResponse.json({ message: 'Uploaded PDF could not be read. Please try again.' }, { status: 422 });
+      const bytes = await file.Body.transformToByteArray();
+      const pdf = await PDFDocument.load(bytes, { ignoreEncryption: false });
+      const pageCount = pdf.getPageCount();
+      if (pageCount < 1) return NextResponse.json({ message: 'The uploaded PDF has no readable pages.' }, { status: 422 });
       return NextResponse.json({
-        message: 'Private PDF uploaded and verified.',
+        message: 'Private PDF uploaded, parsed and verified.',
         objectKey: parsed.data.objectKey,
         size: object.ContentLength,
+        pageCount,
       });
     } finally {
       client.destroy();
