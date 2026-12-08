@@ -21,7 +21,7 @@ export default function AdminBooksPage() {
         { name: 'title', label: 'Book title', type: 'text', required: true },
         { name: 'slug', label: 'URL slug', type: 'text', required: true, help: 'Lowercase letters, numbers and hyphens.' },
         { name: 'excerpt', label: 'Description / blurb', type: 'textarea' },
-        { name: 'content', label: 'Book preview / content', type: 'richtext', help: 'Add a preview, sample chapter, images and supported embeds.' },
+        { name: 'content', label: 'Public free preview only', type: 'richtext', help: 'Everything entered here is visible to the public. Add only the free sample/preview. Upload the complete paid PDF separately in the private PDF field; never paste the full paid book here.' },
         { name: 'category', label: 'Category', type: 'text' },
         { name: 'tags', label: 'Tags', type: 'text', help: 'Comma separated.' },
         { name: 'status', label: 'Publication status', type: 'select', options: STATUS_OPTIONS },
