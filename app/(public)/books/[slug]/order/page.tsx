@@ -4,11 +4,13 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { getPostBySlug } from '@/lib/data/content';
 import { executePrimary } from '@/lib/db';
 import { BookOrderForm } from '@/components/public/book-order-form';
+import { isBookCommerceEnabled } from '@/lib/book-commerce-config';
 
 export const dynamic = 'force-dynamic';
 
 export default async function BookOrderPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (!isBookCommerceEnabled()) notFound();
   const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book' || Number(book.soft_copy_enabled) !== 1 ||
       book.book_access_mode === 'free' || Number(book.soft_copy_price_ngn) <= 0 ||
