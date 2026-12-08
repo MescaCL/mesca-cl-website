@@ -8,8 +8,16 @@ function env(name: string): string | undefined {
   return v && v.trim() ? v.trim() : undefined;
 }
 
+function publicBlobToken(): string | undefined {
+  // Public CMS media must stay in the public store. The default BLOB token is
+  // reserved for the separate private book store.
+  return env('PUBLIC_BLOB_READ_WRITE_TOKEN') ??
+    env('LEGACY_PUBLIC_BLOB_READ_WRITE_TOKEN') ??
+    env('BLOB_READ_WRITE_TOKEN');
+}
+
 export function isVercelBlobConfigured(): boolean {
-  return Boolean(env('BLOB_READ_WRITE_TOKEN'));
+  return Boolean(publicBlobToken());
 }
 
 export function isR2Configured(): boolean {
@@ -147,7 +155,7 @@ export async function storeUploadedFile(filename: string, buffer: Buffer, conten
   }
 
   if (isVercelBlobConfigured()) {
-    const token = env('BLOB_READ_WRITE_TOKEN')!;
+    const token = publicBlobToken()!;
     const blob = await putBlob(`media/${filename}`, new Blob([new Uint8Array(buffer)], { type: contentType }), {
       access: 'public',
       addRandomSuffix: true,
@@ -180,7 +188,7 @@ export async function deleteStoredFile(storageKey: string): Promise<void> {
   if (storageKey.startsWith('blob:')) {
     if (!isVercelBlobConfigured()) return;
     const url = storageKey.slice('blob:'.length);
-    await deleteBlob(url, { token: env('BLOB_READ_WRITE_TOKEN')! });
+    await deleteBlob(url, { token: publicBlobToken()! });
     return;
   }
   if (storageKey.startsWith('cloudinary:')) {

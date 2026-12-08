@@ -1,8 +1,8 @@
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { get } from '@vercel/blob';
 import { NextRequest, NextResponse } from 'next/server';
 import { createPdfPagePreview } from '@/lib/pdf-page-preview';
 import { getDatabase } from '@/lib/db';
-import { getPrivateBookStorageConfig, isValidPrivateBookObjectKey } from '@/lib/private-book-storage';
+import { getPrivateBookStorageToken, isValidPrivateBookObjectKey } from '@/lib/private-book-storage';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,17 +39,16 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
     return NextResponse.json({ message: 'A free PDF preview is not available for this book.' }, { status: 404 });
   }
 
-  const config = getPrivateBookStorageConfig();
-  const client = new S3Client({
-    region: 'auto',
-    endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
-    credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
-  });
-
   try {
-    const object = await client.send(new GetObjectCommand({ Bucket: config.bucket, Key: book.soft_copy_pdf_url }));
-    if (!object.Body) return NextResponse.json({ message: 'The preview is temporarily unavailable.' }, { status: 503 });
-    const originalBytes = await object.Body.transformToByteArray();
+    const stored = await get(book.soft_copy_pdf_url, {
+      access: 'private',
+      token: getPrivateBookStorageToken(),
+      useCache: false,
+    });
+    if (!stored || stored.statusCode !== 200 || !stored.stream) {
+      return NextResponse.json({ message: 'The preview is temporarily unavailable.' }, { status: 503 });
+    }
+    const originalBytes = Buffer.from(await new Response(stored.stream).arrayBuffer());
     if (originalBytes.byteLength === 0 || originalBytes.byteLength > 100 * 1024 * 1024) {
       return NextResponse.json({ message: 'The book file is unavailable.' }, { status: 503 });
     }
@@ -70,5 +69,5 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
   } catch (error) {
     console.error('[books:preview] could not produce page-limited PDF', error);
     return NextResponse.json({ message: 'The book preview could not be prepared.' }, { status: 503 });
-  } finally { client.destroy(); }
+  }
 }

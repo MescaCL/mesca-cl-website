@@ -47,7 +47,7 @@ export function PrivatePdfPicker({ value, onChange }: Props) {
         body: file,
       });
       if (!uploadResponse.ok) {
-        throw new Error('The private storage upload failed. Check the private R2 bucket CORS settings and try again.');
+        throw new Error('The private storage upload failed. Check the private storage connection and try again.');
       }
 
       const verifyResponse = await fetch('/api/admin/books/private-upload', {
@@ -85,7 +85,7 @@ export function PrivatePdfPicker({ value, onChange }: Props) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-foreground">{busy ? 'Uploading securely…' : value ? 'Private PDF attached' : 'No private PDF uploaded'}</p>
-          <p className="mt-1 break-all text-xs text-muted-foreground">{value || 'The original PDF is stored in a private R2 bucket, not the public media library.'}</p>
+          <p className="mt-1 break-all text-xs text-muted-foreground">{value || 'The original PDF is stored in a dedicated private Blob store, not the public media library.'}</p>
         </div>
         <button
           type="button"
