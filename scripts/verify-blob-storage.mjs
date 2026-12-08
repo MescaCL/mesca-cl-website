@@ -2,8 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { put, get, del } from '@vercel/blob';
 
 async function main() {
-  if (process.env.VERCEL_ENV !== 'production') {
-    console.log('[blob:check] Skipping outside production.');
+  const isVercelProduction = process.env.VERCEL_ENV === 'production';
+  const isRenderProduction = process.env.RENDER === 'true' &&
+    process.env.NODE_ENV === 'production' &&
+    process.env.VERCEL_ENV !== 'preview';
+  if (!isVercelProduction && !isRenderProduction && process.env.VERIFY_BLOB_STORAGE !== 'true') {
+    console.log('[blob:check] Skipping outside production; set VERIFY_BLOB_STORAGE=true for a manual preview verification.');
     return;
   }
 

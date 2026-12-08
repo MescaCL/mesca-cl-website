@@ -12,9 +12,14 @@ async function ensureColumn(client, table, column, definition) {
 }
 
 async function main() {
-  // Production-only migration. Preview and local builds must never mutate production data.
-  if (process.env.VERCEL_ENV !== 'production') {
-    console.log('[db:migrate] Skipped: not a production build.');
+  // Run only for Vercel production or a Render production service.
+  // Vercel preview/local builds must never mutate the production database.
+  const isVercelProduction = process.env.VERCEL_ENV === 'production';
+  const isRenderProduction = process.env.RENDER === 'true' &&
+    process.env.NODE_ENV === 'production' &&
+    process.env.VERCEL_ENV !== 'preview';
+  if (!isVercelProduction && !isRenderProduction) {
+    console.log('[db:migrate] Skipped: not a production deployment.');
     return;
   }
 
@@ -29,6 +34,8 @@ async function main() {
 
   const schemaPath = path.join(process.cwd(), 'lib', 'db', 'schema.sql');
   const schema = fs.readFileSync(schemaPath, 'utf8');
+  let siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mesca-cl-website.vercel.app';
+  while (siteUrl.endsWith('/')) siteUrl = siteUrl.slice(0, -1);
   const databaseTarget = (() => {
     try {
       return new URL(url).host;
@@ -158,7 +165,7 @@ async function main() {
     await client.execute("UPDATE social_links SET url = 'mailto:mescacl@gmail.com', updated_at = CURRENT_TIMESTAMP WHERE lower(platform) = 'email' OR lower(url) LIKE 'mailto:%'");
     const cmsDefaults = [
       ['site_name', 'Mesca CL'],
-      ['public_url', 'https://mesca-cl-website.vercel.app'],
+      ['public_url', siteUrl],
       ['support_eyebrow', 'SUPPORT THE WORK'],
       ['support_title', 'Support the journey.'],
       ['support_description', 'If you believe in what I am building, you can support the work and help make the next chapter possible.'],
@@ -171,7 +178,7 @@ async function main() {
         args: [key, value],
       });
     }
-    await client.execute({ sql: "UPDATE site_settings SET value = ? WHERE key = 'public_url' AND (lower(value) LIKE 'http://localhost%' OR lower(value) LIKE 'http://127.0.0.1%')", args: ['https://mesca-cl-website.vercel.app'] });
+    await client.execute({ sql: "UPDATE site_settings SET value = ? WHERE key = 'public_url' AND (lower(value) LIKE 'http://localhost%' OR lower(value) LIKE 'http://127.0.0.1%' OR value = 'https://mesca-cl-website.vercel.app')", args: [siteUrl] });
     const footerLinksRow = await client.execute("SELECT value FROM site_settings WHERE key = 'footer_explore_links'");
     if (footerLinksRow.rows.length === 0) {
       await client.execute({
