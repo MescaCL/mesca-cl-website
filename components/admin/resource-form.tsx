@@ -4,10 +4,11 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ImagePicker } from '@/components/admin/image-picker';
+import { PrivatePdfPicker } from '@/components/admin/private-pdf-picker';
 import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { classNames } from '@/components/ui/utils';
 
-export type FieldType = 'text' | 'textarea' | 'richtext' | 'number' | 'checkbox' | 'select' | 'date' | 'image';
+export type FieldType = 'text' | 'textarea' | 'richtext' | 'number' | 'checkbox' | 'select' | 'date' | 'image' | 'privatePdf';
 
 export interface FieldDef {
   name: string;
@@ -101,6 +102,13 @@ export function ResourceForm({ fields, form, onChange }: ResourceFormProps) {
                     : event.target.value
                 )
               }
+            />
+          )}
+
+          {field.type === 'privatePdf' && (
+            <PrivatePdfPicker
+              value={String(form[field.name] ?? '')}
+              onChange={(objectKey) => onChange(field.name, objectKey)}
             />
           )}
 
