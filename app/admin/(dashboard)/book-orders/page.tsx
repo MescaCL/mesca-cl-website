@@ -1,0 +1,89 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+
+type Order = {
+  id: string; reference: string; book_title: string; order_type: 'digital' | 'physical';
+  customer_name: string; customer_email: string; customer_phone: string | null;
+  customer_whatsapp: string | null; customer_country: string | null; delivery_address: string | null;
+  quantity: number; currency: string; amount_minor: number; base_amount_ngn: number;
+  payment_method: string | null; payment_reference: string | null; receipt_url: string | null;
+  status: string; admin_note: string | null; created_at: string;
+};
+
+function amount(order: Order) {
+  const divisor = order.currency === 'NGN' ? 100 : 100;
+  try { return new Intl.NumberFormat('en', { style: 'currency', currency: order.currency }).format(order.amount_minor / divisor); }
+  catch { return (order.amount_minor / divisor).toFixed(2) + ' ' + order.currency; }
+}
+
+export default function BookOrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const response = await fetch('/api/admin/book-orders', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || 'Could not load orders.');
+      setOrders(payload.data ?? []);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not load orders.'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function update(order: Order, status: 'under_review' | 'paid' | 'rejected' | 'fulfilled') {
+    if (status === 'paid' && !window.confirm('Have you independently confirmed that the funds arrived in the receiving account? A receipt alone is not proof of payment.')) return;
+    if (status === 'fulfilled' && !window.confirm('Has the complete digital book been securely delivered or the physical order dispatched?')) return;
+    setBusy(order.id); setError(''); setNotice('');
+    try {
+      const response = await fetch('/api/admin/book-orders', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: order.id, status }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || 'Could not update order.');
+      setNotice('Order ' + order.reference + ' updated to ' + status + '.');
+      await load();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not update order.'); }
+    finally { setBusy(null); }
+  }
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Commerce</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold">Book orders</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Review digital purchases and physical-copy requests. Verify every payment in your receiving account before confirming it here.</p>
+      </header>
+      {notice && <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">{notice}</p>}
+      {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+      {loading ? <p className="text-sm text-muted-foreground">Loading orders…</p> :
+        orders.length === 0 ? <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No book orders have been submitted yet.</div> :
+        <div className="space-y-4">{orders.map(order => (
+          <article key={order.id} className="rounded-xl border border-border bg-card p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{order.reference}</p><h2 className="mt-1 text-lg font-semibold">{order.book_title}</h2><p className="text-sm text-muted-foreground">{order.order_type === 'digital' ? 'Digital copy' : 'Physical copy'} · Qty {order.quantity} · {amount(order)}</p></div>
+              <span className="rounded-full border border-border px-3 py-1 text-xs font-medium">{order.status.replace('_', ' ')}</span>
+            </div>
+            <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+              <div><p className="font-medium">{order.customer_name}</p><a className="text-primary underline" href={'mailto:' + order.customer_email}>{order.customer_email}</a><p className="text-muted-foreground">{[order.customer_phone, order.customer_whatsapp, order.customer_country].filter(Boolean).join(' · ')}</p></div>
+              <div><p><span className="text-muted-foreground">Payment:</span> {order.payment_method || 'Not specified'}</p><p><span className="text-muted-foreground">Reference:</span> {order.payment_reference || 'Not provided'}</p><p><span className="text-muted-foreground">Submitted:</span> {new Date(order.created_at).toLocaleString()}</p></div>
+            </div>
+            {order.delivery_address && <p className="mt-3 text-sm"><span className="text-muted-foreground">Delivery address:</span> {order.delivery_address}</p>}
+            {order.receipt_url && <p className="mt-3 text-sm"><a className="font-medium text-primary underline" href={order.receipt_url} target="_blank" rel="noreferrer">Open submitted receipt</a></p>}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {['pending','under_review'].includes(order.status) && <><button disabled={busy === order.id} onClick={() => void update(order, 'under_review')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark under review</button><button disabled={busy === order.id} onClick={() => void update(order, 'paid')} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Confirm payment received</button><button disabled={busy === order.id} onClick={() => void update(order, 'rejected')} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-semibold text-destructive disabled:opacity-50">Reject</button></>}
+              {order.status === 'paid' && <button disabled={busy === order.id} onClick={() => void update(order, 'fulfilled')} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Mark fulfilled</button>}
+            </div>
+          </article>
+        ))}</div>}
+    </div>
+  );
+}
