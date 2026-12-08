@@ -43,7 +43,7 @@ export function createPrivateBookUploadUrl(objectKey: string, expiresInSeconds =
   const config = getPrivateBookStorageConfig();
   const host = `${config.accountId}.r2.cloudflarestorage.com`;
   const now = new Date();
-  const amzDate = now.toISOString().replace(/[:-]|\\.\\d{3}/g, '');
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
   const region = 'auto';
   const service = 's3';
@@ -58,7 +58,7 @@ export function createPrivateBookUploadUrl(objectKey: string, expiresInSeconds =
   };
   const canonicalQuery = Object.entries(query)
     .map(([key, value]) => [encodeURIComponent(key), encodeURIComponent(value)] as const)
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join('&');
   const canonicalRequest = [
@@ -69,13 +69,13 @@ export function createPrivateBookUploadUrl(objectKey: string, expiresInSeconds =
     '',
     'host',
     'UNSIGNED-PAYLOAD',
-  ].join('\\n');
+  ].join('\n');
   const stringToSign = [
     'AWS4-HMAC-SHA256',
     amzDate,
     scope,
     sha256(canonicalRequest),
-  ].join('\\n');
+  ].join('\n');
   const dateKey = hmac(`AWS4${config.secretAccessKey}`, dateStamp);
   const regionKey = hmac(dateKey, region);
   const serviceKey = hmac(regionKey, service);
@@ -90,5 +90,5 @@ export function createPrivateBookObjectKey(): string {
 }
 
 export function isValidPrivateBookObjectKey(value: unknown): value is string {
-  return typeof value === 'string' && /^books\\/[0-9a-f-]{36}\\.pdf$/i.test(value);
+  return typeof value === 'string' && /^books\/[0-9a-f-]{36}\.pdf$/i.test(value);
 }
