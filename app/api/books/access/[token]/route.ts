@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDatabase } from '@/lib/db';
 import { getPrivateBookStorageConfig, isValidPrivateBookObjectKey } from '@/lib/private-book-storage';
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const rangeHeader = request.headers.get('range');
     let requestedRange: { start: number; end: number } | null = null;
     if (rangeHeader) {
-      const match = /^bytes=(\\d*)-(\\d*)$/.exec(rangeHeader.trim());
+      const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
       if (!match || (!match[1] && !match[2])) {
         return new Response(null, { status: 416, headers: {
           'Accept-Ranges': 'bytes', 'Content-Range': `bytes */${size}`,
