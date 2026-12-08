@@ -12,9 +12,14 @@ async function ensureColumn(client, table, column, definition) {
 }
 
 async function main() {
-  // Production-only migration. Preview and local builds must never mutate production data.
-  if (process.env.VERCEL_ENV !== 'production') {
-    console.log('[db:migrate] Skipped: not a production build.');
+  // Run only for Vercel production or a Render production service.
+  // Vercel preview/local builds must never mutate the production database.
+  const isVercelProduction = process.env.VERCEL_ENV === 'production';
+  const isRenderProduction = process.env.RENDER === 'true' &&
+    process.env.NODE_ENV === 'production' &&
+    process.env.VERCEL_ENV !== 'preview';
+  if (!isVercelProduction && !isRenderProduction) {
+    console.log('[db:migrate] Skipped: not a production deployment.');
     return;
   }
 
