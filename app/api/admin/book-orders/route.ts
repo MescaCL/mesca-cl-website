@@ -47,11 +47,18 @@ export async function PUT(request: NextRequest) {
       | { id: string; status: string; reference: string } | undefined;
     if (!existing) return NextResponse.json({ message: 'Book order not found.' }, { status: 404 });
 
-    if (status === 'fulfilled' && existing.status !== 'paid') {
-      return NextResponse.json({ message: 'Only a confirmed paid order can be fulfilled.' }, { status: 409 });
-    }
-    if (status === 'paid' && !['pending', 'under_review'].includes(existing.status)) {
-      return NextResponse.json({ message: 'Only pending orders can be payment-confirmed.' }, { status: 409 });
+    const allowedTransitions: Record<string, string[]> = {
+      pending: ['under_review', 'paid', 'rejected', 'cancelled'],
+      under_review: ['under_review', 'paid', 'rejected', 'cancelled'],
+      paid: ['fulfilled'],
+      fulfilled: [],
+      rejected: [],
+      cancelled: [],
+    };
+    if (!(allowedTransitions[existing.status] ?? []).includes(status)) {
+      return NextResponse.json({
+        message: `This order cannot move from ${existing.status} to ${status}.`,
+      }, { status: 409 });
     }
 
     await db.prepare(`
