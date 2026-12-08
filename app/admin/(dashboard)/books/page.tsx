@@ -32,6 +32,7 @@ export default function AdminBooksPage() {
         { name: 'book_access_mode', label: 'Digital access model', type: 'select', options: [{ value: 'free', label: 'Free download' }, { value: 'paid', label: 'Paid full copy' }, { value: 'preview', label: 'Preview then paid full copy' }] },
         { name: 'soft_copy_enabled', label: 'Offer digital copy', type: 'checkbox' },
         { name: 'soft_copy_price_ngn', label: 'Digital copy price (NGN)', type: 'number', help: 'Enter the source price in naira. Currency conversion is handled at checkout.' },
+        { name: 'soft_copy_pdf_url', label: 'Full digital book PDF (private)', type: 'privatePdf', help: 'Upload the original PDF to private storage. Never upload paid books through the public media library.' },
         { name: 'soft_copy_preview_pages', label: 'Last free preview page', type: 'number', help: 'The reader can read through this page. The next page will show your paywall.' },
         { name: 'soft_copy_gate_heading', label: 'Locked-page headline', type: 'text', help: 'Example: There is more to this story.' },
         { name: 'soft_copy_gate_message', label: 'Locked-page message', type: 'textarea', help: 'Write a compelling, honest message that makes readers curious about the remaining chapters and explains that they will own the complete digital copy.' },
