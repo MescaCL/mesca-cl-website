@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,7 @@ export function ContactForm() {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<ContactFormValues>({
     resolver: async (values) => {
@@ -68,6 +69,15 @@ export function ContactForm() {
       message: '',
     },
   });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const book = params.get('book');
+    const request = params.get('request');
+    if (book) setValue('subject', 'Book enquiry: ' + book);
+    if (request) setValue('message', request);
+    if (book || request) setValue('category', 'general');
+  }, [setValue]);
 
   const onSubmit = async (data: ContactFormValues) => {
     setSubmitting(true);
