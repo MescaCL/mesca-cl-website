@@ -25,7 +25,7 @@ export function BookPreviewGate({
   content, title, slug, enabled, accessMode, priceNgn, heading, message, buttonLabel,
 }: BookPreviewGateProps) {
   const showGate = enabled && accessMode !== 'free';
-  const contactHref = `/contact?category=book&book=${encodeURIComponent(title)}&book_slug=${encodeURIComponent(slug)}&request=${encodeURIComponent('I would like to get the complete digital copy of ' + title + '.')}`;
+  const checkoutHref = `/books/${encodeURIComponent(slug)}/order`;
 
   return (
     <div className="relative">
@@ -62,7 +62,7 @@ export function BookPreviewGate({
                 <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">{heading?.trim() || 'There is more to this story.'}</h2>
                 <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-muted-foreground">{message?.trim() || 'You have reached the end of the free preview. Unlock the complete book to continue exploring every chapter and keep your own digital copy.'}</p>
                 {priceNgn > 0 && <p className="mt-4 font-display text-xl font-semibold">{naira(priceNgn)} <span className="font-sans text-xs font-normal text-muted-foreground">for the complete digital copy</span></p>}
-                <Link href={contactHref} className="group mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground shadow-lg shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+                <Link href={checkoutHref} className="group mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground shadow-lg shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-xl">
                   {buttonLabel?.trim() || 'Unlock the complete book'} <ArrowRight size={15} className="transition-transform group-hover:translate-x-1"/>
                 </Link>
                 <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-muted-foreground"><BookOpen size={13}/> Continue reading the complete edition on Mesca CL</p>
