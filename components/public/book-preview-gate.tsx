@@ -47,7 +47,6 @@ export function BookPreviewGate({
             <div className="min-h-48 p-6 text-sm leading-7 text-muted-foreground">
               <p className="font-semibold text-foreground">Free preview</p>
               <p className="mt-2">A page-limited PDF preview will appear here when a private PDF and the number of free preview pages have been configured by the publisher.</p>
-              {content && <div className="mt-5 max-h-40 overflow-hidden"><ContentRenderer content={content} className="editorial-content"/></div>}
             </div>
           )}
           <motion.div
