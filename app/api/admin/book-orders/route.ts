@@ -61,13 +61,17 @@ export async function PUT(request: NextRequest) {
       }, { status: 409 });
     }
 
-    await db.prepare(`
+    // Compare-and-set prevents two admins from applying conflicting transitions at once.
+    const updateResult = await db.prepare(`
       UPDATE book_orders SET status = ?, admin_note = ?,
         confirmed_at = CASE WHEN ? = 'paid' THEN CURRENT_TIMESTAMP ELSE confirmed_at END,
         fulfilled_at = CASE WHEN ? = 'fulfilled' THEN CURRENT_TIMESTAMP ELSE fulfilled_at END,
         updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(status, String(body.adminNote ?? '').slice(0, 1000) || null, status, status, body.id);
+      WHERE id = ? AND status = ?
+    `).run(status, String(body.adminNote ?? '').slice(0, 1000) || null, status, status, body.id, existing.status);
+    if (Number(updateResult.changes ?? 0) !== 1) {
+      return NextResponse.json({ message: 'This order was updated by someone else. Refresh the order list and try again.' }, { status: 409 });
+    }
 
     await auditLog((await getSession())?.userId ?? null, 'book_order_' + status, 'book_order',
       body.id, 'Order ' + existing.reference + ' changed from ' + existing.status + ' to ' + status,
