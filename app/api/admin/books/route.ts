@@ -22,6 +22,7 @@ const bookPayloadSchema = z.object({
   seo_description: z.string().optional().or(z.literal('')),
   book_access_mode: z.enum(['free', 'paid', 'preview']).optional(),
   soft_copy_enabled: z.boolean().optional(),
+  soft_copy_pdf_url: z.string().max(240).optional().or(z.literal('')),
   soft_copy_price_ngn: z.number().nonnegative().optional(),
   soft_copy_preview_pages: z.number().int().nonnegative().optional(),
   hard_copy_enabled: z.boolean().optional(),
@@ -33,6 +34,9 @@ const bookPayloadSchema = z.object({
 }).superRefine((data, ctx) => {
   if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !data.book_rights_confirmed) {
     ctx.addIssue({ code: 'custom', path: ['book_rights_confirmed'], message: 'Confirm that you own or have permission to distribute this book before enabling paid access.' });
+  }
+  if (data.soft_copy_enabled && !data.soft_copy_pdf_url) {
+    ctx.addIssue({ code: 'custom', path: ['soft_copy_pdf_url'], message: 'Upload the complete PDF to private storage before enabling the digital copy.' });
   }
   if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !(Number(data.soft_copy_price_ngn) > 0)) {
     ctx.addIssue({ code: 'custom', path: ['soft_copy_price_ngn'], message: 'Enter a digital book price greater than zero.' });
