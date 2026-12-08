@@ -4,10 +4,12 @@ import { requireAdmin, requireCsrf, getClientIp } from '@/lib/api-guard';
 import { auditLog } from '@/lib/auth';
 import { getSession } from '@/lib/session';
 import { getDatabase } from '@/lib/db';
+import { isBookCommerceEnabled } from '@/lib/book-commerce-config';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  if (!isBookCommerceEnabled()) return NextResponse.json({ message: 'Secure book delivery is not enabled until private storage is configured.' }, { status: 503 });
   const csrfError = requireCsrf(request);
   if (csrfError) return csrfError;
   const unauthorized = await requireAdmin();
