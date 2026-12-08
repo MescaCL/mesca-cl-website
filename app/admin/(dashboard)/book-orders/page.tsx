@@ -47,7 +47,7 @@ function emailDraft(order: Order) {
     'Thank you,',
     'Mesca CL',
   ].join('\n');
-  return `mailto:${encodeURIComponent(order.customer_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${order.customer_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export default function BookOrdersPage() {
