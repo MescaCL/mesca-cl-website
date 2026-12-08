@@ -33,6 +33,8 @@ const CATEGORIES = [
   { value: 'hiring', label: 'Hiring / Freelance' },
   { value: 'speaking', label: 'Speaking / Event' },
   { value: 'general', label: 'General enquiry' },
+  { value: 'book_request', label: 'Request a book / copy' },
+  { value: 'book_suggestion', label: 'Suggest a book for the bookshelf' },
 ];
 
 export function ContactForm() {
@@ -74,9 +76,11 @@ export function ContactForm() {
     const params = new URLSearchParams(window.location.search);
     const book = params.get('book');
     const request = params.get('request');
+    const category = params.get('category');
     if (book) setValue('subject', 'Book enquiry: ' + book);
     if (request) setValue('message', request);
-    if (book || request) setValue('category', 'general');
+    if (category && ['book_request', 'book_suggestion'].includes(category)) setValue('category', category);
+    else if (book || request) setValue('category', 'general');
   }, [setValue]);
 
   const onSubmit = async (data: ContactFormValues) => {
