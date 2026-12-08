@@ -46,7 +46,7 @@ export default async function BookDetailPage({ params }: PageProps) {
             </div>
             <div className="mt-9 flex flex-wrap gap-3">
               <a href="#book-preview" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground transition-transform hover:-translate-y-0.5">Read the preview<ArrowUpRight size={15}/></a>
-              <Link href="/contact?category=book" className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-6 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">Request a copy</Link>
+              <Link href={Number(book.soft_copy_enabled) === 1 && book.book_access_mode !== 'free' ? `/books/${book.slug}/order` : `/contact?category=book&book=${encodeURIComponent(book.title)}`} className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-6 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">{Number(book.soft_copy_enabled) === 1 && book.book_access_mode !== 'free' ? 'Get the complete book' : 'Request a copy'}</Link>
             </div>
           </div>
         </header>
