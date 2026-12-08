@@ -38,9 +38,16 @@ If you use a Vercel preview domain, add its exact origin as another allowed orig
 
 - The admin API requires a valid admin session and same-origin CSRF checks before signing an upload.
 - The browser uploads directly to R2 using a short-lived (10-minute) single-object PUT URL, avoiding Vercel's small server request-body limit.
-- The server verifies the object exists, its byte size matches, and its stored content type is `application/pdf`.
+- The server verifies the object exists, its byte size matches, its stored content type is `application/pdf`, and the bytes parse as a readable PDF with at least one page.
 - The editor stores only the opaque object key in the book record. It never stores a public PDF URL.
-- The complete PDF is not yet served to customers. Secure page-limited previews, paid entitlements, protected downloads, and order fulfilment are separate follow-on work and must be completed before enabling paid book sales.
+- Public paid-book previews are generated server-side as a new PDF containing only the configured first 1–100 pages. The original private PDF is never returned by the preview endpoint. Paid books require a configured preview-page count; the full original is only available through the paid-order entitlement endpoint.
+
+## Launch verification still required
+
+- Configure the four R2 environment variables in Vercel Preview and Production.
+- Upload a real PDF and verify page count, first-page preview, last allowed preview page, and that the next page is absent.
+- Complete a test purchase, independently confirm a test transfer, prepare the Gmail delivery draft, open the full reader, and verify the download response.
+- Confirm the commercial Vercel plan is eligible before enabling paid sales.
 
 ## Important
 
