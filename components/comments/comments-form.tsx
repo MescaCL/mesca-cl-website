@@ -22,6 +22,8 @@ async function fetchJsonSafe(url: string, init?: RequestInit): Promise<{ ok: boo
   }
 }
 
+const fieldClassName = 'mt-1.5 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground shadow-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 autofill:bg-card';
+
 export function CommentsForm({ postId, onSubmitted }: Props) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -55,37 +57,52 @@ export function CommentsForm({ postId, onSubmitted }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      {error && <p className="text-red-600 text-sm">{error}</p>}
-      {success && <p className="text-sm text-green-700" role="status">{success}</p>}
-      <input
-        type="text"
-        placeholder="Your name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        className="w-full border p-2 rounded text-sm"
-        required
-        maxLength={100}
-      />
-      <input
-        type="email"
-        placeholder="Your email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="w-full border p-2 rounded text-sm"
-        required
-        maxLength={150}
-      />
-      <textarea
-        placeholder="Your comment"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        className="w-full border p-2 rounded text-sm min-h-[100px]"
-        required
-        maxLength={5000}
-      />
-      <button type="submit" disabled={submitting} className="px-4 py-2 bg-primary text-white rounded text-sm hover:bg-primary-dark">
-        {submitting ? 'Submitting…' : 'Submit Comment'}
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-muted/20 p-4 sm:p-5">
+      {error && <p className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">{error}</p>}
+      {success && <p className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300" role="status">{success}</p>}
+      <div>
+        <label htmlFor="comment-author-name" className="block text-xs font-semibold text-foreground">Name</label>
+        <input
+          id="comment-author-name"
+          type="text"
+          autoComplete="name"
+          placeholder="Your name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={fieldClassName}
+          required
+          maxLength={100}
+        />
+      </div>
+      <div>
+        <label htmlFor="comment-author-email" className="block text-xs font-semibold text-foreground">Email address</label>
+        <input
+          id="comment-author-email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={fieldClassName}
+          required
+          maxLength={150}
+        />
+        <p className="mt-1.5 text-xs text-muted-foreground">Your email address will not be displayed with your comment.</p>
+      </div>
+      <div>
+        <label htmlFor="comment-content" className="block text-xs font-semibold text-foreground">Comment</label>
+        <textarea
+          id="comment-content"
+          placeholder="Write your thoughts..."
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          className={`${fieldClassName} min-h-[150px] resize-y leading-relaxed`}
+          required
+          maxLength={5000}
+        />
+      </div>
+      <button type="submit" disabled={submitting} className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+        {submitting ? 'Submitting…' : 'Submit comment'}
       </button>
     </form>
   );
