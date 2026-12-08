@@ -15,7 +15,7 @@ export async function GET() {
       SELECT id, reference, book_id, book_title, order_type, customer_name, customer_email,
         customer_phone, customer_whatsapp, customer_country, delivery_address, quantity,
         currency, amount_minor, base_amount_ngn, exchange_rate, payment_method,
-        payment_reference, receipt_url, status, admin_note, confirmed_at, fulfilled_at,
+        payment_reference, receipt_url, CASE WHEN receipt_data IS NOT NULL AND receipt_data != '' THEN 1 ELSE 0 END AS has_receipt, status, admin_note, confirmed_at, fulfilled_at,
         created_at, updated_at
       FROM book_orders ORDER BY created_at DESC LIMIT 500
     `).all();
