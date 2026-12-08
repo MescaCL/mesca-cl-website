@@ -25,7 +25,7 @@ export function BookPreviewGate({
   content, title, slug, enabled, accessMode, priceNgn, heading, message, buttonLabel,
 }: BookPreviewGateProps) {
   const showGate = enabled && accessMode !== 'free';
-  const contactHref = `/contact?category=book&book=${encodeURIComponent(title)}&request=${encodeURIComponent('I would like to get the complete digital copy of ' + title + '.')}`;
+  const contactHref = `/contact?category=book&book=${encodeURIComponent(title)}&book_slug=${encodeURIComponent(slug)}&request=${encodeURIComponent('I would like to get the complete digital copy of ' + title + '.')}`;
 
   return (
     <div className="relative">
