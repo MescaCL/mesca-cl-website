@@ -67,22 +67,27 @@ function formatAmount(amount: number | string, currency: string) {
 }
 
 
-function gmailDraftUrl(item: Contribution) {
+function gmailDraftUrl(item: Contribution, subject: string, personalMessage: string) {
   const recipient = item.supporter_email ?? '';
   const name = item.supporter_name && item.supporter_name !== 'Anonymous' ? item.supporter_name : 'there';
   const submittedAt = new Date(item.submitted_at.replace(' ', 'T') + 'Z').toLocaleString('en-NG', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Lagos' });
-  const subject = 'Thank you for supporting Mesca CL';
   const body = [
     'Hello ' + name + ',',
     '',
     'Thank you so much for supporting my journey. I genuinely appreciate your generosity and the time you took to make this contribution.',
     '',
-    'I have reviewed and confirmed your payment of ' + formatAmount(item.amount, item.currency) + ' towards ' + item.campaign_title + '.',
+    'I have reviewed your transfer and can confirm that your payment of ' + formatAmount(item.amount, item.currency) + ' has been received for ' + item.campaign_title + '.',
     '',
-    'Your submission reference ID is: ' + item.id,
+    'Your support is helping me continue learning, building, and working on meaningful projects and activities. I am genuinely grateful that you chose to be part of this journey. Please know that your support is appreciated, never expected or demanded.',
+    '',
+    personalMessage.trim(),
+    '',
+    'Your contribution details:',
+    'Campaign: ' + item.campaign_title,
+    'Amount received: ' + formatAmount(item.amount, item.currency),
+    'Bank transaction reference: ' + (item.transaction_reference.startsWith('NOT-PROVIDED-') ? 'Not provided' : item.transaction_reference),
+    'Submission reference ID: ' + item.id,
     'Submitted: ' + submittedAt + ' (WAT)',
-    '',
-    'Your support helps me keep learning, building, and bringing meaningful ideas to life. I do not take it for granted.',
     '',
     'With sincere appreciation,',
     'Mesca CL'
@@ -101,6 +106,10 @@ export function SupportManagement() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [reviewing, setReviewing] = useState<string | null>(null);
+  const [emailLookup, setEmailLookup] = useState('');
+  const [emailSubject, setEmailSubject] = useState('Thank you for supporting my journey');
+  const [emailPersonalMessage, setEmailPersonalMessage] = useState('Your kindness makes a real difference. I will keep putting this support towards learning, creating, building useful things, and bringing meaningful projects and activities to life. Thank you for believing in the journey.');
+
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -164,6 +173,10 @@ export function SupportManagement() {
 
   const pendingCount = contributions.filter((item) => item.status === 'pending').length;
   const confirmedCount = contributions.filter((item) => item.status === 'confirmed').length;
+  const visibleContributions = contributions.filter((item) => {
+    const query = emailLookup.trim().toLowerCase();
+    return !query || (item.supporter_email ?? '').toLowerCase().includes(query);
+  });
 
   return (
     <div className="mt-10 space-y-10">
@@ -209,9 +222,25 @@ export function SupportManagement() {
 
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-display text-xl font-semibold">Payment confirmations</h2><p className="mt-1 text-sm text-muted-foreground">Review receipts privately. A submitted receipt never counts as received money.</p></div><div className="flex gap-3 text-xs"><span><strong>{pendingCount}</strong> pending</span><span><strong>{confirmedCount}</strong> confirmed</span></div></div>
-        {loading ? <p className="text-sm text-muted-foreground">Loading contributions…</p> : contributions.length ? (
+        <div className="mb-4 grid gap-3 rounded-xl border border-border bg-muted/20 p-4">
+          <div>
+            <label className="block text-xs font-semibold" htmlFor="support-email-lookup">Look up a supporter by email</label>
+            <input id="support-email-lookup" type="email" value={emailLookup} onChange={(event) => setEmailLookup(event.target.value)} placeholder="Enter the email address used in the support form" className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
+            <p className="mt-1 text-xs text-muted-foreground">This filters the submitted records and lets you find the exact supporter and their payment details.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs font-semibold">Thank-you email subject
+              <input value={emailSubject} onChange={(event) => setEmailSubject(event.target.value)} maxLength={160} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal" />
+            </label>
+            <label className="block text-xs font-semibold">Personal message (editable before preparing each email)
+              <textarea value={emailPersonalMessage} onChange={(event) => setEmailPersonalMessage(event.target.value)} rows={3} maxLength={1200} className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal" />
+            </label>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">The email will state that payment has been received only after you confirm the transfer. The supporter’s name, amount, campaign, bank reference, submission ID and date are filled from their own record. You can edit the subject and personal message here; Gmail opens a draft for you to review and send.</p>
+        </div>
+        {loading ? <p className="text-sm text-muted-foreground">Loading contributions…</p> : visibleContributions.length ? (
           <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="py-3 pr-3">Supporter</th><th className="py-3 pr-3">Campaign</th><th className="py-3 pr-3">Amount</th><th className="py-3 pr-3">Submission ID</th><th className="py-3 pr-3">Bank reference</th><th className="py-3 pr-3">Receipt</th><th className="py-3 pr-3">Status</th><th className="py-3">Review</th></tr></thead><tbody>
-            {contributions.map((item) => <tr key={item.id} className="border-b border-border/70 align-top"><td className="py-3 pr-3"><p className="font-medium">{item.supporter_name}</p>{item.supporter_email && <p className="text-xs text-muted-foreground">{item.supporter_email}</p>}<p className="mt-1 text-[11px] text-muted-foreground">{new Date(`${item.submitted_at.replace(' ', 'T')}Z`).toLocaleString()}</p></td><td className="py-3 pr-3">{item.campaign_title}</td><td className="py-3 pr-3 font-medium tabular-nums">{formatAmount(item.amount, item.currency)}</td><td className="max-w-40 break-all py-3 pr-3 font-mono text-[11px]">{item.id}</td><td className="max-w-40 break-all py-3 pr-3 text-xs">{item.transaction_reference.startsWith('NOT-PROVIDED-') ? <span className="text-muted-foreground">Not provided</span> : item.transaction_reference}</td><td className="py-3 pr-3">{item.receipt_filename ? <><a href={`/api/admin/support-contributions/${item.id}/receipt`} target="_blank" rel="noreferrer" className="text-primary underline">View receipt</a><p className="mt-1 max-w-36 truncate text-[11px] text-muted-foreground">{item.receipt_filename}</p></> : <span className="text-xs text-muted-foreground">Not provided</span>}</td><td className="py-3 pr-3"><span className={`rounded-full px-2 py-1 text-[11px] ${item.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-700' : item.status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-amber-500/10 text-amber-700'}`}>{item.status}</span>{item.review_note && <p className="mt-2 max-w-48 whitespace-pre-wrap text-xs text-muted-foreground">Reason: {item.review_note}</p>}</td><td className="py-3">{item.status === 'pending' ? <div className="flex flex-col gap-2"><button disabled={reviewing === item.id} onClick={() => void reviewContribution(item.id, 'confirmed')} className="rounded-md bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Confirm received</button><button disabled={reviewing === item.id} onClick={() => void reviewContribution(item.id, 'rejected')} className="rounded-md border border-destructive/30 px-2.5 py-1.5 text-xs text-destructive disabled:opacity-50">Reject</button></div> : item.status === 'confirmed' ? (item.supporter_email ? <a href={gmailDraftUrl(item)} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground">Prepare thank-you email</a> : <span className="text-xs text-muted-foreground">No email address provided</span>) : <span className="text-xs text-muted-foreground">Rejected</span>}</td></tr>)}
+            {visibleContributions.map((item) => <tr key={item.id} className="border-b border-border/70 align-top"><td className="py-3 pr-3"><p className="font-medium">{item.supporter_name}</p>{item.supporter_email && <p className="text-xs text-muted-foreground">{item.supporter_email}</p>}<p className="mt-1 text-[11px] text-muted-foreground">{new Date(`${item.submitted_at.replace(' ', 'T')}Z`).toLocaleString()}</p></td><td className="py-3 pr-3">{item.campaign_title}</td><td className="py-3 pr-3 font-medium tabular-nums">{formatAmount(item.amount, item.currency)}</td><td className="max-w-40 break-all py-3 pr-3 font-mono text-[11px]">{item.id}</td><td className="max-w-40 break-all py-3 pr-3 text-xs">{item.transaction_reference.startsWith('NOT-PROVIDED-') ? <span className="text-muted-foreground">Not provided</span> : item.transaction_reference}</td><td className="py-3 pr-3">{item.receipt_filename ? <><a href={`/api/admin/support-contributions/${item.id}/receipt`} target="_blank" rel="noreferrer" className="text-primary underline">View receipt</a><p className="mt-1 max-w-36 truncate text-[11px] text-muted-foreground">{item.receipt_filename}</p></> : <span className="text-xs text-muted-foreground">Not provided</span>}</td><td className="py-3 pr-3"><span className={`rounded-full px-2 py-1 text-[11px] ${item.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-700' : item.status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-amber-500/10 text-amber-700'}`}>{item.status}</span>{item.review_note && <p className="mt-2 max-w-48 whitespace-pre-wrap text-xs text-muted-foreground">Reason: {item.review_note}</p>}</td><td className="py-3">{item.status === 'pending' ? <div className="flex flex-col gap-2"><button disabled={reviewing === item.id} onClick={() => void reviewContribution(item.id, 'confirmed')} className="rounded-md bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Confirm received</button><button disabled={reviewing === item.id} onClick={() => void reviewContribution(item.id, 'rejected')} className="rounded-md border border-destructive/30 px-2.5 py-1.5 text-xs text-destructive disabled:opacity-50">Reject</button></div> : item.status === 'confirmed' ? (item.supporter_email ? <a href={gmailDraftUrl(item, emailSubject, emailPersonalMessage)} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground">Look up email & prepare message</a> : <span className="text-xs text-muted-foreground">No email address provided</span>) : <span className="text-xs text-muted-foreground">Rejected</span>}</td></tr>)}
           </tbody></table></div>
         ) : <p className="rounded-lg border border-dashed border-border p-5 text-sm text-muted-foreground">No payment confirmations have been submitted yet.</p>}
       </section>
