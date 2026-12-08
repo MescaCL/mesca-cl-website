@@ -18,7 +18,9 @@ function amount(order: Order) {
 }
 
 function whatsappDraft(order: Order) {
-  const number = (order.customer_whatsapp || order.customer_phone || '').replace(/\D/g, '');
+  const rawNumber = (order.customer_whatsapp || order.customer_phone || '').trim();
+  const digits = rawNumber.replace(/\D/g, '');
+  const number = rawNumber.startsWith('+') ? digits : order.customer_country?.toLowerCase().includes('nigeria') && digits.startsWith('0') ? '234' + digits.slice(1) : digits;
   if (!number) return '';
   const message = [
     `Hello ${order.customer_name},`,
