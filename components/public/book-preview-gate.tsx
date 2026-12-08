@@ -17,6 +17,7 @@ interface BookPreviewGateProps {
   heading?: string | null;
   message?: string | null;
   buttonLabel?: string | null;
+  checkoutAvailable?: boolean;
 }
 
 const naira = (amount: number) => new Intl.NumberFormat('en-NG', {
@@ -25,7 +26,7 @@ const naira = (amount: number) => new Intl.NumberFormat('en-NG', {
 
 export function BookPreviewGate({
   content, title, slug, enabled, accessMode, priceNgn, previewPages = 0,
-  hasPrivatePdf = false, heading, message, buttonLabel,
+  hasPrivatePdf = false, heading, message, buttonLabel, checkoutAvailable = false,
 }: BookPreviewGateProps) {
   const showGate = enabled && accessMode !== 'free';
   const checkoutHref = `/books/${encodeURIComponent(slug)}/order`;
@@ -77,11 +78,11 @@ export function BookPreviewGate({
               <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary"><Sparkles size={12}/> A little further</p>
               <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">{heading?.trim() || 'There is more to this story.'}</h2>
               <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-muted-foreground">{message?.trim() || 'You have reached the end of the free preview. Unlock the complete book to continue exploring every chapter and keep your own digital copy.'}</p>
-              {priceNgn > 0 && <p className="mt-4 font-display text-xl font-semibold">{naira(priceNgn)} <span className="font-sans text-xs font-normal text-muted-foreground">for the complete digital copy</span></p>}
-              <Link href={checkoutHref} className="group mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground shadow-lg shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-xl">
-                {buttonLabel?.trim() || 'Unlock the complete book'} <ArrowRight size={15} className="transition-transform group-hover:translate-x-1"/>
+              {checkoutAvailable && priceNgn > 0 && <p className="mt-4 font-display text-xl font-semibold">{naira(priceNgn)} <span className="font-sans text-xs font-normal text-muted-foreground">for the complete digital copy</span></p>}
+              <Link href={checkoutAvailable ? checkoutHref : `/contact?category=book_request&book=${encodeURIComponent(title)}`} className="group mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground shadow-lg shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+                {checkoutAvailable ? (buttonLabel?.trim() || 'Unlock the complete book') : 'Request availability'} <ArrowRight size={15} className="transition-transform group-hover:translate-x-1"/>
               </Link>
-              <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-muted-foreground"><BookOpen size={13}/> Continue reading the complete edition on Mesca CL</p>
+              <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-muted-foreground"><BookOpen size={13}/> Ask about availability of the complete edition</p>
             </div>
           </motion.div>
         </div>
