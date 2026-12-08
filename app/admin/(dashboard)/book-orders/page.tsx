@@ -7,7 +7,7 @@ type Order = {
   customer_name: string; customer_email: string; customer_phone: string | null;
   customer_whatsapp: string | null; customer_country: string | null; delivery_address: string | null;
   quantity: number; currency: string; amount_minor: number; base_amount_ngn: number;
-  payment_method: string | null; payment_reference: string | null; receipt_url: string | null;
+  payment_method: string | null; payment_reference: string | null; receipt_url: string | null; has_receipt: number;
   status: string; admin_note: string | null; created_at: string;
 };
 
@@ -98,7 +98,7 @@ export default function BookOrdersPage() {
               <div><p><span className="text-muted-foreground">Payment:</span> {order.payment_method || 'Not specified'}</p><p><span className="text-muted-foreground">Reference:</span> {order.payment_reference || 'Not provided'}</p><p><span className="text-muted-foreground">Submitted:</span> {new Date(order.created_at).toLocaleString()}</p></div>
             </div>
             {order.delivery_address && <p className="mt-3 text-sm"><span className="text-muted-foreground">Delivery address:</span> {order.delivery_address}</p>}
-            {order.receipt_url && <p className="mt-3 text-sm"><a className="font-medium text-primary underline" href={order.receipt_url} target="_blank" rel="noreferrer">Open submitted receipt</a></p>}
+            {(order.has_receipt || order.receipt_url) && <p className="mt-3 text-sm"><a className="font-medium text-primary underline" href={order.has_receipt ? '/api/admin/book-orders/' + order.id + '/receipt' : order.receipt_url || '#'} target="_blank" rel="noreferrer">Open submitted receipt</a></p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {['pending','under_review'].includes(order.status) && <><button disabled={busy === order.id} onClick={() => void update(order, 'under_review')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark under review</button><button disabled={busy === order.id} onClick={() => void update(order, 'paid')} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Confirm payment received</button><button disabled={busy === order.id} onClick={() => void update(order, 'rejected')} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-semibold text-destructive disabled:opacity-50">Reject</button></>}
               {order.status === 'paid' && <>{order.order_type === 'digital' && <button disabled={emailBusy === order.id} onClick={() => void prepareDeliveryEmail(order)} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">{emailBusy === order.id ? 'Preparing email…' : 'Look up email & prepare message'}</button>}<button disabled={busy === order.id} onClick={() => void update(order, 'fulfilled')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">{order.order_type === 'digital' ? 'Mark fulfilled' : 'Mark dispatched / fulfilled'}</button></>}
