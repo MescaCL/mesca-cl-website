@@ -1,6 +1,6 @@
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { NextRequest, NextResponse } from 'next/server';
-import { PDFDocument } from 'pdf-lib';
+import { createPdfPagePreview } from '@/lib/pdf-page-preview';
 import { getDatabase } from '@/lib/db';
 import { getPrivateBookStorageConfig, isValidPrivateBookObjectKey } from '@/lib/private-book-storage';
 
@@ -53,14 +53,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
     if (originalBytes.byteLength === 0 || originalBytes.byteLength > 100 * 1024 * 1024) {
       return NextResponse.json({ message: 'The book file is unavailable.' }, { status: 503 });
     }
-    const source = await PDFDocument.load(originalBytes, { ignoreEncryption: false });
-    const pageCount = source.getPageCount();
-    if (pageCount < 1) return NextResponse.json({ message: 'The book file contains no pages.' }, { status: 422 });
-    const selected = await PDFDocument.create();
-    const indices = Array.from({ length: Math.min(pageLimit, pageCount) }, (_, index) => index);
-    const pages = await selected.copyPages(source, indices);
-    pages.forEach((page) => selected.addPage(page));
-    const bytes = await selected.save();
+    const preview = await createPdfPagePreview(originalBytes, pageLimit);
+    const bytes = preview.bytes;
     const safeName = book.title.replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'Book-preview';
     return new Response(new Uint8Array(bytes), {
       status: 200,
