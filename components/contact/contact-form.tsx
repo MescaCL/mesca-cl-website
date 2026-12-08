@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,17 +33,25 @@ const CATEGORIES = [
   { value: 'hiring', label: 'Hiring / Freelance' },
   { value: 'speaking', label: 'Speaking / Event' },
   { value: 'general', label: 'General enquiry' },
+  { value: 'book_request', label: 'Request a book / copy' },
+  { value: 'book_suggestion', label: 'Suggest a book for the bookshelf' },
 ];
 
 export function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [serverMessage, setServerMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [category, setCategory] = useState('general');
+  const [requestedFormat, setRequestedFormat] = useState('both');
+  const [bookTitle, setBookTitle] = useState('');
+  const [bookAuthor, setBookAuthor] = useState('');
+  const [requestLocation, setRequestLocation] = useState('');
 
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<ContactFormValues>({
     resolver: async (values) => {
@@ -69,7 +77,37 @@ export function ContactForm() {
     },
   });
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const book = params.get('book');
+    const request = params.get('request');
+    const queryCategory = params.get('category');
+    if (book) setValue('subject', 'Book enquiry: ' + book);
+    if (request) setValue('message', request);
+    if (queryCategory && ['book_request', 'book_suggestion'].includes(queryCategory)) {
+      setValue('category', queryCategory);
+      setCategory(queryCategory);
+    } else if (book || request) {
+      setValue('category', 'general');
+      setCategory('general');
+    }
+  }, [setValue]);
+
   const onSubmit = async (data: ContactFormValues) => {
+    if (data.category === 'book_request' || data.category === 'book_suggestion') {
+      const details = [
+        data.message,
+        bookTitle.trim() ? 'Book title: ' + bookTitle.trim() : '',
+        bookAuthor.trim() ? 'Author: ' + bookAuthor.trim() : '',
+        data.category === 'book_request' ? 'Requested format: ' + requestedFormat : '',
+        requestLocation.trim() ? 'Location: ' + requestLocation.trim() : '',
+      ].filter(Boolean).join('\\n');
+      data = {
+        ...data,
+        subject: (data.category === 'book_request' ? 'Book request: ' : 'Book suggestion: ') + (bookTitle.trim() || data.subject),
+        message: details,
+      };
+    }
     setSubmitting(true);
     setStatus('idle');
     setServerMessage('');
@@ -158,7 +196,7 @@ export function ContactForm() {
           <select
             id="category"
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-            {...register('category')}
+            {...register('category', { onChange: (event) => setCategory(event.target.value) })}
           >
             {CATEGORIES.map((category) => (
               <option key={category.value} value={category.value}>
@@ -169,6 +207,34 @@ export function ContactForm() {
           {errors.category && <p className="text-xs text-destructive">{errors.category.message}</p>}
         </div>
       </div>
+
+      {(category === 'book_request' || category === 'book_suggestion') && (
+        <div className="grid gap-5 rounded-xl border border-border/80 bg-muted/20 p-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="book-title">Book title</Label>
+            <Input id="book-title" value={bookTitle} onChange={(event) => setBookTitle(event.target.value)} placeholder="Enter the book title" maxLength={200}/>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="book-author">Author</Label>
+            <Input id="book-author" value={bookAuthor} onChange={(event) => setBookAuthor(event.target.value)} placeholder="Author’s name (if known)" maxLength={160}/>
+          </div>
+          {category === 'book_request' && (
+            <div className="space-y-2">
+              <Label htmlFor="requested-format">Which copy would you like?</Label>
+              <select id="requested-format" value={requestedFormat} onChange={(event) => setRequestedFormat(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                <option value="soft copy">Soft copy</option>
+                <option value="hard copy">Physical hard copy</option>
+                <option value="both">Both soft and hard copy</option>
+                <option value="not sure">Not sure yet</option>
+              </select>
+            </div>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="request-location">Your city / delivery location</Label>
+            <Input id="request-location" value={requestLocation} onChange={(event) => setRequestLocation(event.target.value)} placeholder="City and country" maxLength={160}/>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="message">Message</Label>

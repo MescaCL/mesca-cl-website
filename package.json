@@ -13,7 +13,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/api-guard.test.ts tests/auth-session.test.ts tests/cloudinary-config.test.ts tests/database-config.test.ts tests/media-storage.test.ts tests/session.test.ts",
+    "test": "tsx --test tests/api-guard.test.ts tests/auth-session.test.ts tests/cloudinary-config.test.ts tests/database-config.test.ts tests/media-storage.test.ts tests/session.test.ts tests/book-preview.test.ts",
     "integrity:check": "node scripts/integrity-check.js",
     "db:backup": "node scripts/backup-db.js",
     "db:setup": "node scripts/setup-db.js",
@@ -41,7 +41,8 @@
     "tailwind-merge": "^2.2.0",
     "tsx": "^4.23.15",
     "zod": "^4.6.7",
-    "@vercel/blob": "2.4.0"
+    "@vercel/blob": "2.4.0",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

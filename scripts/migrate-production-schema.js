@@ -59,6 +59,20 @@ async function main() {
     await ensureColumn(client, 'newsletter_subscribers', 'confirmed_at', 'DATETIME');
     await ensureColumn(client, 'newsletter_subscribers', 'unsubscribe_token', 'TEXT');
     await ensureColumn(client, 'page_views', 'visitor_id', 'TEXT');
+    await ensureColumn(client, 'book_orders', 'receipt_data', 'TEXT');
+    await ensureColumn(client, 'book_orders', 'receipt_mime', 'TEXT');
+    await ensureColumn(client, 'book_orders', 'receipt_filename', 'TEXT');
+    await ensureColumn(client, 'posts', 'book_access_mode', "TEXT DEFAULT 'free'");
+    await ensureColumn(client, 'posts', 'soft_copy_enabled', 'INTEGER DEFAULT 0');
+    await ensureColumn(client, 'posts', 'soft_copy_price_ngn', 'REAL DEFAULT 0');
+    await ensureColumn(client, 'posts', 'soft_copy_pdf_url', 'TEXT');
+    await ensureColumn(client, 'posts', 'soft_copy_preview_pages', 'INTEGER DEFAULT 0');
+    await ensureColumn(client, 'posts', 'soft_copy_gate_heading', 'TEXT');
+    await ensureColumn(client, 'posts', 'soft_copy_gate_message', 'TEXT');
+    await ensureColumn(client, 'posts', 'soft_copy_gate_button', 'TEXT');
+    await ensureColumn(client, 'posts', 'hard_copy_enabled', 'INTEGER DEFAULT 0');
+    await ensureColumn(client, 'posts', 'hard_copy_price_ngn', 'REAL DEFAULT 0');
+    await ensureColumn(client, 'posts', 'book_rights_confirmed', 'INTEGER DEFAULT 0');
     await client.execute('CREATE INDEX IF NOT EXISTS idx_page_views_visitor ON page_views (visitor_id, visited_at)');
 
     // Update only the known previous default. Preserve any custom headline.
@@ -305,7 +319,7 @@ async function main() {
       'users', 'profiles', 'categories', 'projects', 'posts', 'journey_milestones',
       'now_items', 'social_links', 'site_settings', 'nav_items', 'media_files',
       'contact_submissions', 'newsletter_subscribers', 'comments', 'support_campaigns',
-      'support_payment_methods', 'support_contributions',
+      'support_payment_methods', 'support_contributions', 'book_orders',
     ]) {
       const count = await client.execute(`SELECT COUNT(*) AS count FROM ${table}`);
       contentCounts[table] = Number(count.rows[0]?.count ?? 0);

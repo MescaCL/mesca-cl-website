@@ -1,0 +1,83 @@
+'use client';
+
+import { useState } from 'react';
+
+interface Props {
+  bookId: string;
+  bookTitle: string;
+  priceNgn: number;
+  payment: { bank_name: string | null; account_holder: string | null; account_number: string | null; payment_instructions: string | null } | null;
+}
+
+const money = (amount: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
+
+export function BookOrderForm({ bookId, bookTitle, priceNgn, payment }: Props) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<{ reference: string; amount: number } | null>(null);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setError('');
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    form.set('bookId', bookId);
+    try {
+      const response = await fetch('/api/book-orders', { method: 'POST', body: form });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || 'Could not submit your order.');
+      setResult({ reference: payload.reference, amount: payload.amount });
+      formElement.reset();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not submit your order.');
+    } finally { setBusy(false); }
+  }
+
+  if (result) return (
+    <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Order received · pending verification</p>
+      <h2 className="mt-3 font-display text-2xl font-semibold">Thank you for choosing this book.</h2>
+      <p className="mt-3 text-sm leading-7 text-muted-foreground">Your order for <strong>{bookTitle}</strong> has been recorded. Your complete book will only be unlocked after Mesca CL independently confirms the transfer in the receiving account.</p>
+      <div className="mt-5 rounded-xl bg-background p-4"><p className="text-xs text-muted-foreground">Order reference</p><p className="mt-1 font-mono text-lg font-semibold">{result.reference}</p><p className="mt-3 text-xs text-muted-foreground">Amount submitted</p><p className="mt-1 text-lg font-semibold">{money(result.amount)}</p></div>
+      <p className="mt-4 text-sm text-muted-foreground">Please keep your order reference. You will receive your personalized book-access email after payment verification.</p>
+    </section>
+  );
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your selected book</p>
+        <h2 className="mt-2 font-display text-xl font-semibold">{bookTitle}</h2>
+        <p className="mt-2 text-2xl font-semibold">{money(priceNgn)}</p>
+        <p className="mt-1 text-xs text-muted-foreground">Digital edition · one-time payment · NGN</p>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <h2 className="font-display text-lg font-semibold">Make your bank transfer</h2>
+        {payment ? <>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+            {([['Bank', payment.bank_name], ['Account name', payment.account_holder], ['Account number', payment.account_number]] as const).filter(([,v])=>Boolean(v)).map(([label,value])=><div key={label} className="rounded-lg bg-muted/40 p-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 break-all text-sm font-semibold">{value}</dd></div>)}
+          </dl>
+          {payment.payment_instructions && <p className="mt-4 text-sm leading-6 text-muted-foreground">{payment.payment_instructions}</p>}
+        </> : <p className="mt-3 text-sm text-amber-700">Naira bank-transfer details have not been configured yet. Orders cannot be submitted until payment details are available.</p>}
+        <p className="mt-4 text-xs leading-6 text-muted-foreground">After transferring the exact amount, complete the form below. Submitting a receipt does not automatically unlock the book; payments are checked against the receiving account.</p>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <h2 className="font-display text-lg font-semibold">Your details</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className="text-xs font-medium">Full name<input name="name" required minLength={2} maxLength={160} autoComplete="name" className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Your full name"/></label>
+          <label className="text-xs font-medium">Email address<input name="email" type="email" required maxLength={200} autoComplete="email" className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="you@example.com"/></label>
+          <label className="text-xs font-medium">Phone number<input name="phone" type="tel" required maxLength={40} autoComplete="tel" className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="+234..."/></label>
+          <label className="text-xs font-medium">WhatsApp number <span className="font-normal text-muted-foreground">(optional)</span><input name="whatsapp" type="tel" maxLength={40} className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="+234..."/></label>
+          <label className="text-xs font-medium sm:col-span-2">Country<input name="country" required defaultValue="Nigeria" maxLength={100} autoComplete="country-name" className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm"/></label>
+          <label className="text-xs font-medium sm:col-span-2">Bank transfer reference <span className="font-normal text-muted-foreground">(if available)</span><input name="paymentReference" maxLength={160} className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Transaction ID / narration"/></label>
+          <label className="text-xs font-medium sm:col-span-2">Payment receipt <span className="font-normal text-muted-foreground">(optional · JPG, PNG, WebP or PDF · max 3 MB)</span><input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-1.5 block w-full rounded-lg border border-input bg-background p-2 text-xs file:mr-3 file:rounded file:border-0 file:bg-muted file:px-3 file:py-2"/></label>
+        </div>
+        <label className="hidden" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label>
+        {error && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+        <button type="submit" disabled={busy || !payment} className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Submitting your order…' : 'Submit order for verification'}</button>
+      </div>
+    </form>
+  );
+}

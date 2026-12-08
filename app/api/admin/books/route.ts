@@ -20,6 +20,30 @@ const bookPayloadSchema = z.object({
   gallery_urls: z.string().optional().or(z.literal('')),
   seo_title: z.string().optional().or(z.literal('')),
   seo_description: z.string().optional().or(z.literal('')),
+  book_access_mode: z.enum(['free', 'paid', 'preview']).optional(),
+  soft_copy_enabled: z.boolean().optional(),
+  soft_copy_pdf_url: z.string().max(240).optional().or(z.literal('')),
+  soft_copy_price_ngn: z.number().nonnegative().optional(),
+  soft_copy_preview_pages: z.number().int().min(0).max(100).optional(),
+  hard_copy_enabled: z.boolean().optional(),
+  hard_copy_price_ngn: z.number().nonnegative().optional(),
+  book_rights_confirmed: z.boolean().optional(),
+  soft_copy_gate_heading: z.string().max(160).optional().or(z.literal('')),
+  soft_copy_gate_message: z.string().max(2000).optional().or(z.literal('')),
+  soft_copy_gate_button: z.string().max(80).optional().or(z.literal('')),
+}).superRefine((data, ctx) => {
+  if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !data.book_rights_confirmed) {
+    ctx.addIssue({ code: 'custom', path: ['book_rights_confirmed'], message: 'Confirm that you own or have permission to distribute this book before enabling paid access.' });
+  }
+  if (data.soft_copy_enabled && !data.soft_copy_pdf_url) {
+    ctx.addIssue({ code: 'custom', path: ['soft_copy_pdf_url'], message: 'Upload the complete PDF to private storage before enabling the digital copy.' });
+  }
+  if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !(Number(data.soft_copy_price_ngn) > 0)) {
+    ctx.addIssue({ code: 'custom', path: ['soft_copy_price_ngn'], message: 'Enter a digital book price greater than zero.' });
+  }
+  if (data.soft_copy_enabled && data.book_access_mode !== 'free' && (!Number.isInteger(data.soft_copy_preview_pages) || Number(data.soft_copy_preview_pages) < 1)) {
+    ctx.addIssue({ code: 'custom', path: ['soft_copy_preview_pages'], message: 'Set at least one free preview page (maximum 100) before enabling paid digital access.' });
+  }
 });
 
 const routes = createCrudRoutes({
@@ -32,6 +56,9 @@ const routes = createCrudRoutes({
   transform: (data) => {
     const payload: Record<string, unknown> = { ...data, post_type: 'book' };
     if ('featured' in payload) payload.featured = payload.featured ? 1 : 0;
+    for (const key of ['soft_copy_enabled', 'hard_copy_enabled', 'book_rights_confirmed']) {
+      if (key in payload) payload[key] = payload[key] ? 1 : 0;
+    }
     return payload;
   },
 });

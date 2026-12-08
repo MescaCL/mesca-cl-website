@@ -66,7 +66,7 @@ export function CommentsList({ postId, initialComments, approvedOnly, publicMode
   const approve = async (id: string) => {
     setLoading(true);
     try {
-      const result = await fetchJsonSafe(`/api/admin/comments`, {
+      const result = await fetchJsonSafe('/api/admin/comments', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status: 'approved' }),
@@ -85,13 +85,13 @@ export function CommentsList({ postId, initialComments, approvedOnly, publicMode
   const reject = async (id: string) => {
     setLoading(true);
     try {
-      const result = await fetchJsonSafe(`/api/admin/comments`, {
+      const result = await fetchJsonSafe('/api/admin/comments', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status: 'rejected' }),
       });
       if (!result.ok) {
-        throw new Error(result.error ?? 'Failed to reject.');
+        throw new Error(result.error ?? 'Failed to reject comment.');
       }
       await fetchComments();
     } catch (e) {
@@ -122,41 +122,41 @@ export function CommentsList({ postId, initialComments, approvedOnly, publicMode
 
   return (
     <div>
-      <h3 className="text-lg font-semibold mb-3">Comments ({comments.length})</h3>
-      {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
-      {loading && <p className="text-sm text-gray-500">Loading…</p>}
-      {!loading && comments.length === 0 && <p className="text-sm text-gray-500">No comments yet.</p>}
+      <h3 className="mb-4 text-lg font-semibold text-foreground">{publicMode ? 'The conversation' : 'Comments'} <span className="text-sm font-normal text-muted-foreground">({comments.length})</span></h3>
+      {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+      {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
+      {!loading && comments.length === 0 && <p className="rounded-xl border border-dashed border-border bg-muted/20 p-4 text-sm text-muted-foreground">No comments yet. Be the first to share a thought.</p>}
       <ul className="space-y-3">
         {comments.map((c) => (
-          <li key={c.id} className="border p-3 rounded bg-white">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-medium text-sm">{c.author_name}</p>
-                <p className="text-xs text-gray-500">{c.created_at}</p>
+          <li key={c.id} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">{c.author_name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{c.created_at}</p>
               </div>
-              <span className="text-xs text-gray-400">{STATUS_LABEL[c.status]}</span>
+              {!publicMode && <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">{STATUS_LABEL[c.status]}</span>}
             </div>
-            <p className="mt-1 text-sm">{c.content}</p>
+            <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-foreground/85">{c.content}</p>
             {!publicMode && !approvedOnly && c.status === 'pending' && (
-              <div className="mt-2 flex gap-2">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
                 <button
                   onClick={() => approve(c.id)}
                   disabled={loading}
-                  className="text-xs text-green-700 hover:underline"
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   Approve
                 </button>
                 <button
                   onClick={() => reject(c.id)}
                   disabled={loading}
-                  className="text-xs text-red-600 hover:underline"
+                  className="rounded-lg border border-destructive/30 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/5 disabled:opacity-50"
                 >
                   Reject
                 </button>
                 <button
                   onClick={() => remove(c.id)}
                   disabled={loading}
-                  className="text-xs text-gray-500 hover:underline"
+                  className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted disabled:opacity-50"
                 >
                   Delete
                 </button>
