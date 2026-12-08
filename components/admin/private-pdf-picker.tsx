@@ -25,6 +25,11 @@ export function PrivatePdfPicker({ value, onChange }: Props) {
       setError('This PDF is larger than the 100 MB upload limit.');
       return;
     }
+    const signature = await file.slice(0, 5).text();
+    if (signature !== '%PDF-') {
+      setError('This file does not appear to be a valid PDF.');
+      return;
+    }
 
     setBusy(true);
     try {
