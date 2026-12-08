@@ -12,9 +12,42 @@ type Order = {
 };
 
 function amount(order: Order) {
-  const divisor = order.currency === 'NGN' ? 100 : 100;
-  try { return new Intl.NumberFormat('en', { style: 'currency', currency: order.currency }).format(order.amount_minor / divisor); }
-  catch { return (order.amount_minor / divisor).toFixed(2) + ' ' + order.currency; }
+  if (order.order_type === 'physical') return 'Price and delivery to be confirmed';
+  try { return new Intl.NumberFormat('en', { style: 'currency', currency: order.currency }).format(order.amount_minor / 100); }
+  catch { return (order.amount_minor / 100).toFixed(2) + ' ' + order.currency; }
+}
+
+function whatsappDraft(order: Order) {
+  const number = (order.customer_whatsapp || order.customer_phone || '').replace(/\D/g, '');
+  if (!number) return '';
+  const message = [
+    `Hello ${order.customer_name},`,
+    '',
+    `Thank you for requesting a hard copy of “${order.book_title}” from Mesca CL.`,
+    `Your request reference is ${order.reference}.`,
+    '',
+    'I am following up to confirm availability, quantity, delivery location, the book price and delivery cost. I will share the complete total and payment instructions with you before you make any payment.',
+    '',
+    'Thank you,',
+    'Mesca CL',
+  ].join('\n');
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
+function emailDraft(order: Order) {
+  const subject = `Your Mesca CL hard-copy book request — ${order.reference}`;
+  const body = [
+    `Hello ${order.customer_name},`,
+    '',
+    `Thank you for requesting a hard copy of “${order.book_title}” from Mesca CL.`,
+    `Your request reference is ${order.reference}.`,
+    '',
+    'I am following up to confirm availability, quantity, delivery location, the book price and delivery cost. I will share the complete total and payment instructions with you before you make any payment.',
+    '',
+    'Thank you,',
+    'Mesca CL',
+  ].join('\n');
+  return `mailto:${encodeURIComponent(order.customer_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export default function BookOrdersPage() {
@@ -80,13 +113,13 @@ export default function BookOrdersPage() {
     <div className="space-y-6">
       <header>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Commerce</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold">Book orders</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Review digital purchases and physical-copy requests. Verify every payment in your receiving account before confirming it here.</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold">Book orders & requests</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Review digital purchases and physical-copy requests. For hard copies, contact the customer to confirm availability, price and delivery before collecting payment.</p>
       </header>
       {notice && <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">{notice}</p>}
       {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
       {loading ? <p className="text-sm text-muted-foreground">Loading orders…</p> :
-        orders.length === 0 ? <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No book orders have been submitted yet.</div> :
+        orders.length === 0 ? <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No book orders or requests have been submitted yet.</div> :
         <div className="space-y-4">{orders.map(order => (
           <article key={order.id} className="rounded-xl border border-border bg-card p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -95,12 +128,16 @@ export default function BookOrdersPage() {
             </div>
             <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
               <div><p className="font-medium">{order.customer_name}</p><a className="text-primary underline" href={'mailto:' + order.customer_email}>{order.customer_email}</a><p className="text-muted-foreground">{[order.customer_phone, order.customer_whatsapp, order.customer_country].filter(Boolean).join(' · ')}</p></div>
-              <div><p><span className="text-muted-foreground">Payment:</span> {order.payment_method || 'Not specified'}</p><p><span className="text-muted-foreground">Reference:</span> {order.payment_reference || 'Not provided'}</p><p><span className="text-muted-foreground">Submitted:</span> {new Date(order.created_at).toLocaleString()}</p></div>
+              <div><p><span className="text-muted-foreground">Payment:</span> {order.payment_method || (order.order_type === 'physical' ? 'Not collected — quote first' : 'Not specified')}</p><p><span className="text-muted-foreground">Reference:</span> {order.payment_reference || 'Not provided'}</p><p><span className="text-muted-foreground">Submitted:</span> {new Date(order.created_at).toLocaleString()}</p></div>
             </div>
-            {order.delivery_address && <p className="mt-3 text-sm"><span className="text-muted-foreground">Delivery address:</span> {order.delivery_address}</p>}
+            {order.delivery_address && <p className="mt-3 whitespace-pre-line text-sm"><span className="text-muted-foreground">Delivery address:</span> {order.delivery_address}</p>}
             {(order.has_receipt || order.receipt_url) && <p className="mt-3 text-sm"><a className="font-medium text-primary underline" href={order.has_receipt ? '/api/admin/book-orders/' + order.id + '/receipt' : order.receipt_url || '#'} target="_blank" rel="noreferrer">Open submitted receipt</a></p>}
             <div className="mt-4 flex flex-wrap gap-2">
-              {['pending','under_review'].includes(order.status) && <><button disabled={busy === order.id} onClick={() => void update(order, 'under_review')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark under review</button><button disabled={busy === order.id} onClick={() => void update(order, 'paid')} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Confirm payment received</button><button disabled={busy === order.id} onClick={() => void update(order, 'rejected')} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-semibold text-destructive disabled:opacity-50">Reject</button></>}
+              {order.order_type === 'physical' && order.status !== 'rejected' && order.status !== 'cancelled' && <>
+                {whatsappDraft(order) && <a href={whatsappDraft(order)} target="_blank" rel="noreferrer" className="rounded-lg border border-border px-3 py-2 text-xs font-semibold">Open WhatsApp draft</a>}
+                <a href={emailDraft(order)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold">Open email draft</a>
+              </>}
+              {['pending','under_review'].includes(order.status) && <><button disabled={busy === order.id} onClick={() => void update(order, 'under_review')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark under review</button><button disabled={busy === order.id} onClick={() => void update(order, 'paid')} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Confirm payment received</button><button disabled={busy === order.id} onClick={() => void update(order, 'rejected')} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-semibold text-destructive">Reject</button></>}
               {order.status === 'paid' && <>{order.order_type === 'digital' && <button disabled={emailBusy === order.id} onClick={() => void prepareDeliveryEmail(order)} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">{emailBusy === order.id ? 'Preparing email…' : 'Look up email & prepare message'}</button>}<button disabled={busy === order.id} onClick={() => void update(order, 'fulfilled')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">{order.order_type === 'digital' ? 'Mark fulfilled' : 'Mark dispatched / fulfilled'}</button></>}
             </div>
           </article>
