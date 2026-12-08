@@ -22,6 +22,20 @@ export default async function BooksPage() {
     <>
       <PageHeader eyebrow={meta.eyebrow} title={meta.title} description={meta.description} />
       <section className="container pb-24 pt-10 md:pb-32">
+        <div className="mb-12 grid gap-5 rounded-2xl border border-border/80 bg-card p-6 shadow-sm sm:grid-cols-2 sm:p-8">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Looking for something?</p>
+            <h2 className="mt-2 font-display text-xl font-semibold">Can’t find the book you want?</h2>
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">Request a soft copy or physical copy, or tell me which title you would love to see on this bookshelf. Every request goes to the Mesca CL inbox for review.</p>
+            <Link href="/contact?category=book_request&request=I%20would%20like%20to%20request%20a%20book.%20Please%20let%20me%20know%20whether%20a%20soft%20copy%20or%20physical%20copy%20can%20be%20made%20available." className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-xs font-semibold uppercase tracking-[0.1em] text-primary-foreground">Request a book</Link>
+          </div>
+          <div className="rounded-xl bg-muted/50 p-5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Help shape the collection</p>
+            <h3 className="mt-2 font-display text-lg font-semibold">Suggest a title</h3>
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">Have a recommendation? Share the title and author so it can be considered for a future addition.</p>
+            <Link href="/contact?category=book_suggestion&request=I%20would%20like%20to%20suggest%20a%20book%20for%20the%20Mesca%20CL%20bookshelf.%20Title%3A%20%5Benter%20title%5D.%20Author%3A%20%5Benter%20author%5D." className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors hover:border-primary hover:text-primary">Suggest a book</Link>
+          </div>
+        </div>
         {allPosts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-20 text-center">
             <BookOpen className="mx-auto h-10 w-10 text-muted-foreground/50"/>
