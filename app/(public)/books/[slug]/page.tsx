@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Calendar, Clock, BookOpen } from 'lucide-react';
 import { format } from 'date-fns';
-import { ContentRenderer } from '@/components/public/content-renderer';
+import { BookPreviewGate } from '@/components/public/book-preview-gate';
 import { Gallery, parseGalleryUrls } from '@/components/public/gallery';
 import { getPostBySlug, getPosts } from '@/lib/data/content';
 
@@ -54,7 +54,7 @@ export default async function BookDetailPage({ params }: PageProps) {
         {book.gallery_urls && <div className="mt-16 border-t border-border/70 pt-10"><p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Inside the book</p><Gallery items={parseGalleryUrls(book.gallery_urls)} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"/></div>}
         <section id="book-preview" className="mx-auto mt-16 max-w-3xl border-t border-border/70 pt-10 md:mt-24">
           <p className="mb-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">A closer look</p>
-          <ContentRenderer content={book.content} className="editorial-content"/>
+          <BookPreviewGate content={book.content} title={book.title} slug={book.slug} enabled={Number(book.soft_copy_enabled) === 1} accessMode={book.book_access_mode} priceNgn={Number(book.soft_copy_price_ngn) || 0} heading={book.soft_copy_gate_heading} message={book.soft_copy_gate_message} buttonLabel={book.soft_copy_gate_button}/>
         </section>
       </article>
       {related.length > 0 && <section className="border-t border-border/70 bg-muted/25"><div className="container py-16 md:py-20"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Continue exploring</p><h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">More from the bookshelf</h2><div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((item)=><Link key={item.id} href={`/books/${item.slug}`} className="group flex gap-4 rounded-xl border border-border/80 bg-card p-4 transition-all hover:-translate-y-1 hover:shadow-lg">{item.cover_image_url ? <img src={item.cover_image_url} alt={item.title} className="h-32 w-24 rounded-md object-cover"/> : <div className="grid h-32 w-24 place-items-center rounded-md bg-muted"><BookOpen/></div>}<div className="min-w-0 py-2"><h3 className="font-display text-lg font-semibold leading-snug group-hover:text-primary">{item.title}</h3>{item.excerpt && <p className="mt-2 line-clamp-3 text-xs leading-6 text-muted-foreground">{item.excerpt}</p>}</div></Link>)}</div></div></section>}
