@@ -21,6 +21,7 @@ export default function BookOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [emailBusy, setEmailBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -55,6 +56,26 @@ export default function BookOrdersPage() {
     finally { setBusy(null); }
   }
 
+  async function prepareDeliveryEmail(order: Order) {
+    const draftWindow = window.open('about:blank', '_blank');
+    setEmailBusy(order.id); setError(''); setNotice('');
+    try {
+      const response = await fetch('/api/admin/book-orders/delivery-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: order.id }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || 'Could not prepare delivery email.');
+      if (draftWindow) draftWindow.location.href = payload.draftUrl;
+      else window.location.href = payload.draftUrl;
+      setNotice('Personalized delivery email prepared. Review it in Gmail before sending. The secure access link expires in 30 days.');
+    } catch (err) {
+      draftWindow?.close();
+      setError(err instanceof Error ? err.message : 'Could not prepare delivery email.');
+    } finally { setEmailBusy(null); }
+  }
+
   return (
     <div className="space-y-6">
       <header>
@@ -80,7 +101,7 @@ export default function BookOrdersPage() {
             {order.receipt_url && <p className="mt-3 text-sm"><a className="font-medium text-primary underline" href={order.receipt_url} target="_blank" rel="noreferrer">Open submitted receipt</a></p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {['pending','under_review'].includes(order.status) && <><button disabled={busy === order.id} onClick={() => void update(order, 'under_review')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark under review</button><button disabled={busy === order.id} onClick={() => void update(order, 'paid')} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Confirm payment received</button><button disabled={busy === order.id} onClick={() => void update(order, 'rejected')} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-semibold text-destructive disabled:opacity-50">Reject</button></>}
-              {order.status === 'paid' && <button disabled={busy === order.id} onClick={() => void update(order, 'fulfilled')} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Mark fulfilled</button>}
+              {order.status === 'paid' && <><button disabled={emailBusy === order.id} onClick={() => void prepareDeliveryEmail(order)} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">{emailBusy === order.id ? 'Preparing email…' : 'Look up email & prepare message'}</button><button disabled={busy === order.id} onClick={() => void update(order, 'fulfilled')} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">Mark fulfilled</button></>}
             </div>
           </article>
         ))}</div>}
