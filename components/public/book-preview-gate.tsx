@@ -82,7 +82,7 @@ export function BookPreviewGate({
               <Link href={checkoutAvailable ? checkoutHref : `/contact?category=book_request&book=${encodeURIComponent(title)}`} className="group mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground shadow-lg shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-xl">
                 {checkoutAvailable ? (buttonLabel?.trim() || 'Unlock the complete book') : 'Request availability'} <ArrowRight size={15} className="transition-transform group-hover:translate-x-1"/>
               </Link>
-              <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-muted-foreground"><BookOpen size={13}/> Ask about availability of the complete edition</p>
+              <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-muted-foreground"><BookOpen size={13}/> {checkoutAvailable ? 'Continue reading the complete edition on Mesca CL' : 'Ask about availability of the complete edition'}</p>
             </div>
           </motion.div>
         </div>
