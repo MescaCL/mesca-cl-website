@@ -19,14 +19,15 @@ export function BookOrderForm({ bookId, bookTitle, priceNgn, payment }: Props) {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError('');
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     form.set('bookId', bookId);
     try {
       const response = await fetch('/api/book-orders', { method: 'POST', body: form });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || 'Could not submit your order.');
       setResult({ reference: payload.reference, amount: payload.amount });
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not submit your order.');
     } finally { setBusy(false); }
