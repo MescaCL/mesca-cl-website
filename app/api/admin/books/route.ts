@@ -41,7 +41,7 @@ const bookPayloadSchema = z.object({
   if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !(Number(data.soft_copy_price_ngn) > 0)) {
     ctx.addIssue({ code: 'custom', path: ['soft_copy_price_ngn'], message: 'Enter a digital book price greater than zero.' });
   }
-  if (data.soft_copy_enabled && data.book_access_mode !== 'free' && Number(data.soft_copy_preview_pages) < 1) {
+  if (data.soft_copy_enabled && data.book_access_mode !== 'free' && (!Number.isInteger(data.soft_copy_preview_pages) || Number(data.soft_copy_preview_pages) < 1)) {
     ctx.addIssue({ code: 'custom', path: ['soft_copy_preview_pages'], message: 'Set at least one free preview page (maximum 100) before enabling paid digital access.' });
   }
 });
