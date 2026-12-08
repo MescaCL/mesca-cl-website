@@ -16,7 +16,7 @@ export default function AdminBooksPage() {
       endpoint="/api/admin/books"
       itemLabel="Books"
       emptyMessage="No books yet. Add a book, longer work or manuscript when you're ready."
-      defaultValues={{ status: 'draft', featured: false, book_access_mode: 'free', soft_copy_enabled: false, soft_copy_price_ngn: 0, soft_copy_preview_pages: 0, hard_copy_enabled: false, hard_copy_price_ngn: 0, book_rights_confirmed: false, soft_copy_gate_heading: 'There is more to this story.', soft_copy_gate_message: 'You have only just begun. Continue into the ideas and practical insights waiting in the remaining pages. Unlock the complete digital edition, keep your own copy and read at your pace.', soft_copy_gate_button: 'Unlock the complete book' }}
+      defaultValues={{ status: 'draft', featured: false, book_access_mode: 'free', soft_copy_enabled: false, soft_copy_price_ngn: 0, soft_copy_preview_pages: 0, hard_copy_enabled: false, hard_copy_price_ngn: 0, book_rights_confirmed: false, soft_copy_gate_heading: 'A LITTLE FURTHER…', soft_copy_gate_message: 'There is more to this story. The pages ahead take you further into the ideas, lessons and insights this book was written to share. Unlock the complete book to continue reading, keep your own digital copy and return to it whenever you want.', soft_copy_gate_button: 'Unlock the complete book' }}
       fields={[
         { name: 'title', label: 'Book title', type: 'text', required: true },
         { name: 'slug', label: 'URL slug', type: 'text', required: true, help: 'Lowercase letters, numbers and hyphens.' },
