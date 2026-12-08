@@ -88,11 +88,12 @@ function gmailDraftUrl(item: Contribution, subject: string, personalMessage: str
     'Bank transaction reference: ' + (item.transaction_reference.startsWith('NOT-PROVIDED-') ? 'Not provided' : item.transaction_reference),
     'Submission reference ID: ' + item.id,
     'Submitted: ' + submittedAt + ' (WAT)',
+    'Receipt: ' + (item.receipt_filename || 'Not provided'),
     '',
     'With sincere appreciation,',
     'Mesca CL'
   ].join('\n');
-  const params = new URLSearchParams({ view: 'cm', fs: '1', to: recipient, su: subject, body: body });
+  const params = new URLSearchParams({ view: 'cm', fs: '1', to: recipient, su: subject.trim() || 'Thank you for your support', body: body });
   return 'https://mail.google.com/mail/?' + params.toString();
 }
 
@@ -242,7 +243,7 @@ export function SupportManagement() {
           <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="py-3 pr-3">Supporter</th><th className="py-3 pr-3">Campaign</th><th className="py-3 pr-3">Amount</th><th className="py-3 pr-3">Submission ID</th><th className="py-3 pr-3">Bank reference</th><th className="py-3 pr-3">Receipt</th><th className="py-3 pr-3">Status</th><th className="py-3">Review</th></tr></thead><tbody>
             {visibleContributions.map((item) => <tr key={item.id} className="border-b border-border/70 align-top"><td className="py-3 pr-3"><p className="font-medium">{item.supporter_name}</p>{item.supporter_email && <p className="text-xs text-muted-foreground">{item.supporter_email}</p>}<p className="mt-1 text-[11px] text-muted-foreground">{new Date(`${item.submitted_at.replace(' ', 'T')}Z`).toLocaleString()}</p></td><td className="py-3 pr-3">{item.campaign_title}</td><td className="py-3 pr-3 font-medium tabular-nums">{formatAmount(item.amount, item.currency)}</td><td className="max-w-40 break-all py-3 pr-3 font-mono text-[11px]">{item.id}</td><td className="max-w-40 break-all py-3 pr-3 text-xs">{item.transaction_reference.startsWith('NOT-PROVIDED-') ? <span className="text-muted-foreground">Not provided</span> : item.transaction_reference}</td><td className="py-3 pr-3">{item.receipt_filename ? <><a href={`/api/admin/support-contributions/${item.id}/receipt`} target="_blank" rel="noreferrer" className="text-primary underline">View receipt</a><p className="mt-1 max-w-36 truncate text-[11px] text-muted-foreground">{item.receipt_filename}</p></> : <span className="text-xs text-muted-foreground">Not provided</span>}</td><td className="py-3 pr-3"><span className={`rounded-full px-2 py-1 text-[11px] ${item.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-700' : item.status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-amber-500/10 text-amber-700'}`}>{item.status}</span>{item.review_note && <p className="mt-2 max-w-48 whitespace-pre-wrap text-xs text-muted-foreground">Reason: {item.review_note}</p>}</td><td className="py-3">{item.status === 'pending' ? <div className="flex flex-col gap-2"><button disabled={reviewing === item.id} onClick={() => void reviewContribution(item.id, 'confirmed')} className="rounded-md bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Confirm received</button><button disabled={reviewing === item.id} onClick={() => void reviewContribution(item.id, 'rejected')} className="rounded-md border border-destructive/30 px-2.5 py-1.5 text-xs text-destructive disabled:opacity-50">Reject</button></div> : item.status === 'confirmed' ? (item.supporter_email ? <a href={gmailDraftUrl(item, emailSubject, emailPersonalMessage)} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground">Look up email & prepare message</a> : <span className="text-xs text-muted-foreground">No email address provided</span>) : <span className="text-xs text-muted-foreground">Rejected</span>}</td></tr>)}
           </tbody></table></div>
-        ) : <p className="rounded-lg border border-dashed border-border p-5 text-sm text-muted-foreground">No payment confirmations have been submitted yet.</p>}
+        ) : <p className="rounded-lg border border-dashed border-border p-5 text-sm text-muted-foreground">{emailLookup.trim() ? 'No supporter record matches that email address.' : 'No payment confirmations have been submitted yet.'}</p>}
       </section>
     </div>
   );
