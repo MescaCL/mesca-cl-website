@@ -44,7 +44,8 @@ export async function POST(request: NextRequest) {
 
     const token = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().replace('T', ' ').replace('Z', '');
+    // Keep the UTC marker so Date parsing is consistent across server regions and runtimes.
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     await db.prepare(`
       UPDATE book_orders SET download_token_hash = ?, download_token_expires_at = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ? AND status IN ('paid', 'fulfilled') AND order_type = 'digital'
