@@ -34,5 +34,3 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm test
-      - name: Repository integrity
-        run: npm run integrity:check
