@@ -59,6 +59,9 @@ async function main() {
     await ensureColumn(client, 'newsletter_subscribers', 'confirmed_at', 'DATETIME');
     await ensureColumn(client, 'newsletter_subscribers', 'unsubscribe_token', 'TEXT');
     await ensureColumn(client, 'page_views', 'visitor_id', 'TEXT');
+    await ensureColumn(client, 'book_orders', 'receipt_data', 'TEXT');
+    await ensureColumn(client, 'book_orders', 'receipt_mime', 'TEXT');
+    await ensureColumn(client, 'book_orders', 'receipt_filename', 'TEXT');
     await ensureColumn(client, 'posts', 'book_access_mode', "TEXT DEFAULT 'free'");
     await ensureColumn(client, 'posts', 'soft_copy_enabled', 'INTEGER DEFAULT 0');
     await ensureColumn(client, 'posts', 'soft_copy_price_ngn', 'REAL DEFAULT 0');
