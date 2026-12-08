@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { BookPreviewGate } from '@/components/public/book-preview-gate';
 import { Gallery, parseGalleryUrls } from '@/components/public/gallery';
 import { getPostBySlug, getPosts } from '@/lib/data/content';
+import { isBookCommerceEnabled } from '@/lib/book-commerce-config';
 
 export const dynamic = 'force-dynamic';
 interface PageProps { params: Promise<{ slug: string }> }
@@ -21,6 +22,7 @@ export default async function BookDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book') notFound();
+  const checkoutAvailable = isBookCommerceEnabled() && Number(book.soft_copy_enabled) === 1 && book.book_access_mode !== 'free' && Number(book.soft_copy_price_ngn) > 0 && !!book.soft_copy_pdf_url && Number(book.book_rights_confirmed) === 1;
   const related = (await getPosts({ publishedOnly: true, postType: 'book' })).filter((item) => item.id !== book.id).slice(0, 3);
 
   return (
@@ -46,7 +48,7 @@ export default async function BookDetailPage({ params }: PageProps) {
             </div>
             <div className="mt-9 flex flex-wrap gap-3">
               <a href="#book-preview" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground transition-transform hover:-translate-y-0.5">Read the preview<ArrowUpRight size={15}/></a>
-              <Link href={Number(book.soft_copy_enabled) === 1 && book.book_access_mode !== 'free' ? `/books/${book.slug}/order` : `/contact?category=book&book=${encodeURIComponent(book.title)}`} className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-6 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">{Number(book.soft_copy_enabled) === 1 && book.book_access_mode !== 'free' ? 'Get the complete book' : 'Request a copy'}</Link>
+              <Link href={checkoutAvailable ? `/books/${book.slug}/order` : `/contact?category=book&book=${encodeURIComponent(book.title)}`} className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-6 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">{checkoutAvailable ? 'Get the complete book' : 'Request a copy'}</Link>
             </div>
             <div className="mt-4">
               <Link href={`/contact?category=book_request&book=${encodeURIComponent(book.title)}&request=${encodeURIComponent(`I am interested in a physical hard copy of “${book.title}”. Please let me know availability, price and delivery options.`)}`} className="text-xs font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary">Interested in a physical copy? Make a request</Link>
@@ -57,7 +59,7 @@ export default async function BookDetailPage({ params }: PageProps) {
         {book.gallery_urls && <div className="mt-16 border-t border-border/70 pt-10"><p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Inside the book</p><Gallery items={parseGalleryUrls(book.gallery_urls)} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"/></div>}
         <section id="book-preview" className="mx-auto mt-16 max-w-3xl border-t border-border/70 pt-10 md:mt-24">
           <p className="mb-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">A closer look</p>
-          <BookPreviewGate content={book.content} title={book.title} slug={book.slug} enabled={Number(book.soft_copy_enabled) === 1} accessMode={book.book_access_mode} priceNgn={Number(book.soft_copy_price_ngn) || 0} previewPages={Number(book.soft_copy_preview_pages) || 0} hasPrivatePdf={!!book.soft_copy_pdf_url && /^books\/[0-9a-f-]{36}\.pdf$/i.test(book.soft_copy_pdf_url)} heading={book.soft_copy_gate_heading} message={book.soft_copy_gate_message} buttonLabel={book.soft_copy_gate_button}/>
+          <BookPreviewGate content={book.content} title={book.title} slug={book.slug} enabled={Number(book.soft_copy_enabled) === 1} accessMode={book.book_access_mode} priceNgn={Number(book.soft_copy_price_ngn) || 0} previewPages={Number(book.soft_copy_preview_pages) || 0} hasPrivatePdf={!!book.soft_copy_pdf_url && /^books\/[0-9a-f-]{36}\.pdf$/i.test(book.soft_copy_pdf_url)} heading={book.soft_copy_gate_heading} message={book.soft_copy_gate_message} buttonLabel={book.soft_copy_gate_button} checkoutAvailable={checkoutAvailable}/>
         </section>
       </article>
       {related.length > 0 && <section className="border-t border-border/70 bg-muted/25"><div className="container py-16 md:py-20"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Continue exploring</p><h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">More from the bookshelf</h2><div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((item)=><Link key={item.id} href={`/books/${item.slug}`} className="group flex gap-4 rounded-xl border border-border/80 bg-card p-4 transition-all hover:-translate-y-1 hover:shadow-lg">{item.cover_image_url ? <img src={item.cover_image_url} alt={item.title} className="h-32 w-24 rounded-md object-cover"/> : <div className="grid h-32 w-24 place-items-center rounded-md bg-muted"><BookOpen/></div>}<div className="min-w-0 py-2"><h3 className="font-display text-lg font-semibold leading-snug group-hover:text-primary">{item.title}</h3>{item.excerpt && <p className="mt-2 line-clamp-3 text-xs leading-6 text-muted-foreground">{item.excerpt}</p>}</div></Link>)}</div></div></section>}
