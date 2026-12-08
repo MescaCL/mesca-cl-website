@@ -34,7 +34,8 @@ async function main() {
 
   const schemaPath = path.join(process.cwd(), 'lib', 'db', 'schema.sql');
   const schema = fs.readFileSync(schemaPath, 'utf8');
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mesca-cl-website.vercel.app').replace(/\\/+$/, '');
+  let siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mesca-cl-website.vercel.app';
+  while (siteUrl.endsWith('/')) siteUrl = siteUrl.slice(0, -1);
   const databaseTarget = (() => {
     try {
       return new URL(url).host;
