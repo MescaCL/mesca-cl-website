@@ -34,6 +34,85 @@ interface Message {
 
 const STATUS_FILTERS = ['all', 'new', 'read', 'replied', 'archived'];
 
+const CATEGORY_LABELS: Record<string, string> = {
+  collaboration: 'Collaboration',
+  mentorship: 'Mentorship',
+  hiring: 'Hiring / Freelance',
+  speaking: 'Speaking / Event',
+  general: 'General enquiry',
+  book_request: 'Book request',
+  book_suggestion: 'Book suggestion',
+};
+
+function getReplyText(category: string): string {
+  switch (category) {
+    case 'collaboration':
+      return [
+        'Thank you for reaching out about a possible collaboration. I appreciate you considering me.',
+        'I would be glad to understand the idea and what you have in mind. If your message does not already cover them, please share the goals, expected scope, timeline and how you imagine I could contribute. That context will help me consider the opportunity properly.',
+      ].join('\n\n');
+    case 'mentorship':
+      return [
+        'Thank you for reaching out and sharing where you are in your journey. I appreciate your interest in learning from my experience.',
+        'I may not be able to offer ongoing mentorship to everyone, but I will read through what you shared and respond as thoughtfully as I can. If there is one particular question or challenge you would most like help with, feel free to point me to it.',
+      ].join('\n\n');
+    case 'hiring':
+      return [
+        'Thank you for considering me and sharing this opportunity.',
+        'I will review the role or project details you have provided. If they are not already included, please share the responsibilities, skills required, type of engagement and expected timeline so I can assess whether it is a good fit.',
+      ].join('\n\n');
+    case 'speaking':
+      return [
+        'Thank you for the invitation and for considering me. I appreciate it.',
+        'I will review the event details you have shared. If they are not already included, please send the date, format or location, audience, proposed topic, expected contribution and any relevant logistics. That will help me consider the invitation and respond properly.',
+      ].join('\n\n');
+    case 'book_request':
+      return [
+        'Thank you for your interest in requesting a book or copy. I appreciate you reaching out.',
+        'I will review the title, requested format and any location or delivery details you shared, then get back to you with availability and next steps. If any of those details are missing, you can include them in your reply.',
+      ].join('\n\n');
+    case 'book_suggestion':
+      return [
+        'Thank you for suggesting a book for the Mesca CL bookshelf. I appreciate the recommendation.',
+        'I will consider it for future additions. If you have not already included it, I would also love to know what you found valuable about the book and why you think it belongs on the bookshelf.',
+      ].join('\n\n');
+    default:
+      return [
+        'Thank you for reaching out and taking the time to write. I appreciate you sharing this with me.',
+        'I have read your message and will review what you have shared. If there is any important detail you would like to add, feel free to include it in your reply.',
+      ].join('\n\n');
+  }
+}
+
+function buildReplyEmail(message: Message): string {
+  const category = (message.category ?? 'general').trim().toLowerCase();
+  const categoryLabel = CATEGORY_LABELS[category] ?? 'General enquiry';
+  const name = message.name.trim() || 'there';
+  const originalSubject = message.subject?.trim();
+  const subjectToReplyTo = originalSubject || `Your ${categoryLabel.toLowerCase()} to Mesca CL`;
+  const subject = /^re\s*:/i.test(subjectToReplyTo) ? subjectToReplyTo : `Re: ${subjectToReplyTo}`;
+  const originalMessage = message.message.trim();
+  const quotedMessage = originalMessage
+    .split(/\r?\n/)
+    .map((line) => `> ${line}`)
+    .join('\n');
+
+  const body = [
+    `Hello ${name},`,
+    '',
+    getReplyText(category),
+    '',
+    'For context, I have included your original message below:',
+    '',
+    quotedMessage,
+    '',
+    'Thank you,',
+    'Mesca CL',
+  ].join('\n');
+
+  return `mailto:${message.email.trim()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export function MessagesInbox() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [filter, setFilter] = useState('all');
@@ -206,7 +285,7 @@ export function MessagesInbox() {
                     </p>
                     {selected.category && (
                       <span className="mt-2 inline-block rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                        {selected.category}
+                        {CATEGORY_LABELS[selected.category.trim().toLowerCase()] ?? selected.category}
                       </span>
                     )}
                   </div>
@@ -237,11 +316,11 @@ export function MessagesInbox() {
                     </button>
                   ))}
                   <a
-                    href={`mailto:${selected.email}?subject=${encodeURIComponent(
-                      `Re: ${selected.subject ?? 'Your message'}`
-                    )}`}
-                    className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                    href={buildReplyEmail(selected)}
+                    aria-label={`Prepare an email reply to ${selected.name}`}
+                    className="inline-flex h-8 items-center gap-2 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                   >
+                    <Mail size={14} />
                     Reply by email
                   </a>
                 </div>
