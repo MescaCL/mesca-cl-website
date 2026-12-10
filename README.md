@@ -1,86 +1,97 @@
 # Mesca CL
 
-Personal brand website for **Chineke Olisadubem Louis** — a builder working across software engineering, applied AI and entrepreneurship.
+The official personal website and publishing archive for **Mesca CL**. It brings together the public profile, projects, journal, books, milestones, contact channels and a private content-management dashboard.
 
-The site is a public, database-backed portfolio with a private admin dashboard. Public content (profile, projects, posts, journey timeline, "now building" list, social links) is stored in SQLite and edited from `/admin`; visitors never touch the admin area.
+## Current stack
 
----
+| Layer | Implementation |
+| --- | --- |
+| Web framework | Next.js 15 App Router |
+| Language | TypeScript |
+| UI | React 18, Tailwind CSS |
+| Database | Turso / libSQL in production; local SQLite for development |
+| Authentication | JWT-backed admin sessions in secure, HTTP-only cookies |
+| Validation | Zod |
+| Public media | Vercel Blob, with Cloudinary/R2 compatibility in the media layer |
+| Private book files | Private Vercel Blob storage |
+| Hosting | Vercel |
 
-## Stack
-
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Framework | Next.js 14 (App Router) | Server components for the public site, route handlers for the APIs |
-| Language | TypeScript (strict) | Type safety across data access, APIs and UI |
-| Styling | Tailwind CSS | Design tokens via CSS variables, light + dark themes |
-| Database | SQLite via Node's built-in `node:sqlite` | Zero native compilation — no `node-gyp` / Visual Studio needed |
-| Auth | JWT in an HttpOnly cookie + scrypt password hashing | Stateless sessions, no extra dependency, timing-safe comparison |
-| Validation | Zod | One schema shared by the API and the contact form |
-
-> **Why `node:sqlite` instead of `better-sqlite3`?**
-> `better-sqlite3` ships a native addon that must be compiled on install. That fails on any
-> machine without the Visual Studio C++ build tools. Node 22 ships SQLite in core, so this
-> project installs cleanly everywhere with a plain `npm install`.
-
----
+The production database is the source of truth for editable site content. Do not replace it with a local SQLite file or commit database credentials or database files to Git.
 
 ## Requirements
 
-- **Node.js 22 or newer** (the `node:sqlite` module is required)
+- Node.js 22.x
 - npm 10+
 
-Check your version:
+## Local development
 
 ```bash
-node --version
+npm ci
+cp .env.example .env.local
 ```
 
----
-
-## Quick start
+Set the required local values in `.env.local`. For a first-time local database:
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure the environment
-cp .env.example .env.local
-#    then set JWT_SECRET to a long random string:
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-
-# 3. Create the database and seed the default content
 npm run db:setup
 npm run db:seed
-
-# 4. Create the admin account (password is typed interactively)
 npm run admin:setup
-
-# 5. Start the dev server
 npm run dev
 ```
 
-Open <http://localhost:3000> for the site and <http://localhost:3000/admin/login> for the dashboard.
+Open [http://localhost:3000](http://localhost:3000). The admin dashboard is at [http://localhost:3000/admin/login](http://localhost:3000/admin/login).
 
-## Security notes
+`admin:setup` creates or resets the local admin account and asks for the password interactively. Do not put the password in source control or a chat message.
 
-- **CSRF**: state-changing admin and contact endpoints require a same-origin `Origin`/`Referer`. Cross-origin requests are rejected with `403`.
-- **Sessions**: JWTs carry a `token_version`. Logout, password reset (`npm run admin:setup`) and account deactivation increment it, immediately revoking older tokens.
-- **Rate limiting**: login attempts are tracked in the SQLite `login_rate_limits` table (5 attempts / 15 minutes per IP). This is shared across processes using the same database, but not across separate database files or serverless instances. For multi-instance/serverless deployments, replace this with a shared store such as Redis/Upstash or platform-level rate limiting.
-- **Secrets**: `JWT_SECRET` has no insecure production fallback; the app refuses to start in production without it. `.env.local` and the database are gitignored. Rotate any previously exposed admin password with `npm run admin:setup` before deployment.
-- **Cookies**: the session cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production (`COOKIE_SECURE` defaults to true).
-- **Storage**: SQLite and data-URL profile images are stored on the local filesystem. For ephemeral/serverless hosts, mount a persistent volume or migrate to a managed database and object storage.
+## Environment configuration
 
----
+Configure secrets in the hosting provider's environment settings. Never commit `.env.local`, tokens, database credentials, admin passwords or private book files.
 
-## Scripts
-
-| Script | What it does |
+| Variable | Purpose |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
+| `NEXT_PUBLIC_SITE_URL` | Canonical public website URL |
+| `ADMIN_EMAIL` | Admin account email |
+| `JWT_SECRET` | High-entropy signing secret for admin sessions |
+| `TURSO_DATABASE_URL` | Production Turso/libSQL database URL |
+| `TURSO_AUTH_TOKEN` | Production Turso/libSQL authentication token |
+| `PUBLIC_BLOB_READ_WRITE_TOKEN` | Public CMS media storage |
+| `BLOB_READ_WRITE_TOKEN` | Private book-file storage |
+| `RESEND_API_KEY` | Optional transactional email provider credential |
+| `RESEND_FROM_EMAIL` | Verified sender identity used by Resend |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional Cloudinary media integration |
+| `CONTACT_EMAIL` | Public contact destination |
+
+Newsletter confirmation and campaign email delivery require both Resend variables and a sender identity verified with the provider. The application intentionally reports email delivery as unavailable when these credentials are absent; it does not claim that an email was sent.
+
+## Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local development |
+| `npm run build` | Build the production application |
 | `npm start` | Serve the production build |
-| `npm run lint` | Run ESLint via `next lint` |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm run db:setup` | Create the database file and all tables (idempotent) |
-| `npm run db:seed` | Insert default profile, categories, social links, sections, settings (idempotent) |
-| `npm run admin:setup` | Create or reset the admin account with an interactively entered password |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript checks |
+| `npm test` | Run unit tests |
+| `npm run test:e2e` | Run Playwright end-to-end tests |
+| `npm run integrity:check` | Check database tables, media references and row counts |
+| `npm run db:backup` | Back up the configured database |
+| `npm run db:migrate:turso` | Migrate local SQLite data to Turso |
+| `npm run media:migrate:r2` | Migrate supported media assets to R2 |
+
+The production build's prebuild step applies the repository's additive production schema migration and verifies public/private Blob storage. Run production deployments through the configured hosting project so the correct production environment is available. Do not run production migrations against a database unless the target and backup have been verified.
+
+## Deployment and CI
+
+The repository's GitHub Actions quality workflow runs on pushes to `main` and pull requests targeting `main`. It installs from the committed lockfile with `npm ci`, then runs typecheck, lint, unit tests and a production build.
+
+Vercel deployments require the correct project to be linked to this repository and configured with the production environment variables above. A successful GitHub build does not, by itself, prove that a Vercel deployment or an external email provider is configured.
+
+## Security and operational notes
+
+- Admin and state-changing API routes enforce same-origin CSRF checks.
+- Admin sessions use secure, HTTP-only cookies in production.
+- Production database access must use remote Turso/libSQL credentials; local SQLite is for development and isolated preview builds.
+- Public CMS media and private book files use separate Blob storage tokens and access modes.
+- Newsletter confirmation is double opt-in. Do not mark a subscriber active until the confirmation flow succeeds.
+- Paid book checkout remains separate from book requests and should only be enabled after payment-provider configuration and end-to-end verification.
