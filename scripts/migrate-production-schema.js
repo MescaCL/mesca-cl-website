@@ -307,6 +307,40 @@ async function main() {
     const enabledSupportCampaigns = await client.execute('SELECT COUNT(*) AS count FROM support_campaigns WHERE is_enabled = 1');
     console.log('[db:migrate] Public support campaign status:', { enabledCampaignCount: Number(enabledSupportCampaigns.rows[0]?.count ?? 0) });
 
+    // Enable the explicitly rights-confirmed Atomic Habits preview that the owner requested.
+    // Preserve its existing price, PDF key, page limit and gate copy; only correct the
+    // access mode when every other required preview setting is already valid.
+    const atomicHabitsPreviewMarker = 'migration_enable_atomic_habits_preview_20261221';
+    const atomicHabitsPreviewState = await client.execute({
+      sql: 'SELECT value FROM site_settings WHERE key = ?',
+      args: [atomicHabitsPreviewMarker],
+    });
+    if (atomicHabitsPreviewState.rows.length === 0) {
+      const enabledPreview = await client.execute({
+        sql: `UPDATE posts
+              SET book_access_mode = 'preview', updated_at = CURRENT_TIMESTAMP
+              WHERE slug = 'atomic-habits-by-jamesclear'
+                AND post_type = 'book'
+                AND status = 'published'
+                AND book_access_mode = 'free'
+                AND soft_copy_enabled = 1
+                AND book_rights_confirmed = 1
+                AND trim(COALESCE(soft_copy_pdf_url, '')) <> ''
+                AND soft_copy_preview_pages >= 1`,
+      });
+      if (Number(enabledPreview.rowsAffected ?? 0) > 0) {
+        await client.execute({
+          sql: 'INSERT INTO site_settings (key, value, category) VALUES (?, ?, ?)',
+          args: [atomicHabitsPreviewMarker, 'completed', 'system'],
+        });
+        console.log('[db:migrate] Enabled the configured Atomic Habits free-page preview.', {
+          updatedRecords: Number(enabledPreview.rowsAffected ?? 0),
+        });
+      } else {
+        console.warn('[db:migrate] Atomic Habits preview settings were not changed because a required condition was not met.');
+      }
+    }
+
     // Verify the CMS and admin queries that previously failed in production.
     const nav = await client.execute(
       'SELECT id, label, url, sort_order, is_visible FROM nav_items ORDER BY sort_order ASC LIMIT 1'
