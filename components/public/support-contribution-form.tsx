@@ -77,7 +77,7 @@ export function SupportContributionForm({ campaignId, paymentMethods, initialCur
   return (
     <div className="mt-6 rounded-xl border border-border bg-muted/20 p-4 sm:p-5">
       <h3 className="font-display text-base font-semibold">Support this campaign</h3>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">We detected your location as {countryName} and selected {currency || 'your available'} as the suggested payment currency. You can switch to another available currency below at any time. Choose a currency to see the matching bank details.</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">We detected your location as {countryName} and selected {currency || 'your available'} as the suggested payment currency. You can choose another currency below at any time. Only currencies with active payment details are shown.</p>
 
       <label className="mt-4 block text-xs font-medium">Choose another payment currency if you prefer
         <select value={currency} onChange={(event) => setCurrency(event.target.value)} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
