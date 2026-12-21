@@ -7,28 +7,21 @@ const COUNTRY_CURRENCY: Record<string, BookCurrency> = {
   NG: 'NGN',
   US: 'USD',
   GB: 'GBP',
-  IE: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', PT: 'EUR',
-  NL: 'EUR', BE: 'EUR', LU: 'EUR', AT: 'EUR', FI: 'EUR', GR: 'EUR',
-  CY: 'EUR', MT: 'EUR', SK: 'EUR', SI: 'EUR', EE: 'EUR', LV: 'EUR',
-  LT: 'EUR', HR: 'EUR',
+  AD: 'EUR', AT: 'EUR', BE: 'EUR', BG: 'EUR', CY: 'EUR', DE: 'EUR',
+  EE: 'EUR', ES: 'EUR', FI: 'EUR', FR: 'EUR', GR: 'EUR', HR: 'EUR',
+  IE: 'EUR', IT: 'EUR', LT: 'EUR', LU: 'EUR', LV: 'EUR', MC: 'EUR',
+  MT: 'EUR', NL: 'EUR', PT: 'EUR', SI: 'EUR', SK: 'EUR', SM: 'EUR',
+  VA: 'EUR', XK: 'EUR', ME: 'EUR',
 };
-
-const COUNTRY_NAMES: Record<string, string> = {
-  NG: 'Nigeria', US: 'United States', GB: 'United Kingdom', IE: 'Ireland',
-  DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', PT: 'Portugal',
-  NL: 'Netherlands', BE: 'Belgium', LU: 'Luxembourg', AT: 'Austria',
-  FI: 'Finland', GR: 'Greece', CY: 'Cyprus', MT: 'Malta', SK: 'Slovakia',
-  SI: 'Slovenia', EE: 'Estonia', LV: 'Latvia', LT: 'Lithuania', HR: 'Croatia',
-};
-
-export function getCountryCurrency(countryCode: string | null | undefined): BookCurrency {
-  const code = String(countryCode ?? '').trim().toUpperCase();
-  return COUNTRY_CURRENCY[code] ?? (code ? 'USD' : 'NGN');
-}
 
 export function getCountryName(countryCode: string | null | undefined): string {
   const code = String(countryCode ?? '').trim().toUpperCase();
-  return COUNTRY_NAMES[code] ?? (code ? 'International' : 'Nigeria');
+  if (!code) return 'your location';
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? 'your location';
+  } catch {
+    return 'your location';
+  }
 }
 
 /**
