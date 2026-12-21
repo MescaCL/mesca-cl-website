@@ -4,7 +4,7 @@ import { getPosts, createPost, updatePost, deletePost } from '@/lib/data/content
 
 export const dynamic = 'force-dynamic';
 
-const bookPayloadSchema = z.object({
+const bookBaseSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
   slug: z.string().min(1, 'Slug is required').regex(/^[a-z0-9-]+$/, 'Slug must be lowercase letters, numbers and hyphens'),
   excerpt: z.string().max(500).optional().or(z.literal('')),
@@ -31,7 +31,16 @@ const bookPayloadSchema = z.object({
   soft_copy_gate_heading: z.string().max(160).optional().or(z.literal('')),
   soft_copy_gate_message: z.string().max(2000).optional().or(z.literal('')),
   soft_copy_gate_button: z.string().max(80).optional().or(z.literal('')),
-}).superRefine((data, ctx) => {
+});
+
+const validateBookRules = (data: {
+  soft_copy_enabled?: boolean;
+  book_access_mode?: 'free' | 'paid' | 'preview';
+  book_rights_confirmed?: boolean;
+  soft_copy_pdf_url?: string;
+  soft_copy_price_ngn?: number;
+  soft_copy_preview_pages?: number;
+}, ctx: z.RefinementCtx) => {
   if (data.soft_copy_enabled && data.book_access_mode !== 'free' && !data.book_rights_confirmed) {
     ctx.addIssue({ code: 'custom', path: ['book_rights_confirmed'], message: 'Confirm that you own or have permission to distribute this book before enabling paid access.' });
   }
@@ -44,6 +53,14 @@ const bookPayloadSchema = z.object({
   if (data.soft_copy_enabled && data.book_access_mode !== 'free' && (!Number.isInteger(data.soft_copy_preview_pages) || Number(data.soft_copy_preview_pages) < 1)) {
     ctx.addIssue({ code: 'custom', path: ['soft_copy_preview_pages'], message: 'Set at least one free preview page (maximum 100) before enabling paid digital access.' });
   }
+};
+
+const bookPayloadSchema = bookBaseSchema.superRefine(validateBookRules);
+const bookUpdateSchema = bookBaseSchema.partial().superRefine((data, ctx) => {
+  // A partial update that only changes publication status should not fail
+  // because the create schema has cross-field refinements. When digital-copy
+  // settings are included, validate them together before saving.
+  if (data.soft_copy_enabled === true) validateBookRules(data, ctx);
 });
 
 const routes = createCrudRoutes({
@@ -52,6 +69,7 @@ const routes = createCrudRoutes({
   update: (id, data) => updatePost(id, { ...data, post_type: 'book' } as never),
   remove: (id) => deletePost(id),
   schema: bookPayloadSchema,
+  updateSchema: bookUpdateSchema,
   resourceType: 'book',
   transform: (data) => {
     const payload: Record<string, unknown> = { ...data, post_type: 'book' };
