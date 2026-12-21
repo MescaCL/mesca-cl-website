@@ -51,7 +51,6 @@ export function BookPreviewGate({
                 src={`/api/books/preview/${encodeURIComponent(slug)}#toolbar=1&navpanes=0&scrollbar=1&view=FitH`}
                 className="block h-[82vh] min-h-[640px] max-h-[1000px] w-full bg-white"
                 loading="lazy"
-                sandbox="allow-same-origin"
               />
               <div className="border-t border-border bg-muted/30 px-4 py-3 text-center text-xs text-muted-foreground">
                 The preview ends inside the PDF at page {previewPages}. The remaining pages are locked.
