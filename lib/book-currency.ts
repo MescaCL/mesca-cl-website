@@ -14,6 +14,11 @@ const COUNTRY_CURRENCY: Record<string, BookCurrency> = {
   VA: 'EUR', XK: 'EUR', ME: 'EUR',
 };
 
+export function getCountryCurrency(countryCode: string | null | undefined): BookCurrency {
+  const code = String(countryCode ?? '').trim().toUpperCase();
+  return COUNTRY_CURRENCY[code] ?? (code ? 'USD' : 'NGN');
+}
+
 export function getCountryName(countryCode: string | null | undefined): string {
   const code = String(countryCode ?? '').trim().toUpperCase();
   if (!code) return 'your location';
