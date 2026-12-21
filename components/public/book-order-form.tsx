@@ -112,7 +112,7 @@ export function BookOrderForm({ bookId, bookTitle, priceNgn, countryName, initia
               </div>
             ))}
           </dl>
-          {payment.payment_instructions && <p className="mt-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{payment.payment_instructions}</p>}
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">Transfer the exact amount shown above to the account details for your selected currency. Then submit your name, contact details and transfer reference below. Mesca CL will independently verify the payment before releasing the complete digital book.</p>
         </> : <p className="mt-3 text-sm text-amber-700">Payment details have not been configured for an available currency. Please contact us.</p>}
         <p className="mt-4 text-xs leading-6 text-muted-foreground">After transferring the exact amount shown above, complete the form below. Submitting a receipt does not automatically unlock the book; payments are checked against the receiving account.</p>
       </div>
