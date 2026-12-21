@@ -51,7 +51,7 @@ export default async function BooksPage() {
             <div className="grid gap-x-9 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
               {allPosts.map((book) => (
                 <article key={book.id} className="group">
-                  <Link href={`/api/books/preview/${encodeURIComponent(book.slug)}`} className="relative mx-auto block max-w-[310px] overflow-hidden rounded-r-xl rounded-l-md bg-muted shadow-[10px_14px_28px_-16px_rgba(0,0,0,0.55)] transition duration-500 group-hover:-translate-y-2 group-hover:shadow-[14px_22px_34px_-16px_rgba(0,0,0,0.55)]">
+                  <Link href={`/books/${encodeURIComponent(book.slug)}`} className="relative mx-auto block max-w-[310px] overflow-hidden rounded-r-xl rounded-l-md bg-muted shadow-[10px_14px_28px_-16px_rgba(0,0,0,0.55)] transition duration-500 group-hover:-translate-y-2 group-hover:shadow-[14px_22px_34px_-16px_rgba(0,0,0,0.55)]">
                     <div className="aspect-[3/4]">
                       {book.cover_image_url ? <img src={book.cover_image_url} alt={book.title} className="h-full w-full object-cover"/> : <div className="flex h-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-muted to-muted/50 p-8 text-center"><BookOpen className="h-12 w-12 text-muted-foreground/40"/><span className="font-display text-xl font-semibold">{book.title}</span></div>}
                     </div>
@@ -59,9 +59,9 @@ export default async function BooksPage() {
                   </Link>
                   <div className="mx-auto mt-6 max-w-[310px]">
                     {book.category && <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">{book.category}</p>}
-                    <h3 className="mt-2 font-display text-xl font-semibold leading-snug tracking-tight"><Link href={`/api/books/preview/${encodeURIComponent(book.slug)}`} className="transition-colors hover:text-primary">{book.title}</Link></h3>
+                    <h3 className="mt-2 font-display text-xl font-semibold leading-snug tracking-tight"><Link href={`/books/${encodeURIComponent(book.slug)}`} className="transition-colors hover:text-primary">{book.title}</Link></h3>
                     {book.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted-foreground">{book.excerpt}</p>}
-                    <Link href={`/api/books/preview/${encodeURIComponent(book.slug)}`} className="mt-5 inline-flex items-center gap-2 border-b border-border pb-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">{exploreBookLabel ?? 'Explore this book'}<ArrowUpRight size={14}/></Link>
+                    <Link href={`/books/${encodeURIComponent(book.slug)}`} className="mt-5 inline-flex items-center gap-2 border-b border-border pb-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">{exploreBookLabel ?? 'Explore this book'}<ArrowUpRight size={14}/></Link>
                   </div>
                 </article>
               ))}
