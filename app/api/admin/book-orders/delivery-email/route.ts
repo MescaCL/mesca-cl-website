@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
       closing,
       '',
       signature,
-    ].join('\\n');
+    ].join('\n');
 
     await auditLog((await getSession())?.userId ?? null, 'book_delivery_link_created', 'book_order',
       order.id, 'Created a permanent secure book access link for order ' + order.reference, getClientIp(request));
