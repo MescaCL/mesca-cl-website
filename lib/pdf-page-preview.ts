@@ -40,7 +40,7 @@ export async function createPdfPagePreview(
   for (let index = 0; index < bands; index += 1) {
     const progress = index / (bands - 1);
     const bandHeight = fadeHeight / bands;
-    const opacity = 0.025 + Math.pow(progress, 1.65) * 0.94;
+    const opacity = 0.025 + Math.pow(1 - progress, 1.65) * 0.94;
     finalPage.drawRectangle({
       x: 0,
       y: index * bandHeight,
