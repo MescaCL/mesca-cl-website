@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { getSupportCampaigns } from '@/lib/data/content';
 import { getPageMetadata, getSetting } from '@/lib/data';
 import { executePrimary } from '@/lib/db';
 import { PageHeader } from '@/components/layout/page-header';
 import { SupportContributionForm } from '@/components/public/support-contribution-form';
+import { getCountryCurrency, getCountryName, type BookCurrency } from '@/lib/book-currency';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,8 +16,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SupportPage() {
   const [campaigns, meta, emptyHeading, emptyDescription] = await Promise.all([getSupportCampaigns(true), getPageMetadata('support'), getSetting('support_empty_heading'), getSetting('support_empty_description')]);
-  const paymentMethods = await executePrimary(`SELECT currency, account_holder, account_number, account_type, bank_name,
-    ach_routing_number, wire_routing_number, sort_code, iban, swift_bic, bank_address, payment_instructions FROM support_payment_methods WHERE is_enabled = 1 ORDER BY currency ASC`) as Array<Record<string, any>>;
+  const [requestHeaders, paymentMethods] = await Promise.all([
+    headers(),
+    executePrimary(`SELECT currency, account_holder, account_number, account_type, bank_name,
+      ach_routing_number, wire_routing_number, sort_code, iban, swift_bic, bank_address, payment_instructions
+      FROM support_payment_methods WHERE is_enabled = 1 ORDER BY currency ASC`) as Promise<Array<Record<string, any>>>,
+  ]);
+  const countryCode = requestHeaders.get('x-vercel-ip-country');
+  const countryName = getCountryName(countryCode);
+  const preferredCurrency = getCountryCurrency(countryCode);
+  const enabledCurrencies = paymentMethods.map((method) => String(method.currency));
+  const initialCurrency = (enabledCurrencies.includes(preferredCurrency)
+    ? preferredCurrency
+    : enabledCurrencies.includes('USD') ? 'USD'
+      : enabledCurrencies.includes('NGN') ? 'NGN'
+        : enabledCurrencies[0] ?? 'NGN') as BookCurrency;
 
   return (
     <>
@@ -35,7 +50,7 @@ export default async function SupportPage() {
                 <h2 className="mt-2 font-display text-xl font-semibold leading-snug tracking-tight">{campaign.title}</h2>
                 {campaign.description && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{campaign.description}</p>}
                 {campaign.suggested_amounts && <div className="mt-4 flex flex-wrap gap-2">{campaign.suggested_amounts.split(',').map((amount) => amount.trim()).filter(Boolean).map((amount) => <span key={amount} className="rounded-md border border-border bg-muted/30 px-2.5 py-1 text-xs text-muted-foreground">{amount}</span>)}</div>}
-                <SupportContributionForm campaignId={campaign.id} paymentMethods={paymentMethods as any} />
+                <SupportContributionForm campaignId={campaign.id} paymentMethods={paymentMethods as any} initialCurrency={initialCurrency} countryName={countryName} />
               </article>
             ))}
           </div>
