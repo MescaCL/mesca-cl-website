@@ -78,7 +78,7 @@ export function BookOrderForm({ bookId, bookTitle, priceNgn, countryName, initia
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your selected book</p>
         <h2 className="mt-2 font-display text-xl font-semibold">{bookTitle}</h2>
         <p className="mt-2 text-2xl font-semibold">{payment ? money(amount, payment.currency) : money(priceNgn, 'NGN')}</p>
-        <p className="mt-1 text-xs text-muted-foreground">Digital edition · one-time payment · base price {money(priceNgn, 'NGN')}</p>
+        <p className="mt-1 text-xs text-muted-foreground">Digital edition · one-time payment{payment && payment.currency !== 'NGN' ? ' · converted from the publisher’s NGN price' : ''}</p>
         {currencyOptions.length > 1 && (
           <label className="mt-4 block text-xs font-medium">Checkout currency
             <select value={currency} onChange={event => setCurrency(event.target.value as CurrencyOption['currency'])} className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm">
