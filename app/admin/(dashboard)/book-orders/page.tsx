@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { BookDeliveryEmailTemplate } from '@/components/admin/book-delivery-email-template';
 
 type Order = {
   id: string; reference: string; book_title: string; order_type: 'digital' | 'physical';
@@ -102,9 +103,17 @@ export default function BookOrdersPage() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || 'Could not prepare delivery email.');
-      if (draftWindow) draftWindow.location.href = payload.draftUrl;
-      else window.location.href = payload.draftUrl;
-      setNotice('Personalized delivery email prepared. Review it in Gmail before sending. The secure access link expires in 30 days.');
+      if (payload.sent) {
+        draftWindow?.close();
+        setNotice('Delivery email sent successfully. The customer’s secure book link remains available until you revoke or replace it.');
+      } else if (payload.draftUrl) {
+        if (draftWindow) draftWindow.location.href = payload.draftUrl;
+        else window.location.href = payload.draftUrl;
+        setNotice(payload.message || 'Email draft prepared. Review it in Gmail and send it to the customer.');
+      } else {
+        draftWindow?.close();
+        throw new Error(payload.message || 'The delivery email could not be sent.');
+      }
     } catch (err) {
       draftWindow?.close();
       setError(err instanceof Error ? err.message : 'Could not prepare delivery email.');
@@ -118,6 +127,7 @@ export default function BookOrdersPage() {
         <h1 className="mt-1 font-display text-3xl font-semibold">Book orders & requests</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Review digital purchases and physical-copy requests. For hard copies, contact the customer to confirm availability, price and delivery before collecting payment.</p>
       </header>
+      <BookDeliveryEmailTemplate />
       {notice && <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">{notice}</p>}
       {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
       {loading ? <p className="text-sm text-muted-foreground">Loading orders…</p> :
