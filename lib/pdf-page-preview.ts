@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFFont, StandardFonts, rgb } from 'pdf-lib';
 
 export interface PdfPreviewResult {
   bytes: Uint8Array;
@@ -24,7 +24,7 @@ function pdfSafeText(value: string, maxLength: number): string {
     .slice(0, maxLength);
 }
 
-function wrapText(text: string, font: Awaited<ReturnType<PDFDocument['embedFont']>>, size: number, maxWidth: number, maxLines: number): string[] {
+function wrapText(text: string, font: PDFFont, size: number, maxWidth: number, maxLines: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = '';
