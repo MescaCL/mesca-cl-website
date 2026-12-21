@@ -14,6 +14,9 @@ type BookPreviewRecord = {
   book_access_mode: string;
   soft_copy_pdf_url: string | null;
   soft_copy_preview_pages: number;
+  soft_copy_gate_heading: string | null;
+  soft_copy_gate_message: string | null;
+  soft_copy_gate_button: string | null;
   book_rights_confirmed: number;
 };
 
@@ -24,7 +27,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
   try {
     book = await db.prepare(`
       SELECT title, status, soft_copy_enabled, book_access_mode, soft_copy_pdf_url,
-        soft_copy_preview_pages, book_rights_confirmed
+        soft_copy_preview_pages, soft_copy_gate_heading, soft_copy_gate_message,
+        soft_copy_gate_button, book_rights_confirmed
       FROM posts
       WHERE slug = ? AND post_type = 'book'
         AND (published_at IS NULL OR published_at <= CURRENT_TIMESTAMP)
@@ -52,7 +56,11 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
     if (originalBytes.byteLength === 0 || originalBytes.byteLength > 100 * 1024 * 1024) {
       return NextResponse.json({ message: 'The book file is unavailable.' }, { status: 503 });
     }
-    const preview = await createPdfPagePreview(originalBytes, pageLimit);
+    const preview = await createPdfPagePreview(originalBytes, pageLimit, {
+      heading: book.soft_copy_gate_heading,
+      message: book.soft_copy_gate_message,
+      buttonLabel: book.soft_copy_gate_button,
+    });
     const bytes = preview.bytes;
     const safeName = book.title.replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'Book-preview';
     return new Response(new Uint8Array(bytes), {
