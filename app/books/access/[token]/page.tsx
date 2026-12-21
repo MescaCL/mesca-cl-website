@@ -19,7 +19,7 @@ export default async function BookAccessPage({ params }: { params: Promise<{ tok
   } finally { db.close(); }
 
   if (!order || order.order_type !== 'digital' || !['paid', 'fulfilled'].includes(order.status) ||
-      !order.download_token_expires_at || new Date(order.download_token_expires_at).getTime() <= Date.now()) {
+      (order.download_token_expires_at && new Date(order.download_token_expires_at).getTime() <= Date.now())) {
     return <Unavailable />;
   }
 
