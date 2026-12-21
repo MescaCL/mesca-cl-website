@@ -59,9 +59,9 @@ export default async function BooksPage() {
                   </Link>
                   <div className="mx-auto mt-6 max-w-[310px]">
                     {book.category && <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">{book.category}</p>}
-                    <h3 className="mt-2 font-display text-xl font-semibold leading-snug tracking-tight"><Link href={`/books/${book.slug}`} className="transition-colors hover:text-primary">{book.title}</Link></h3>
+                    <h3 className="mt-2 font-display text-xl font-semibold leading-snug tracking-tight"><Link href={`/api/books/preview/${encodeURIComponent(book.slug)}`} className="transition-colors hover:text-primary">{book.title}</Link></h3>
                     {book.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted-foreground">{book.excerpt}</p>}
-                    <Link href={`/books/${book.slug}`} className="mt-5 inline-flex items-center gap-2 border-b border-border pb-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">{exploreBookLabel ?? 'Explore this book'}<ArrowUpRight size={14}/></Link>
+                    <Link href={`/api/books/preview/${encodeURIComponent(book.slug)}`} className="mt-5 inline-flex items-center gap-2 border-b border-border pb-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:border-primary hover:text-primary">{exploreBookLabel ?? 'Explore this book'}<ArrowUpRight size={14}/></Link>
                   </div>
                 </article>
               ))}
