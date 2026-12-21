@@ -147,7 +147,7 @@ export async function POST(request: NextRequest) {
     await auditLog((await getSession())?.userId ?? null, 'book_delivery_link_created', 'book_order',
       order.id, 'Created a permanent secure book access link for order ' + order.reference, getClientIp(request));
 
-    if (isEmailDeliveryConfigured()) {
+    if (isEmailDeliveryConfigured() && process.env.BOOK_EMAIL_SEND_AUTOMATICALLY === 'true') {
       const html = `
         <div style="margin:0;padding:32px 12px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
           <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeEmailHtml(preheader)}</div>
@@ -199,7 +199,7 @@ export async function POST(request: NextRequest) {
       sent: false,
       emailConfigured: false,
       message: 'Email delivery is not connected yet. A customized Gmail draft has been prepared for review and manual sending.',
-      draftUrl: 'https://mail.google.com/mail/?' + params.toString(),
+      draftUrl: 'mailto:' + encodeURIComponent(order.customer_email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(textMessage),
       expiresAt: null,
     });
   } catch (error) {
