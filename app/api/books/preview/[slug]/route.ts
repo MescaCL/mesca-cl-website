@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 
 type BookPreviewRecord = {
   title: string;
+  soft_copy_price_ngn: number;
   status: string;
   soft_copy_enabled: number;
   book_access_mode: string;
@@ -26,7 +27,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
   let book: BookPreviewRecord | undefined;
   try {
     book = await db.prepare(`
-      SELECT title, status, soft_copy_enabled, book_access_mode, soft_copy_pdf_url,
+      SELECT title, soft_copy_price_ngn, status, soft_copy_enabled, book_access_mode, soft_copy_pdf_url,
         soft_copy_preview_pages, soft_copy_gate_heading, soft_copy_gate_message,
         soft_copy_gate_button, book_rights_confirmed
       FROM posts
@@ -68,6 +69,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
       heading: book!.soft_copy_gate_heading,
       message: book!.soft_copy_gate_message,
       buttonLabel: book!.soft_copy_gate_button,
+      priceNgn: Number(book!.soft_copy_price_ngn),
+      purchaseUrl: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://mescacl.online'}/books/${encodeURIComponent(slug)}/order`,
     });
     const bytes = preview.bytes;
     const safeName = book!.title.replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'Book-preview';
