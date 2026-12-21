@@ -1,4 +1,4 @@
-import { PDFDocument, PDFFont, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString, PDFFont, StandardFonts, rgb } from 'pdf-lib';
 
 export interface PdfPreviewResult {
   bytes: Uint8Array;
@@ -115,6 +115,18 @@ export async function createPdfPagePreview(
   offerPage.drawRectangle({ x: 42, y: y - 22, width: width - 84, height: 58, color: rgb(0.72, 0.56, 0.98), borderWidth: 0 });
   offerPage.drawText(price, { x: 58, y: y + 1, size: 15, font: bold, color: rgb(0.09, 0.04, 0.16) });
   offerPage.drawText(cta.toUpperCase(), { x: 58, y: y - 15, size: 8, font: bold, color: rgb(0.15, 0.08, 0.22) });
+  // Make the entire purple offer button an actual PDF hyperlink.
+  const purchaseUrl = gateCopy.purchaseUrl?.trim();
+  if (purchaseUrl) {
+    const linkAnnotation = preview.context.register(preview.context.obj({
+      Type: PDFName.of('Annot'),
+      Subtype: PDFName.of('Link'),
+      Rect: [42, y - 22, width - 42, y + 36],
+      Border: [0, 0, 0],
+      A: { S: PDFName.of('URI'), URI: PDFString.of(purchaseUrl) },
+    }));
+    offerPage.node.addAnnot(linkAnnotation);
+  }
   offerPage.drawText('Open the book page to order your copy:', { x: 42, y: 92, size: 9, font: regular, color: rgb(0.75, 0.72, 0.82) });
   const url = pdfSafeText(gateCopy.purchaseUrl || '', 180);
   if (url) offerPage.drawText(url, { x: 42, y: 74, size: 8, font: regular, color: rgb(0.79, 0.67, 1), maxWidth: width - 84 });
