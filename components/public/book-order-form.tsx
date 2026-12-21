@@ -112,9 +112,9 @@ export function BookOrderForm({ bookId, bookTitle, priceNgn, countryName, initia
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">Transfer the exact amount shown above to the account details for your selected currency. Then submit your name, contact details and transfer reference below. Mesca CL will independently verify the payment before releasing the complete digital book.</p>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">Transfer the exact amount shown above to the account details for your selected currency. Then upload a screenshot or PDF receipt and submit your details. The bank transfer reference is optional. Mesca CL will independently verify the payment before releasing the complete digital book.</p>
         </> : <p className="mt-3 text-sm text-amber-700">Payment details have not been configured for an available currency. Please contact us.</p>}
-        <p className="mt-4 text-xs leading-6 text-muted-foreground">After transferring the exact amount shown above, complete the form below. Submitting a receipt does not automatically unlock the book; payments are checked against the receiving account.</p>
+        <p className="mt-4 text-xs leading-6 text-muted-foreground">After transferring the exact amount shown above, upload your receipt to enable order submission. Submitting a receipt does not automatically unlock the book; payments are checked against the receiving account.</p>
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-5">
@@ -126,7 +126,7 @@ export function BookOrderForm({ bookId, bookTitle, priceNgn, countryName, initia
           <label className="text-xs font-medium">WhatsApp number <span className="font-normal text-muted-foreground">(optional)</span><input name="whatsapp" type="tel" maxLength={40} className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="+234..."/></label>
           <label className="text-xs font-medium sm:col-span-2">Country<input name="country" required defaultValue={countryName} maxLength={100} autoComplete="country-name" className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Your country"/></label>
           <label className="text-xs font-medium sm:col-span-2">Bank transfer reference <span className="font-normal text-muted-foreground">(if available)</span><input name="paymentReference" maxLength={160} className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Transaction ID / narration"/></label>
-          <label className="text-xs font-medium sm:col-span-2">Payment receipt <span className="font-normal text-muted-foreground">(optional · JPG, PNG, WebP or PDF · max 3 MB)</span><input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-1.5 block w-full rounded-lg border border-input bg-background p-2 text-xs file:mr-3 file:rounded file:border-0 file:bg-muted file:px-3 file:py-2"/></label>
+          <label className="text-xs font-medium sm:col-span-2">Payment receipt <span className="font-normal text-destructive">(required · JPG, PNG, WebP or PDF · max 3 MB)</span><input name="receipt" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-1.5 block w-full rounded-lg border border-input bg-background p-2 text-xs file:mr-3 file:rounded file:border-0 file:bg-muted file:px-3 file:py-2"/></label>
         </div>
         <label className="hidden" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label>
         {error && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
