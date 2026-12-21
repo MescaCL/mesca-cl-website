@@ -30,7 +30,7 @@ export function BookUnlockGate({ heading, message, buttonLabel, href, checkoutAv
         <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-200">Preview complete</p>
         <h2 id="book-unlock-heading" className="mt-2 font-display text-2xl font-semibold sm:text-3xl">{heading}</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-white/65">{message}</p>
-        <Link href={href} className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-violet-300 px-7 py-3 text-xs font-bold uppercase tracking-[0.1em] text-[#171020] shadow-lg shadow-violet-950/30 transition hover:-translate-y-0.5 hover:bg-violet-200">
+        <Link href={href} className="mt-7 inline-flex min-h-16 w-full max-w-xl items-center justify-center gap-3 rounded-2xl bg-violet-300 px-8 py-5 text-sm font-extrabold uppercase tracking-[0.12em] text-[#10091a] shadow-xl shadow-violet-950/40 transition hover:-translate-y-0.5 hover:bg-violet-200 sm:text-base">
           {buttonLabel}<span aria-hidden="true">→</span>
         </Link>
         <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-white/50">
