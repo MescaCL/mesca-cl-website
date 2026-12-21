@@ -37,14 +37,22 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
   } finally { db.close(); }
 
   const pageLimit = Math.min(100, Math.max(0, Math.floor(Number(book?.soft_copy_preview_pages) || 0)));
-  if (!book || book.status !== 'published' || Number(book.soft_copy_enabled) !== 1 ||
-      book.book_access_mode === 'free' || Number(book.book_rights_confirmed) !== 1 ||
-      !isValidPrivateBookObjectKey(book.soft_copy_pdf_url) || pageLimit < 1) {
+  const checks = {
+    found: Boolean(book),
+    published: book?.status === 'published',
+    digitalCopyEnabled: Number(book?.soft_copy_enabled) === 1,
+    accessModeAllowed: Boolean(book && book.book_access_mode !== 'free'),
+    rightsConfirmed: Number(book?.book_rights_confirmed) === 1,
+    privatePdfKeyValid: isValidPrivateBookObjectKey(book?.soft_copy_pdf_url),
+    previewPagesConfigured: pageLimit >= 1,
+  };
+  if (Object.values(checks).some((passed) => !passed)) {
+    console.warn('[books:preview] configuration check failed', { slug, checks, accessMode: book?.book_access_mode ?? null, previewPages: pageLimit });
     return NextResponse.json({ message: 'A free PDF preview is not available for this book.' }, { status: 404 });
   }
 
   try {
-    const stored = await get(book.soft_copy_pdf_url, {
+    const stored = await get(book!.soft_copy_pdf_url!, {
       access: 'private',
       token: getPrivateBookStorageToken(),
       useCache: false,
@@ -57,12 +65,12 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
       return NextResponse.json({ message: 'The book file is unavailable.' }, { status: 503 });
     }
     const preview = await createPdfPagePreview(originalBytes, pageLimit, {
-      heading: book.soft_copy_gate_heading,
-      message: book.soft_copy_gate_message,
-      buttonLabel: book.soft_copy_gate_button,
+      heading: book!.soft_copy_gate_heading,
+      message: book!.soft_copy_gate_message,
+      buttonLabel: book!.soft_copy_gate_button,
     });
     const bytes = preview.bytes;
-    const safeName = book.title.replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'Book-preview';
+    const safeName = book!.title.replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'Book-preview';
     return new Response(new Uint8Array(bytes), {
       status: 200,
       headers: {
