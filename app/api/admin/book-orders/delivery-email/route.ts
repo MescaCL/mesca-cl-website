@@ -18,17 +18,17 @@ const DEFAULT_TEMPLATE = {
   buttonLabel: 'Read your complete book',
   afterButton: 'Keep this email somewhere safe. You can return to the same secure link whenever you want. If you have trouble opening your book, reply to this email.',
   closing: 'Thank you again for your purchase and for supporting my work. I hope you find something valuable in these pages.',
-  signature: 'With appreciation,\\nMesca CL',
+  signature: 'With appreciation,\nMesca CL',
 };
 
 type Template = typeof DEFAULT_TEMPLATE;
 
 function interpolate(value: string, variables: Record<string, string>): string {
-  return value.replace(/{{\\s*([a-z_]+)\\s*}}/gi, (_match, key: string) => variables[key] ?? '');
+  return value.replace(/{{\s*([a-z_]+)\s*}}/gi, (_match, key: string) => variables[key] ?? '');
 }
 
 function paragraph(value: string): string {
-  return escapeEmailHtml(value).replace(/\\n/g, '<br/>');
+  return escapeEmailHtml(value).replace(/\n/g, '<br/>');
 }
 
 export async function POST(request: NextRequest) {
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: 'Only confirmed digital orders can receive a full-book delivery email.' }, { status: 409 });
     }
     if (!order.customer_email) return NextResponse.json({ message: 'This customer has no email address.' }, { status: 422 });
-    if (!order.soft_copy_pdf_url || !/^books\\/[0-9a-f-]{36}\\.pdf$/i.test(order.soft_copy_pdf_url)) {
+    if (!order.soft_copy_pdf_url || !/^books\/[0-9a-f-]{36}\.pdf$/i.test(order.soft_copy_pdf_url)) {
       return NextResponse.json({ message: 'The private book PDF is not configured for this title.' }, { status: 409 });
     }
 
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       WHERE id = ? AND status IN ('paid', 'fulfilled') AND order_type = 'digital'
     `).run(tokenHash, order.id);
 
-    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mesca-cl-website.vercel.app').replace(/\\/$/, '');
+    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mesca-cl-website.vercel.app').replace(/\/$/, '');
     const accessUrl = baseUrl + '/books/access/' + token;
     const downloadUrl = baseUrl + '/api/books/access/' + token + '?download=1';
     const recipientName = order.customer_name?.trim() || 'there';
