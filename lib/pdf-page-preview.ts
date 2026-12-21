@@ -77,12 +77,12 @@ export async function createPdfPagePreview(
 
   // The dark fade is the purchase panel: keep the offer on the final free
   // page itself, rather than adding a separate page after the preview.
-  const fadeHeight = Math.min(height * 0.34, 280);
+  const fadeHeight = Math.min(height * 0.42, 340);
   const bands = 48;
   for (let index = 0; index < bands; index += 1) {
     const progress = index / (bands - 1);
     const bandHeight = fadeHeight / bands;
-    const opacity = Math.pow(1 - progress, 1.7) * 0.96;
+    const opacity = 0.995 - (progress * 0.18);
     finalPage.drawRectangle({
       x: 0,
       y: index * bandHeight,
@@ -121,7 +121,7 @@ export async function createPdfPagePreview(
     messageY -= bodySize + 3;
   }
 
-  const buttonHeight = Math.max(34, Math.min(48, fadeHeight * 0.27));
+  const buttonHeight = Math.max(58, Math.min(76, fadeHeight * 0.34));
   const buttonY = Math.max(12, fadeHeight * 0.10);
   const buttonWidth = width - margin * 2;
   finalPage.drawRectangle({
@@ -130,13 +130,13 @@ export async function createPdfPagePreview(
   });
   finalPage.drawText(price, {
     x: margin + 12, y: buttonY + buttonHeight * 0.58,
-    size: Math.max(8, Math.min(12, width * 0.03)), font: bold,
+    size: Math.max(11, Math.min(15, width * 0.038)), font: bold,
     color: rgb(0.09, 0.04, 0.16),
   });
   finalPage.drawText(cta.toUpperCase(), {
     x: margin + 12, y: buttonY + buttonHeight * 0.22,
-    size: Math.max(6, Math.min(8, width * 0.021)), font: bold,
-    color: rgb(0.15, 0.08, 0.22),
+    size: Math.max(9, Math.min(12, width * 0.03)), font: bold,
+    color: rgb(0.04, 0.02, 0.08),
   });
 
   // The offer button opens this book's own checkout page.
