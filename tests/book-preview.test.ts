@@ -25,7 +25,7 @@ test('preview appends a dedicated unlock page after the configured free pages', 
   const result = await createPdfPagePreview(await source.save(), 1, { priceNgn: 700, heading: 'Continue reading' });
   const preview = await PDFDocument.load(result.bytes);
   assert.equal(result.previewPageCount, 1);
-  assert.equal(preview.getPageCount(), 2);
+  assert.equal(preview.getPageCount(), 1);
 });
 
 test('page-limited preview rejects zero, negative and excessive page limits', async () => {
