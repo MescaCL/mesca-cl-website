@@ -51,7 +51,8 @@ export async function POST(request: NextRequest) {
   }
   if (receipt !== null && !(receipt instanceof File)) return NextResponse.json({ message: 'Invalid receipt upload.' }, { status: 422 });
   const receiptFile = receipt instanceof File && receipt.size > 0 ? receipt : null;
-  if (receiptFile && receiptFile.size > MAX_RECEIPT_BYTES) return NextResponse.json({ message: 'Your receipt must be 3 MB or smaller.' }, { status: 413 });
+  if (!receiptFile) return NextResponse.json({ message: 'Please upload your bank-transfer receipt or screenshot before submitting the order.' }, { status: 422 });
+  if (receiptFile.size > MAX_RECEIPT_BYTES) return NextResponse.json({ message: 'Your receipt must be 3 MB or smaller.' }, { status: 413 });
   if (receiptFile && !ALLOWED_RECEIPT_TYPES.has(receiptFile.type)) return NextResponse.json({ message: 'Upload a JPG, PNG, WebP or PDF receipt.' }, { status: 415 });
   const receiptBytes = receiptFile ? Buffer.from(await receiptFile.arrayBuffer()) : Buffer.alloc(0);
   const receiptMime = receiptFile ? detectMime(receiptBytes) : null;
