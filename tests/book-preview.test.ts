@@ -15,10 +15,10 @@ test('page-limited preview contains only the configured first pages', async () =
 
   assert.equal(result.sourcePageCount, 4);
   assert.equal(result.previewPageCount, 2);
-  assert.equal(preview.getPageCount(), 3);
+  assert.equal(preview.getPageCount(), 2);
 });
 
-test('preview appends a dedicated unlock page after the configured free pages', async () => {
+test('preview places the unlock offer on the final configured free page', async () => {
   const source = await PDFDocument.create();
   source.addPage([300, 400]);
   source.addPage([300, 400]);
