@@ -50,8 +50,8 @@ function wrapText(text: string, font: PDFFont, size: number, maxWidth: number, m
 
 /**
  * Build a new PDF containing only the first configured pages of the source.
- * The final preview page receives a soft fade and publisher-customizable
- * fade at the end of the preview, followed by a dedicated unlock page. Later source pages are omitted.
+ * The final preview page receives a subtle dark fade and a publisher-customizable
+ * complete-edition offer with a clickable checkout link. Later source pages are omitted.
  */
 export async function createPdfPagePreview(
   sourceBytes: Uint8Array,
@@ -96,11 +96,11 @@ export async function createPdfPagePreview(
 
   const regular = await preview.embedFont(StandardFonts.Helvetica);
   const bold = await preview.embedFont(StandardFonts.HelveticaBold);
-  const title = pdfSafeText(gateCopy.heading || 'Enjoying the preview?', 90);
-  const message = pdfSafeText(gateCopy.message || 'Get the complete e-book and keep reading.', 150);
-  const cta = pdfSafeText(gateCopy.buttonLabel || 'GET THE COMPLETE BOOK', 60);
+  const title = pdfSafeText(gateCopy.heading || 'There is so much more to discover.', 90);
+  const message = pdfSafeText(gateCopy.message || 'You have only experienced a preview. Unlock the complete edition for every remaining chapter, the full ideas and insights, and a digital copy to revisit anytime.', 150);
+  const cta = pdfSafeText(gateCopy.buttonLabel || 'UNLOCK THE COMPLETE BOOK', 60);
   const price = Number(gateCopy.priceNgn) > 0
-    ? 'N' + Math.round(Number(gateCopy.priceNgn)).toLocaleString('en-NG')
+    ? 'NGN ' + Math.round(Number(gateCopy.priceNgn)).toLocaleString('en-NG')
     : 'UNLOCK FULL EDITION';
 
   const margin = Math.max(22, width * 0.075);
