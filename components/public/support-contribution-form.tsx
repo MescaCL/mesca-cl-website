@@ -20,6 +20,8 @@ type PaymentMethod = {
 interface Props {
   campaignId: string;
   paymentMethods: PaymentMethod[];
+  initialCurrency: string;
+  countryName: string;
 }
 
 const LABELS: Array<[keyof PaymentMethod, string]> = [
@@ -35,8 +37,8 @@ const LABELS: Array<[keyof PaymentMethod, string]> = [
   ['bank_address', 'Bank address'],
 ];
 
-export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
-  const [currency, setCurrency] = useState(paymentMethods[0]?.currency ?? '');
+export function SupportContributionForm({ campaignId, paymentMethods, initialCurrency, countryName }: Props) {
+  const [currency, setCurrency] = useState(paymentMethods.some(method => method.currency === initialCurrency) ? initialCurrency : paymentMethods[0]?.currency ?? '');
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -75,11 +77,11 @@ export function SupportContributionForm({ campaignId, paymentMethods }: Props) {
   return (
     <div className="mt-6 rounded-xl border border-border bg-muted/20 p-4 sm:p-5">
       <h3 className="font-display text-base font-semibold">Support this campaign</h3>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Choose your currency below to view the correct bank details. After making your transfer, you can let me know so I can match it with the payment received.</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">We detected your location as {countryName} and selected {currency || 'your available'} as the suggested payment currency. You can switch to another available currency below at any time. Choose a currency to see the matching bank details.</p>
 
-      <label className="mt-4 block text-xs font-medium">Payment currency
+      <label className="mt-4 block text-xs font-medium">Choose another payment currency if you prefer
         <select value={currency} onChange={(event) => setCurrency(event.target.value)} className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-          {paymentMethods.map((method) => <option key={method.currency} value={method.currency}>{method.currency}</option>)}
+          {paymentMethods.map((method) => <option key={method.currency} value={method.currency}>{method.currency === 'NGN' ? 'NGN — Nigerian naira' : method.currency === 'USD' ? 'USD — US dollar' : method.currency === 'GBP' ? 'GBP — British pound' : method.currency === 'EUR' ? 'EUR — Euro' : method.currency}</option>)}
         </select>
       </label>
 
