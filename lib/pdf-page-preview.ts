@@ -72,76 +72,25 @@ export async function createPdfPagePreview(
 
   const finalPage = preview.getPage(preview.getPageCount() - 1);
   const { width, height } = finalPage.getSize();
-  const regular = await preview.embedFont(StandardFonts.Helvetica);
-  const bold = await preview.embedFont(StandardFonts.HelveticaBold);
 
-  // Layer translucent white bands to create a gentle fade into the lock notice.
-  const fadeHeight = Math.min(height * 0.38, 300);
-  const bands = 24;
+  // A restrained dark fade at the bottom of the final free page signals the
+  // reading boundary. The real, clickable unlock action lives in the HTML UI.
+  const fadeHeight = Math.min(height * 0.34, 280);
+  const bands = 48;
   for (let index = 0; index < bands; index += 1) {
     const progress = index / (bands - 1);
     const bandHeight = fadeHeight / bands;
-    const opacity = 0.025 + Math.pow(1 - progress, 1.65) * 0.94;
+    const opacity = Math.pow(progress, 1.7) * 0.94;
     finalPage.drawRectangle({
       x: 0,
       y: index * bandHeight,
       width,
-      height: bandHeight + 0.8,
-      color: rgb(1, 1, 1),
+      height: bandHeight + 0.6,
+      color: rgb(0.025, 0.018, 0.055),
       opacity,
       borderWidth: 0,
     });
   }
-
-  const titleSize = Math.max(10, Math.min(15, width * 0.025));
-  const bodySize = Math.max(7.5, Math.min(9, width * 0.015));
-  const labelSize = Math.max(7, bodySize * 0.82);
-  const label = 'FREE PREVIEW ENDS HERE';
-  const title = pdfSafeText(gateCopy.heading?.trim() || 'There is more to this story.', 90);
-  const message = pdfSafeText(
-    gateCopy.message?.trim() || 'Unlock the complete book to explore the remaining chapters, ideas and practical insights.',
-    420,
-  );
-  const button = pdfSafeText(gateCopy.buttonLabel?.trim() || 'Unlock the complete book', 70);
-  const textWidth = width * 0.84;
-  const messageLines = wrapText(message, regular, bodySize, textWidth, 4);
-  const buttonLines = wrapText(button, bold, bodySize * 0.92, textWidth, 1);
-
-  finalPage.drawText(label, {
-    x: (width - bold.widthOfTextAtSize(label, labelSize)) / 2,
-    y: fadeHeight * 0.78,
-    size: labelSize,
-    font: bold,
-    color: rgb(0.36, 0.36, 0.36),
-  });
-  finalPage.drawText(title, {
-    x: (width - bold.widthOfTextAtSize(title, titleSize)) / 2,
-    y: fadeHeight * 0.61,
-    size: titleSize,
-    font: bold,
-    color: rgb(0.12, 0.12, 0.12),
-  });
-
-  const lineHeight = bodySize * 1.35;
-  const messageStartY = fadeHeight * 0.43 + ((messageLines.length - 1) * lineHeight) / 2;
-  messageLines.forEach((line, index) => {
-    finalPage.drawText(line, {
-      x: (width - regular.widthOfTextAtSize(line, bodySize)) / 2,
-      y: messageStartY - index * lineHeight,
-      size: bodySize,
-      font: regular,
-      color: rgb(0.28, 0.28, 0.28),
-    });
-  });
-
-  const buttonText = buttonLines[0] || 'Unlock the complete book';
-  finalPage.drawText(buttonText, {
-    x: (width - bold.widthOfTextAtSize(buttonText, bodySize * 0.92)) / 2,
-    y: fadeHeight * 0.15,
-    size: bodySize * 0.92,
-    font: bold,
-    color: rgb(0.16, 0.16, 0.16),
-  });
 
   return {
     bytes: await preview.save(),
