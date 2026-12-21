@@ -25,19 +25,27 @@ export default async function BookDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const book = await getPostBySlug(slug);
   if (!book || book.post_type !== 'book') notFound();
-  const checkoutAvailable = isBookCommerceEnabled() && Number(book.soft_copy_enabled) === 1 && book.book_access_mode !== 'free' && Number(book.soft_copy_price_ngn) > 0 && !!book.soft_copy_pdf_url && Number(book.book_rights_confirmed) === 1;
+  const baseCheckoutAvailable = isBookCommerceEnabled() && Number(book.soft_copy_enabled) === 1 && book.book_access_mode !== 'free' && Number(book.soft_copy_price_ngn) > 0 && !!book.soft_copy_pdf_url && Number(book.book_rights_confirmed) === 1;
+  let checkoutAvailable = false;
   let displayPrice = '';
-  if (checkoutAvailable) {
+  if (baseCheckoutAvailable) {
     const requestHeaders = await headers();
     const preferred = getCountryCurrency(requestHeaders.get('x-vercel-ip-country'));
     const methods = await executePrimary(`SELECT currency FROM support_payment_methods WHERE is_enabled = 1 ORDER BY currency ASC`) as Array<{ currency: string }>;
     const available = methods.map((method) => method.currency).filter((currency): currency is BookCurrency => ['NGN', 'USD', 'GBP', 'EUR'].includes(currency));
-    const currency = (available.includes(preferred) ? preferred : available.includes('USD') ? 'USD' : available.includes('NGN') ? 'NGN' : available[0] ?? 'NGN') as BookCurrency;
-    try {
-      const rate = await getNgnExchangeRate(currency);
-      displayPrice = new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: currency === 'NGN' ? 0 : 2 }).format(Number(book.soft_copy_price_ngn) * rate);
-    } catch {
-      displayPrice = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(book.soft_copy_price_ngn));
+    checkoutAvailable = available.length > 0;
+    if (checkoutAvailable) {
+      const currency = (available.includes(preferred) ? preferred : available.includes('USD') ? 'USD' : available.includes('NGN') ? 'NGN' : available[0]) as BookCurrency;
+      try {
+        const rate = await getNgnExchangeRate(currency);
+        displayPrice = new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: currency === 'NGN' ? 0 : 2 }).format(Number(book.soft_copy_price_ngn) * rate);
+      } catch {
+        if (available.includes('NGN')) {
+          displayPrice = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(book.soft_copy_price_ngn));
+        } else {
+          checkoutAvailable = false;
+        }
+      }
     }
   }
   const related = (await getPosts({ publishedOnly: true, postType: 'book' })).filter((item) => item.id !== book.id).slice(0, 3);
