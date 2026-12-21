@@ -75,14 +75,14 @@ export async function createPdfPagePreview(
   const finalPage = preview.getPage(preview.getPageCount() - 1);
   const { width, height } = finalPage.getSize();
 
-  // A restrained dark fade at the bottom of the final free page signals the
-  // reading boundary. The real, clickable unlock action lives in the HTML UI.
+  // The dark fade is the purchase panel: keep the offer on the final free
+  // page itself, rather than adding a separate page after the preview.
   const fadeHeight = Math.min(height * 0.34, 280);
   const bands = 48;
   for (let index = 0; index < bands; index += 1) {
     const progress = index / (bands - 1);
     const bandHeight = fadeHeight / bands;
-    const opacity = Math.pow(1 - progress, 1.7) * 0.94;
+    const opacity = Math.pow(1 - progress, 1.7) * 0.96;
     finalPage.drawRectangle({
       x: 0,
       y: index * bandHeight,
@@ -94,43 +94,63 @@ export async function createPdfPagePreview(
     });
   }
 
-  // Add a complete, intentional call-to-action page inside the PDF so the
-  // reader encounters the offer naturally when scrolling past the preview.
-  const offerPage = preview.addPage([width, height]);
   const regular = await preview.embedFont(StandardFonts.Helvetica);
   const bold = await preview.embedFont(StandardFonts.HelveticaBold);
-  const title = pdfSafeText(gateCopy.heading || 'Continue with the complete book.', 110);
-  const message = pdfSafeText(gateCopy.message || 'The preview ends here. Unlock the complete digital edition and keep reading.', 260);
-  const cta = pdfSafeText(gateCopy.buttonLabel || 'GET THE COMPLETE E-BOOK', 70);
-  const price = Number(gateCopy.priceNgn) > 0 ? `ONLY N${Math.round(Number(gateCopy.priceNgn)).toLocaleString('en-NG')}` : 'UNLOCK THE COMPLETE EDITION';
-  offerPage.drawRectangle({ x: 0, y: 0, width, height, color: rgb(0.025, 0.018, 0.055) });
-  offerPage.drawRectangle({ x: 0, y: height * 0.78, width, height: height * 0.22, color: rgb(0.20, 0.10, 0.36), opacity: 0.55 });
-  offerPage.drawText('MESCA CL  /  COMPLETE DIGITAL EDITION', { x: 42, y: height - 58, size: 9, font: bold, color: rgb(0.78, 0.65, 1), characterSpacing: 1.5 });
-  const titleLines = wrapText(title, bold, Math.min(27, width * 0.055), width - 84, 3);
-  let y = height * 0.65;
-  for (const line of titleLines) { offerPage.drawText(line, { x: 42, y, size: Math.min(27, width * 0.055), font: bold, color: rgb(0.98, 0.96, 1) }); y -= 38; }
-  y -= 10;
-  for (const line of wrapText(message, regular, 12, width - 84, 5)) { offerPage.drawText(line, { x: 42, y, size: 12, font: regular, color: rgb(0.78, 0.75, 0.84) }); y -= 21; }
-  y -= 24;
-  offerPage.drawRectangle({ x: 42, y: y - 22, width: width - 84, height: 58, color: rgb(0.72, 0.56, 0.98), borderWidth: 0 });
-  offerPage.drawText(price, { x: 58, y: y + 1, size: 15, font: bold, color: rgb(0.09, 0.04, 0.16) });
-  offerPage.drawText(cta.toUpperCase(), { x: 58, y: y - 15, size: 8, font: bold, color: rgb(0.15, 0.08, 0.22) });
-  // Make the entire purple offer button an actual PDF hyperlink.
+  const title = pdfSafeText(gateCopy.heading || 'Enjoying the preview?', 90);
+  const message = pdfSafeText(gateCopy.message || 'Get the complete e-book and keep reading.', 150);
+  const cta = pdfSafeText(gateCopy.buttonLabel || 'GET THE COMPLETE BOOK', 60);
+  const price = Number(gateCopy.priceNgn) > 0
+    ? 'N' + Math.round(Number(gateCopy.priceNgn)).toLocaleString('en-NG')
+    : 'UNLOCK FULL EDITION';
+
+  const margin = Math.max(22, width * 0.075);
+  const titleSize = Math.max(11, Math.min(18, width * 0.045));
+  const bodySize = Math.max(7, Math.min(10, width * 0.024));
+  const titleY = Math.max(70, fadeHeight * 0.70);
+  finalPage.drawText(title, {
+    x: margin, y: titleY, size: titleSize, font: bold,
+    color: rgb(0.99, 0.97, 1), maxWidth: width - margin * 2,
+  });
+  const messageLines = wrapText(message, regular, bodySize, width - margin * 2, 2);
+  let messageY = titleY - titleSize - 9;
+  for (const line of messageLines) {
+    finalPage.drawText(line, {
+      x: margin, y: messageY, size: bodySize, font: regular,
+      color: rgb(0.83, 0.80, 0.90),
+    });
+    messageY -= bodySize + 3;
+  }
+
+  const buttonHeight = Math.max(34, Math.min(48, fadeHeight * 0.27));
+  const buttonY = Math.max(12, fadeHeight * 0.10);
+  const buttonWidth = width - margin * 2;
+  finalPage.drawRectangle({
+    x: margin, y: buttonY, width: buttonWidth, height: buttonHeight,
+    color: rgb(0.72, 0.56, 0.98), borderWidth: 0,
+  });
+  finalPage.drawText(price, {
+    x: margin + 12, y: buttonY + buttonHeight * 0.58,
+    size: Math.max(8, Math.min(12, width * 0.03)), font: bold,
+    color: rgb(0.09, 0.04, 0.16),
+  });
+  finalPage.drawText(cta.toUpperCase(), {
+    x: margin + 12, y: buttonY + buttonHeight * 0.22,
+    size: Math.max(6, Math.min(8, width * 0.021)), font: bold,
+    color: rgb(0.15, 0.08, 0.22),
+  });
+
+  // The offer button opens this book's own checkout page.
   const purchaseUrl = gateCopy.purchaseUrl?.trim();
   if (purchaseUrl) {
     const linkAnnotation = preview.context.register(preview.context.obj({
       Type: PDFName.of('Annot'),
       Subtype: PDFName.of('Link'),
-      Rect: [42, y - 22, width - 42, y + 36],
+      Rect: [margin, buttonY, width - margin, buttonY + buttonHeight],
       Border: [0, 0, 0],
       A: { S: PDFName.of('URI'), URI: PDFString.of(purchaseUrl) },
     }));
-    offerPage.node.addAnnot(linkAnnotation);
+    finalPage.node.addAnnot(linkAnnotation);
   }
-  offerPage.drawText('Open the book page to order your copy:', { x: 42, y: 92, size: 9, font: regular, color: rgb(0.75, 0.72, 0.82) });
-  const url = pdfSafeText(gateCopy.purchaseUrl || '', 180);
-  if (url) offerPage.drawText(url, { x: 42, y: 74, size: 8, font: regular, color: rgb(0.79, 0.67, 1), maxWidth: width - 84 });
-  offerPage.drawText('Thank you for reading.', { x: 42, y: 42, size: 9, font: regular, color: rgb(0.62, 0.58, 0.70) });
 
   return {
     bytes: await preview.save(),
