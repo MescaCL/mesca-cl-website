@@ -10,6 +10,8 @@ export interface CrudHandlers<T> {
   update: (id: string, data: Record<string, unknown>) => Promise<T | null>;
   remove: (id: string) => Promise<boolean>;
   schema: z.ZodType<Record<string, unknown>>;
+  /** Optional partial schema for updates when the create schema has refinements. */
+  updateSchema?: z.ZodType<Record<string, unknown>>;
   resourceType: string;
   /**
    * Optional transform applied to the validated payload before it is stored.
@@ -27,7 +29,7 @@ async function readJson(request: NextRequest): Promise<unknown> {
 }
 
 export function createCrudRoutes<T extends { id: string }>(handlers: CrudHandlers<T>) {
-  const { list, create, update, remove, schema, resourceType, transform } = handlers;
+  const { list, create, update, remove, schema, updateSchema, resourceType, transform } = handlers;
 
   // `schema` is typed as a generic ZodType, but `.partial()`/`.safeParse()` are
   // only available on a zod object. Cast to a ZodObject so the update path can
@@ -120,7 +122,7 @@ export function createCrudRoutes<T extends { id: string }>(handlers: CrudHandler
       }
 
       // Updates are partial — only the supplied fields are validated and saved.
-      const parsed = objectSchema.partial().safeParse(rest);
+      const parsed = (updateSchema ?? objectSchema.partial()).safeParse(rest);
       if (!parsed.success) {
         const fieldErrors: Record<string, string> = {};
         parsed.error.issues.forEach((issue) => {
