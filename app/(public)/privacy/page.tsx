@@ -25,6 +25,7 @@ export default async function PrivacyPage() {
         {paragraphs.map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
+        <p>For currency display, we may use the country-level location signal supplied by our hosting provider to suggest a payment currency. You can change the suggested currency before submitting a payment. The website does not display your IP address or use this country signal to determine your precise address.</p>
       </div>
     </article>
   );
