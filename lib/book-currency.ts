@@ -23,12 +23,12 @@ const COUNTRY_NAMES: Record<string, string> = {
 
 export function getCountryCurrency(countryCode: string | null | undefined): BookCurrency {
   const code = String(countryCode ?? '').trim().toUpperCase();
-  return COUNTRY_CURRENCY[code] ?? 'USD';
+  return COUNTRY_CURRENCY[code] ?? (code ? 'USD' : 'NGN');
 }
 
 export function getCountryName(countryCode: string | null | undefined): string {
   const code = String(countryCode ?? '').trim().toUpperCase();
-  return COUNTRY_NAMES[code] ?? (code ? 'International' : 'Not detected');
+  return COUNTRY_NAMES[code] ?? (code ? 'International' : 'Nigeria');
 }
 
 /**
