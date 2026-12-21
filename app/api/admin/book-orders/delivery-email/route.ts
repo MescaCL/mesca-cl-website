@@ -50,12 +50,14 @@ export async function POST(request: NextRequest) {
   try {
     const order = await db.prepare(`
       SELECT o.id, o.reference, o.book_title, o.order_type, o.customer_name,
-        o.customer_email, o.status, p.soft_copy_pdf_url
+        o.customer_email, o.status, o.currency, o.amount_minor, o.payment_method,
+        o.payment_reference, o.confirmed_at, p.soft_copy_pdf_url
       FROM book_orders o INNER JOIN posts p ON p.id = o.book_id
       WHERE o.id = ? LIMIT 1
     `).get(body.orderId) as {
       id: string; reference: string; book_title: string; order_type: string;
-      customer_name: string; customer_email: string; status: string; soft_copy_pdf_url: string | null;
+      customer_name: string; customer_email: string; status: string; currency: string; amount_minor: number;
+      payment_method: string | null; payment_reference: string | null; confirmed_at: string | null; soft_copy_pdf_url: string | null;
     } | undefined;
 
     if (!order) return NextResponse.json({ message: 'Book order not found.' }, { status: 404 });
@@ -84,6 +86,8 @@ export async function POST(request: NextRequest) {
       customer_name: recipientName,
       book_title: order.book_title,
       order_reference: order.reference,
+      order_amount: (() => { try { return new Intl.NumberFormat('en', { style: 'currency', currency: order.currency }).format(Number(order.amount_minor) / 100); } catch { return (Number(order.amount_minor) / 100).toFixed(2) + ' ' + order.currency; } })(),
+      payment_method: order.payment_method || 'Bank transfer',
       site_name: 'Mesca CL',
     };
 
@@ -122,7 +126,11 @@ export async function POST(request: NextRequest) {
       'YOUR ORDER',
       'Book: ' + order.book_title,
       'Order reference: ' + order.reference,
+      'Amount paid: ' + variables.order_amount,
+      'Payment method: ' + variables.payment_method,
+      'Payment reference: ' + (order.payment_reference || 'Not provided'),
       'Payment status: Confirmed',
+      'Confirmed at: ' + (order.confirmed_at || 'Confirmed by Mesca CL'),
       '',
       buttonLabel,
       accessUrl,
@@ -154,7 +162,11 @@ export async function POST(request: NextRequest) {
                 <p style="margin:0 0 12px;font-size:11px;letter-spacing:1.5px;color:#71717a;text-transform:uppercase">Your confirmed order</p>
                 <p style="margin:7px 0;font-size:14px"><strong>Book:</strong> ${escapeEmailHtml(order.book_title)}</p>
                 <p style="margin:7px 0;font-size:14px"><strong>Order reference:</strong> ${escapeEmailHtml(order.reference)}</p>
+                <p style="margin:7px 0;font-size:14px"><strong>Amount paid:</strong> ${escapeEmailHtml(variables.order_amount)}</p>
+                <p style="margin:7px 0;font-size:14px"><strong>Payment method:</strong> ${escapeEmailHtml(variables.payment_method)}</p>
+                <p style="margin:7px 0;font-size:14px"><strong>Payment reference:</strong> ${escapeEmailHtml(order.payment_reference || 'Not provided')}</p>
                 <p style="margin:7px 0;font-size:14px"><strong>Payment status:</strong> Confirmed</p>
+                <p style="margin:7px 0;font-size:14px"><strong>Confirmed:</strong> ${escapeEmailHtml(order.confirmed_at || 'Confirmed by Mesca CL')}</p>
               </div>
               <div style="margin:28px 0;text-align:center">
                 <a href="${escapeEmailHtml(accessUrl)}" style="display:inline-block;padding:15px 24px;border-radius:999px;background:#18181b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700">${escapeEmailHtml(buttonLabel)}</a>
