@@ -109,7 +109,7 @@ export default function BookOrdersPage() {
       } else if (payload.draftUrl) {
         if (draftWindow) draftWindow.location.href = payload.draftUrl;
         else window.location.href = payload.draftUrl;
-        setNotice(payload.message || 'Email draft prepared. Review it in Gmail and send it to the customer.');
+        setNotice(payload.message || 'Email draft prepared. Review it in your Gmail app and send it to the customer.');
       } else {
         draftWindow?.close();
         throw new Error(payload.message || 'The delivery email could not be sent.');
