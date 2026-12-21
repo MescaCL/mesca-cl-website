@@ -64,7 +64,6 @@ export async function createPdfPagePreview(
     size: bodySize * 0.9,
     font: bold,
     color: rgb(0.36, 0.36, 0.36),
-    characterSpacing: 1.1,
   });
   finalPage.drawText(title, {
     x: (width - bold.widthOfTextAtSize(title, titleSize)) / 2,
