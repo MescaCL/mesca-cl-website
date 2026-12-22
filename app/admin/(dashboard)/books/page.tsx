@@ -16,7 +16,7 @@ export default function AdminBooksPage() {
       endpoint="/api/admin/books"
       itemLabel="Books"
       emptyMessage="No books yet. Add a book, longer work or manuscript when you're ready."
-      defaultValues={{ status: 'draft', featured: false, book_access_mode: 'free', soft_copy_enabled: false, soft_copy_price_ngn: 0, soft_copy_preview_pages: 0, hard_copy_enabled: false, hard_copy_price_ngn: 0, book_rights_confirmed: false, soft_copy_gate_heading: 'There is so much more to discover.', soft_copy_gate_message: 'You have only experienced a preview. Unlock the complete edition for every remaining chapter, the full ideas and insights, and a digital copy to revisit anytime.', soft_copy_gate_button: 'UNLOCK THE COMPLETE BOOK' }}
+      defaultValues={{ status: 'draft', featured: false, book_access_mode: 'free', soft_copy_enabled: false, soft_copy_price_ngn: 0, soft_copy_preview_pages: 0, hard_copy_enabled: false, hard_copy_price_ngn: 0, book_rights_confirmed: false, soft_copy_gate_heading: 'You’ve only seen the beginning.', soft_copy_gate_message: 'The ideas that make this book worth keeping are still ahead. Unlock the complete edition to discover every remaining chapter, the deeper lessons and practical insights—and return to the full book whenever you need it.', soft_copy_gate_button: 'UNLOCK THE COMPLETE BOOK' }}
       fields={[
         { name: 'title', label: 'Book title', type: 'text', required: true },
         { name: 'slug', label: 'URL slug', type: 'text', required: true, help: 'Lowercase letters, numbers and hyphens.' },
@@ -34,8 +34,8 @@ export default function AdminBooksPage() {
         { name: 'soft_copy_price_ngn', label: 'Digital copy price (NGN)', type: 'number', help: 'Enter the source price in naira. Currency conversion is handled at checkout.' },
         { name: 'soft_copy_pdf_url', label: 'Full digital book PDF (private)', type: 'privatePdf', help: 'Upload the original PDF to private storage. Never upload paid books through the public media library.' },
         { name: 'soft_copy_preview_pages', label: 'Last free preview page', type: 'number', help: 'Readers can read through this page. The complete-edition offer appears as a dark promotional overlay at the bottom of this same final preview page.' },
-        { name: 'soft_copy_gate_heading', label: 'Locked-page headline', type: 'text', help: 'Example: There is so much more to discover.' },
-        { name: 'soft_copy_gate_message', label: 'Locked-page message', type: 'textarea', help: 'Write a compelling, honest message that makes readers curious about the remaining chapters and explains that they will own the complete digital copy.' },
+        { name: 'soft_copy_gate_heading', label: 'Locked-page headline', type: 'text', help: 'Example: You’ve only seen the beginning.' },
+        { name: 'soft_copy_gate_message', label: 'Locked-page message', type: 'textarea', help: 'Build curiosity about what comes next without promising outcomes the book cannot guarantee. Highlight the deeper ideas, practical lessons and value of keeping the complete digital edition.' },
         { name: 'soft_copy_gate_button', label: 'Unlock button text', type: 'text', help: 'Example: UNLOCK THE COMPLETE BOOK' },
         { name: 'hard_copy_enabled', label: 'Accept hard-copy requests', type: 'checkbox' },
         { name: 'hard_copy_price_ngn', label: 'Hard-copy base price (NGN)', type: 'number', help: 'Delivery charges can be calculated separately based on destination.' },
