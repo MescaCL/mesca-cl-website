@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, LockKeyhole } from 'lucide-react';
 import { BookUnlockGate } from '@/components/public/book-unlock-gate';
+import { BookPagePreview } from '@/components/public/book-page-preview';
 import { notFound } from 'next/navigation';
 import { getPostBySlug } from '@/lib/data/content';
 import { isBookCommerceEnabled } from '@/lib/book-commerce-config';
@@ -50,7 +51,7 @@ export default async function BookDetailPage({ params }: PageProps) {
       <header className="mb-6 max-w-3xl">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Free reading preview</p>
         <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-4xl">{book.title}</h1>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">Read the opening {book.soft_copy_preview_pages} pages. The complete edition is available when you are ready to continue.</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Explore the opening {book.soft_copy_preview_pages} pages. The rest of the book stays locked until you choose to unlock the complete edition.</p>
       </header>
 
       {book.cover_image_url && (
@@ -69,23 +70,23 @@ export default async function BookDetailPage({ params }: PageProps) {
           <div className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><LockKeyhole size={17}/></div>
           <div>
             <h2 className="text-sm font-semibold text-foreground">Want the complete book?</h2>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">Read the preview below. When you reach its final page, tap the large <strong>GET THE COMPLETE BOOK</strong> button inside the PDF. You can also use the button beneath the reader to go straight to checkout.</p>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">Turn the pages at your own pace. The final preview page reveals what you have yet to discover, and you can unlock the complete edition whenever you are ready.</p>
           </div>
         </div>
       </section>
 
-      <section aria-label="PDF preview" className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
-        <iframe
-          title={`${book.title} free PDF preview`}
-          src={`/api/books/preview/${encodeURIComponent(book.slug)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-          className="block h-[88vh] min-h-[680px] w-full bg-white"
-          loading="eager"
-        />
-      </section>
+      <BookPagePreview
+        title={book.title}
+        slug={book.slug}
+        pageCount={Number(book.soft_copy_preview_pages)}
+        checkoutHref={checkoutAvailable ? checkoutHref : `/contact?category=book_request&book=${encodeURIComponent(book.title)}`}
+        checkoutAvailable={checkoutAvailable}
+        buttonLabel={checkoutAvailable ? buttonLabel : 'Request the complete book'}
+      />
 
       <BookUnlockGate
-        heading={book.soft_copy_gate_heading?.trim() || 'Get the complete book.'}
-        message={book.soft_copy_gate_message?.trim() || 'You have reached the end of the free preview. Tap below to go to checkout and unlock every remaining page of the complete digital edition.'}
+        heading={book.soft_copy_gate_heading?.trim() || 'You’ve only seen the beginning.'}
+        message={book.soft_copy_gate_message?.trim() || 'The ideas that make this book worth keeping are still ahead. Unlock the complete edition to discover every remaining chapter, the deeper lessons and practical insights—and return to the full book whenever you need it.'}
         buttonLabel={checkoutAvailable ? buttonLabel : 'Request the complete book'}
         href={checkoutAvailable ? checkoutHref : `/contact?category=book_request&book=${encodeURIComponent(book.title)}`}
         checkoutAvailable={checkoutAvailable}
