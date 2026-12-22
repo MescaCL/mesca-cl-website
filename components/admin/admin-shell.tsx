@@ -66,12 +66,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [hash, setHash] = useState('');
+  const [alerts, setAlerts] = useState({ messages: 0, orders: 0 });
 
   useEffect(() => {
+    let active = true;
+    const refreshAlerts = async () => {
+      try {
+        const response = await fetch('/api/admin/notifications', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (active) setAlerts({ messages: Number(data.messages) || 0, orders: Number(data.orders) || 0 });
+      } catch { /* Keep the last known counts if the network is temporarily unavailable. */ }
+    };
+    void refreshAlerts();
+    const timer = window.setInterval(refreshAlerts, 30000);
     const update = () => setHash(window.location.hash);
     update();
     window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('hashchange', update); };
   }, []);
 
   const isActive = (href: string, exact?: boolean) => {
@@ -140,7 +152,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               )}
             >
               <item.icon size={16} />
-              {item.label}
+              <span className="min-w-0 flex-1">{item.label}</span>
+              {item.href === '/admin/messages' && alerts.messages > 0 && <span aria-label={`${alerts.messages} unread messages`} className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm">{alerts.messages > 99 ? '99+' : alerts.messages}</span>}
+              {item.href === '/admin/book-orders' && alerts.orders > 0 && <span aria-label={`${alerts.orders} new book orders`} className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm">{alerts.orders > 99 ? '99+' : alerts.orders}</span>}
             </Link>
           );
         })}
