@@ -43,13 +43,14 @@ function loadPdfJs(): Promise<PdfJsApi> {
     script.async = true;
     script.onload = () => {
       if (!window.pdfjsLib) {
+        pdfJsPromise = null;
         reject(new Error('The reading viewer could not be loaded.'));
         return;
       }
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
       resolve(window.pdfjsLib);
     };
-    script.onerror = () => reject(new Error('The reading viewer could not be loaded.'));
+    script.onerror = () => { pdfJsPromise = null; reject(new Error('The reading viewer could not be loaded.')); };
     document.head.appendChild(script);
   });
   return pdfJsPromise;
@@ -62,6 +63,7 @@ export function BookPagePreview({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const finalPage = page === totalPages;
 
@@ -106,7 +108,7 @@ export function BookPagePreview({
       cancelled = true;
       try { renderTask?.cancel?.(); } catch { /* A completed render needs no cancellation. */ }
     };
-  }, [page, slug]);
+  }, [page, slug, retryKey]);
 
   return (
     <section aria-label={title + ' protected reading preview'} className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
@@ -122,7 +124,7 @@ export function BookPagePreview({
 
       <div className="relative bg-[#17151c] p-2 sm:p-5">
         {loading && <div className="grid min-h-[55vh] place-items-center text-sm text-white/65">Preparing your reading preview…</div>}
-        {error && <div className="grid min-h-[55vh] place-items-center px-6 text-center text-sm text-white"><div><BookOpen className="mx-auto h-8 w-8 text-violet-200"/><p className="mt-3">{error}</p><button type="button" onClick={() => setPage((current) => current)} className="mt-4 rounded-lg bg-white/10 px-4 py-2 text-xs font-semibold">Retry page</button></div></div>}
+        {error && <div className="grid min-h-[55vh] place-items-center px-6 text-center text-sm text-white"><div><BookOpen className="mx-auto h-8 w-8 text-violet-200"/><p className="mt-3">{error}</p><button type="button" onClick={() => setRetryKey((current) => current + 1)} className="mt-4 rounded-lg bg-white/10 px-4 py-2 text-xs font-semibold">Retry page</button></div></div>}
         <canvas
           ref={canvasRef}
           aria-label={`Page ${page} of ${title}`}
