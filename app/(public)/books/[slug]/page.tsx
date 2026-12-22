@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, LockKeyhole } from 'lucide-react';
-import { BookUnlockGate } from '@/components/public/book-unlock-gate';
 import { BookPagePreview } from '@/components/public/book-page-preview';
 import { notFound } from 'next/navigation';
 import { getPostBySlug } from '@/lib/data/content';
@@ -82,6 +81,8 @@ export default async function BookDetailPage({ params }: PageProps) {
         checkoutHref={checkoutAvailable ? checkoutHref : `/contact?category=book_request&book=${encodeURIComponent(book.title)}`}
         checkoutAvailable={checkoutAvailable}
         buttonLabel={checkoutAvailable ? buttonLabel : 'Request the complete book'}
+        heading={book.soft_copy_gate_heading?.trim() || 'You’ve only seen the beginning.'}
+        message={book.soft_copy_gate_message?.trim() || 'The ideas that make this book worth keeping are still ahead. Unlock the complete edition to discover every remaining chapter, the deeper lessons and practical insights—and return to the full book whenever you need it.'}
       />
 
       <BookUnlockGate
