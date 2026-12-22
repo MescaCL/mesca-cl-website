@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, LockKeyhole } from 'lucide-react';
 import { BookPagePreview } from '@/components/public/book-page-preview';
+import { BookUnlockGate } from '@/components/public/book-unlock-gate';
 import { notFound } from 'next/navigation';
 import { getPostBySlug } from '@/lib/data/content';
 import { isBookCommerceEnabled } from '@/lib/book-commerce-config';
