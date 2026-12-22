@@ -16,7 +16,7 @@ interface BookPagePreviewProps {
 }
 
 export function BookPagePreview({
-  title, slug, pageCount, checkoutHref, checkoutAvailable, buttonLabel,
+  title, slug, pageCount, checkoutHref, checkoutAvailable, buttonLabel, heading, message,
 }: BookPagePreviewProps) {
   const totalPages = Math.max(1, Math.min(100, Math.floor(pageCount || 1)));
   const [page, setPage] = useState(1);
