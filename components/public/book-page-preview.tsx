@@ -11,6 +11,8 @@ interface BookPagePreviewProps {
   checkoutHref: string;
   checkoutAvailable: boolean;
   buttonLabel: string;
+  heading: string;
+  message: string;
 }
 
 export function BookPagePreview({
@@ -65,8 +67,8 @@ export function BookPagePreview({
         <div className="border-t border-violet-300/20 bg-[#0c0714] px-5 py-6 text-center text-white sm:px-8">
           <div className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-violet-300/10 text-violet-200"><LockKeyhole size={18}/></div>
           <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-200">You have reached the end of the preview</p>
-          <h2 className="mt-2 font-display text-xl font-semibold">There is more waiting beyond these pages.</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-white/65">Unlock the complete edition to continue through every chapter and keep the full book close whenever you need it.</p>
+          <h2 className="mt-2 font-display text-xl font-semibold">{heading}</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-white/65">{message}</p>
           <Link href={checkoutHref} className="mt-5 inline-flex min-h-14 w-full max-w-lg items-center justify-center gap-3 rounded-2xl bg-violet-300 px-6 py-4 text-sm font-extrabold uppercase tracking-[0.1em] text-[#10091a] shadow-xl transition hover:-translate-y-0.5 hover:bg-violet-200">
             {checkoutAvailable ? buttonLabel : 'Request the complete book'} <ArrowRight size={17}/>
           </Link>
