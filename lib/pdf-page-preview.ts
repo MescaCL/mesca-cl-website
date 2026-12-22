@@ -96,8 +96,8 @@ export async function createPdfPagePreview(
 
   const regular = await preview.embedFont(StandardFonts.Helvetica);
   const bold = await preview.embedFont(StandardFonts.HelveticaBold);
-  const title = pdfSafeText(gateCopy.heading || 'There is so much more to discover.', 90);
-  const message = pdfSafeText(gateCopy.message || 'You have only experienced a preview. Unlock the complete edition for every remaining chapter, the full ideas and insights, and a digital copy to revisit anytime.', 150);
+  const title = pdfSafeText(gateCopy.heading || 'You’ve only seen the beginning.', 90);
+  const message = pdfSafeText(gateCopy.message || 'The ideas that make this book worth keeping are still ahead. Unlock the complete edition to discover every remaining chapter, the deeper lessons and practical insights - and return to the full book whenever you need it.', 150);
   const cta = pdfSafeText(gateCopy.buttonLabel || 'UNLOCK THE COMPLETE BOOK', 60);
   const price = Number(gateCopy.priceNgn) > 0
     ? 'NGN ' + Math.round(Number(gateCopy.priceNgn)).toLocaleString('en-NG')
