@@ -24,7 +24,10 @@ type BookPreviewRecord = {
 export async function GET(request: NextRequest, context: { params: Promise<{ slug: string }> }) {
   // This endpoint is only used by the in-page canvas reader. Do not expose a
   // direct public PDF link that browsers can automatically download.
-  if (request.nextUrl.searchParams.get('viewer') !== '1') {
+  const referer = request.headers.get('referer');
+  let sameOriginReader = false;
+  try { sameOriginReader = Boolean(referer && new URL(referer).origin === request.nextUrl.origin); } catch { sameOriginReader = false; }
+  if (request.nextUrl.searchParams.get('viewer') !== '1' || request.headers.get('sec-fetch-dest') !== 'empty' || !sameOriginReader) {
     return NextResponse.json({ message: 'Open this book from its reading page.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
